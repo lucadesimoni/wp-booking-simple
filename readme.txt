@@ -4,7 +4,7 @@ Tags: booking, calendar, reservation, booking-system
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 1.25.0
+Stable tag: 1.26.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -134,6 +134,18 @@ your site:
   configure under Settings > Email. The SMTP password is stored encrypted.
 
 == Changelog ==
+
+= 1.26.0 =
+* 2026-11-29
+* New: "Migrate to blocks" turns Elementor pages into block editor pages
+  (Gutenberg, Spectra, Astra) as a new draft; the original is never changed.
+  Also available as `wp booking-simple migrate-elementor`.
+* New: the converter also handles image boxes, icon boxes, icon lists and
+  image carousels; decorative icons are not carried over.
+* New: block patterns - Booking page, Availability with call to action,
+  Manage booking page.
+* Tweak: phpcs rules (phpcs.xml.dist); release check that both changelogs
+  list the version being released.
 
 = 1.25.0 =
 * 2026-09-26

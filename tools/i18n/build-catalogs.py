@@ -31,6 +31,37 @@ DOMAIN = "wp-booking-simple"
 # Translations for strings that had none. Existing ones are reused from the
 # current .po files and never overwritten here.
 NEW_TRANSLATIONS = {
+    "%s (blocks)": "%s (Blöcke)",
+    "Availability": "Verfügbarkeit",
+    "Availability with call to action": "Verfügbarkeit mit Buchungsbutton",
+    "Book now": "Jetzt buchen",
+    "Book your stay": "Aufenthalt buchen",
+    "Booking page": "Buchungsseite",
+    "Check availability, pick your dates and send your request - the price is calculated while you fill in the form.":
+        "Verfügbarkeit prüfen, Daten wählen und Anfrage senden – der Preis wird beim Ausfüllen des Formulars berechnet.",
+    "Convert anyway": "Trotzdem umwandeln",
+    "Converts pages built with Elementor into block editor pages (Gutenberg, Spectra, Astra). The original page is never changed: the converted page is saved as a new draft that you review and publish yourself. Elements without a block equivalent are listed and left out.":
+        "Wandelt mit Elementor erstellte Seiten in Block-Editor-Seiten um (Gutenberg, Spectra, Astra). Die Originalseite wird nie verändert: Die umgewandelte Seite wird als neuer Entwurf gespeichert, den Sie selbst prüfen und veröffentlichen. Elemente ohne Block-Entsprechung werden aufgelistet und weggelassen.",
+    "Create block draft": "Block-Entwurf erstellen",
+    "Draft created.": "Entwurf erstellt.",
+    "Edit the draft": "Entwurf bearbeiten",
+    "Heading, intro and the booking form next to the availability calendar.":
+        "Überschrift, Einleitung und das Buchungsformular neben dem Verfügbarkeitskalender.",
+    "Left out": "Weggelassen",
+    "Manage booking page": "Seite „Buchung verwalten“",
+    "Migrate to blocks": "Zu Blöcken migrieren",
+    "No pages built with Elementor were found.": "Es wurden keine mit Elementor erstellten Seiten gefunden.",
+    "Page": "Seite",
+    "(%d icon not carried over)": ("(%d Symbol nicht übernommen)", "(%d Symbole nicht übernommen)"),
+    "Page not found.": "Seite nicht gefunden.",
+    "The availability calendar with a button to the booking page - for the home page.":
+        "Der Verfügbarkeitskalender mit Button zur Buchungsseite – für die Startseite.",
+    "The page could not be converted.": "Die Seite konnte nicht umgewandelt werden.",
+    "The page where guests look up, change or cancel their booking.":
+        "Die Seite, auf der Gäste ihre Buchung aufrufen, ändern oder stornieren.",
+    "This page uses elements that have no block equivalent.":
+        "Diese Seite verwendet Elemente ohne Block-Entsprechung.",
+    "Your booking": "Ihre Buchung",
     "%d adult": ("%d Erwachsener", "%d Erwachsene"),
     "%d kid": ("%d Kind", "%d Kinder"),
     "Accent color": "Akzentfarbe",

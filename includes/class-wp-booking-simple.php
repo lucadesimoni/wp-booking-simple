@@ -127,6 +127,12 @@ class WP_Booking_Simple {
 		// Initialize Elementor support (only does anything when Elementor is active).
 		new WP_Booking_Simple_Elementor();
 
+		// Block patterns, and the Elementor to block editor migration tool.
+		new WP_Booking_Simple_Patterns();
+		if ( is_admin() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+			new WP_Booking_Simple_Migrate();
+		}
+
 		// Load plugin textdomain.
 		add_action( 'init', array( $this, 'load_plugin_textdomain' ), 0 );
 	}
