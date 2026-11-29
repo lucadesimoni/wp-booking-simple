@@ -4,7 +4,7 @@ Tags: booking, calendar, reservation, booking-system
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 1.26.0
+Stable tag: 1.26.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -134,6 +134,12 @@ your site:
   configure under Settings > Email. The SMTP password is stored encrypted.
 
 == Changelog ==
+
+= 1.26.1 =
+* 2026-11-29
+* Fix: Migrate to blocks keeps links (image and icon boxes, linked images, icons
+  that link to files) and turns background images into Cover blocks.
+* New: an element that cannot be converted leaves an invisible marker in the page.
 
 = 1.26.0 =
 * 2026-11-29

@@ -121,7 +121,7 @@ class WP_Booking_Simple_Migrate {
 				return $this->widget( isset( $el['widgetType'] ) ? (string) $el['widgetType'] : '', $settings );
 
 			case 'section':
-				return $this->columns( $children, 'column' );
+				return $this->cover( $settings, $this->columns( $children, 'column' ) );
 
 			case 'column':
 				return $this->blocks( $children );
@@ -129,12 +129,73 @@ class WP_Booking_Simple_Migrate {
 			case 'container':
 				$row = isset( $settings['flex_direction'] ) && in_array( $settings['flex_direction'], array( 'row', 'row-reverse' ), true );
 				if ( $row && count( $children ) > 1 ) {
-					return $this->columns( $children, 'container' );
+					return $this->cover( $settings, $this->columns( $children, 'container' ) );
 				}
-				return $this->group( $this->blocks( $children ) );
+				return $this->cover( $settings, $this->group( $this->blocks( $children ) ) );
 		}
 
 		return '';
+	}
+
+	/**
+	 * The path part of a URL.
+	 *
+	 * @param string $url URL.
+	 * @return string
+	 */
+	private static function url_path( $url ) {
+		$path = function_exists( 'wp_parse_url' ) ? wp_parse_url( $url, PHP_URL_PATH ) : parse_url( $url, PHP_URL_PATH ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url
+		return is_string( $path ) ? $path : '';
+	}
+
+	/**
+	 * A core image block, optionally linked.
+	 *
+	 * @param string $url  Image URL.
+	 * @param int    $id   Attachment ID (0 when unknown).
+	 * @param string $link Link target ('' for none).
+	 * @return string
+	 */
+	private function image_block( $url, $id, $link = '' ) {
+		$attrs = array();
+		if ( $id ) {
+			$attrs['id'] = $id;
+		}
+		$attrs['sizeSlug']        = 'large';
+		$attrs['linkDestination'] = '' !== $link ? 'custom' : 'none';
+		$img                      = '<img src="' . $url . '" alt=""' . ( $id ? ' class="wp-image-' . $id . '"' : '' ) . '/>';
+		if ( '' !== $link ) {
+			$img = '<a href="' . $link . '">' . $img . '</a>';
+		}
+		return '<!-- wp:image ' . self::attrs( $attrs ) . " -->\n<figure class=\"wp-block-image size-large\">" . $img . "</figure>\n<!-- /wp:image -->";
+	}
+
+	/**
+	 * Wrap a section in a core Cover block when it has a background image.
+	 *
+	 * @param array  $settings Section settings.
+	 * @param string $inner    Inner block markup.
+	 * @return string
+	 */
+	private function cover( $settings, $inner ) {
+		$url = isset( $settings['background_image']['url'] ) ? self::url( (string) $settings['background_image']['url'] ) : '';
+		if ( '' === $url || '' === trim( $inner ) ) {
+			return $inner;
+		}
+		$id      = isset( $settings['background_image']['id'] ) && (int) $settings['background_image']['id'] > 0 ? (int) $settings['background_image']['id'] : 0;
+		$opacity = isset( $settings['background_overlay_opacity']['size'] ) && is_numeric( $settings['background_overlay_opacity']['size'] ) ? (float) $settings['background_overlay_opacity']['size'] : 0.3;
+		$dim     = (int) max( 0, min( 100, round( $opacity * 10 ) * 10 ) );
+		$attrs   = array( 'url' => $url );
+		if ( $id ) {
+			$attrs['id'] = $id;
+		}
+		$attrs += array(
+			'dimRatio'  => $dim,
+			'textColor' => 'white',
+			'layout'    => array( 'type' => 'constrained' ),
+		);
+		$class = $id ? ' wp-image-' . $id : '';
+		return '<!-- wp:cover ' . self::attrs( $attrs ) . " -->\n<div class=\"wp-block-cover has-white-color has-text-color\"><span aria-hidden=\"true\" class=\"wp-block-cover__background has-background-dim-{$dim} has-background-dim\"></span><img class=\"wp-block-cover__image-background{$class}\" alt=\"\" src=\"{$url}\" data-object-fit=\"cover\"/><div class=\"wp-block-cover__inner-container\">\n{$inner}\n</div></div>\n<!-- /wp:cover -->";
 	}
 
 	/**
@@ -145,7 +206,8 @@ class WP_Booking_Simple_Migrate {
 	 * @return string
 	 */
 	private function columns( $children, $kind ) {
-		$cols = array();
+		$cols   = array();
+		$inners = array();
 		foreach ( $children as $child ) {
 			if ( ! is_array( $child ) ) {
 				continue;
@@ -158,7 +220,8 @@ class WP_Booking_Simple_Migrate {
 			if ( 'column' === $kind && isset( $child['settings']['_column_size'] ) && is_numeric( $child['settings']['_column_size'] ) ) {
 				$width = round( (float) $child['settings']['_column_size'], 2 );
 			}
-			$cols[] = $this->column( $inner, $width );
+			$cols[]   = $this->column( $inner, $width );
+			$inners[] = $inner;
 		}
 
 		if ( ! $cols ) {
@@ -166,7 +229,7 @@ class WP_Booking_Simple_Migrate {
 		}
 		if ( 1 === count( $cols ) ) {
 			// A single column is just a stack of blocks.
-			return $this->group( $this->blocks( $children ) );
+			return $this->group( $inners[0] );
 		}
 
 		return "<!-- wp:columns -->\n<div class=\"wp-block-columns\">" . implode( '', $cols ) . "</div>\n<!-- /wp:columns -->";
@@ -240,10 +303,9 @@ class WP_Booking_Simple_Migrate {
 				if ( '' === $url ) {
 					return '';
 				}
-				$id    = isset( $settings['image']['id'] ) && is_numeric( $settings['image']['id'] ) && (int) $settings['image']['id'] > 0 ? (int) $settings['image']['id'] : 0;
-				$attrs = $id ? ' ' . self::attrs( array( 'id' => $id, 'sizeSlug' => 'large', 'linkDestination' => 'none' ) ) : '';
-				$class = $id ? ' class="wp-image-' . $id . '"' : '';
-				return "<!-- wp:image{$attrs} -->\n<figure class=\"wp-block-image size-large\"><img src=\"{$url}\" alt=\"\"{$class}/></figure>\n<!-- /wp:image -->";
+				$id   = isset( $settings['image']['id'] ) && is_numeric( $settings['image']['id'] ) && (int) $settings['image']['id'] > 0 ? (int) $settings['image']['id'] : 0;
+				$link = isset( $settings['link']['url'] ) && 'custom' === ( isset( $settings['link_to'] ) ? $settings['link_to'] : '' ) ? self::url( (string) $settings['link']['url'] ) : '';
+				return $this->image_block( $url, $id, $link );
 
 			case 'spacer':
 				$size = isset( $settings['space']['size'] ) && is_numeric( $settings['space']['size'] ) ? max( 0, (int) $settings['space']['size'] ) : 50;
@@ -252,18 +314,20 @@ class WP_Booking_Simple_Migrate {
 			case 'image-box':
 			case 'icon-box':
 				$parts = '';
+				$link  = isset( $settings['link']['url'] ) ? self::url( (string) $settings['link']['url'] ) : '';
 				$url   = 'image-box' === $type && isset( $settings['image']['url'] ) ? self::url( (string) $settings['image']['url'] ) : '';
 				if ( '' !== $url ) {
-					$id    = isset( $settings['image']['id'] ) && (int) $settings['image']['id'] > 0 ? (int) $settings['image']['id'] : 0;
-					$attrs = $id ? ' ' . self::attrs( array( 'id' => $id, 'sizeSlug' => 'large', 'linkDestination' => 'none' ) ) : '';
-					$class = $id ? ' class="wp-image-' . $id . '"' : '';
-					$parts .= "<!-- wp:image{$attrs} -->\n<figure class=\"wp-block-image size-large\"><img src=\"{$url}\" alt=\"\"{$class}/></figure>\n<!-- /wp:image -->\n\n";
+					$id     = isset( $settings['image']['id'] ) && (int) $settings['image']['id'] > 0 ? (int) $settings['image']['id'] : 0;
+					$parts .= $this->image_block( $url, $id, $link ) . "\n\n";
 				} elseif ( 'icon-box' === $type ) {
 					$this->notes['icon'] = isset( $this->notes['icon'] ) ? $this->notes['icon'] + 1 : 1;
 				}
 				$title = isset( $settings['title_text'] ) ? self::kses( (string) $settings['title_text'] ) : '';
 				$desc  = isset( $settings['description_text'] ) ? self::kses( (string) $settings['description_text'] ) : '';
 				if ( '' !== trim( $title ) ) {
+					if ( '' !== $link && false === strpos( $title, '<a ' ) ) {
+						$title = '<a href="' . $link . '">' . $title . '</a>';
+					}
 					$parts .= "<!-- wp:heading {\"level\":3} -->\n<h3 class=\"wp-block-heading\">{$title}</h3>\n<!-- /wp:heading -->\n\n";
 				}
 				if ( '' !== trim( $desc ) ) {
@@ -304,8 +368,19 @@ class WP_Booking_Simple_Migrate {
 				return '' === $figs ? '' : "<!-- wp:gallery {\"linkTo\":\"none\"} -->\n<figure class=\"wp-block-gallery has-nested-images columns-default is-cropped\">\n{$figs}</figure>\n<!-- /wp:gallery -->";
 
 			case 'icon':
+				$link = isset( $settings['link']['url'] ) ? self::url( (string) $settings['link']['url'] ) : '';
+				if ( '' === $link ) {
+					$this->notes['icon'] = isset( $this->notes['icon'] ) ? $this->notes['icon'] + 1 : 1;
+					return '';
+				}
+				// An icon that links somewhere is a button in disguise: keep the
+				// link, labelled after the file or page it points to.
+				$path  = (string) self::url_path( $link );
+				$label = trim( preg_replace( '/[-_]+/', ' ', rawurldecode( pathinfo( $path, PATHINFO_FILENAME ) ) ) );
+				$label = '' === $label ? $link : $label;
+				$label = htmlspecialchars( $label, ENT_QUOTES, 'UTF-8' );
 				$this->notes['icon'] = isset( $this->notes['icon'] ) ? $this->notes['icon'] + 1 : 1;
-				return '';
+				return "<!-- wp:paragraph -->\n<p><a href=\"{$link}\">{$label}</a></p>\n<!-- /wp:paragraph -->";
 
 			case 'divider':
 				return "<!-- wp:separator -->\n<hr class=\"wp-block-separator has-alpha-channel-opacity\"/>\n<!-- /wp:separator -->";
@@ -321,7 +396,10 @@ class WP_Booking_Simple_Migrate {
 
 		$key                       = '' === $type ? 'unknown' : $type;
 		$this->unsupported[ $key ] = isset( $this->unsupported[ $key ] ) ? $this->unsupported[ $key ] + 1 : 1;
-		return '';
+
+		// Leave a marker where the element was: invisible on the page, but an
+		// HTML block in the editor, so nobody has to remember what was there.
+		return "<!-- wp:html -->\n<!-- Elementor widget \"" . str_replace( '-', '_', $key ) . "\" was not converted -->\n<!-- /wp:html -->";
 	}
 
 	/**

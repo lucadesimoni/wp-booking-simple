@@ -1,5 +1,11 @@
 *** WP Booking Simple Changelog ***
 
+2026.11.29 - version 1.26.1
+ * Fix - Migrate to blocks: links are kept. Image boxes and icon boxes link their image and title, linked images keep their link, and an icon that links to a file (a PDF, say) becomes a text link instead of vanishing.
+ * Fix - Migrate to blocks: sections and containers with a background image become a Cover block (overlay strength kept), so hero banners survive.
+ * Fix - Migrate to blocks: a single-column section no longer counts its unsupported widgets twice.
+ * New - Migrate to blocks: an element without a block equivalent leaves an invisible marker (an HTML block with a comment) where it stood, so it is easy to find in the editor.
+
 2026.11.29 - version 1.26.0
  * New - Migrate to blocks (WP Booking Simple > Migrate to blocks, or `wp booking-simple migrate-elementor [--post=<id>] [--apply] [--force]`): converts pages built with Elementor into block markup (core group/columns/heading/buttons/image/spacer/separator/shortcode/html blocks plus the Booking Form and Booking Calendar blocks). The original page and its Elementor data are never touched; the result is saved as a new draft. Elements without a block equivalent are listed and left out, and a page that has any is only converted on request.
  * New - The converter also handles image boxes, icon boxes, icon lists (links kept) and image carousels (as a gallery). Decorative icons are not carried over and are counted on the migration page.
