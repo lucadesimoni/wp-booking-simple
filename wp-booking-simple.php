@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: WP Booking Simple
- * Version: 1.25.0
+ * Version: 1.26.0
  * Plugin URI: https://github.com/lucadesimoni/wp-booking-simple
  * Description: A simple and modern booking system for WordPress with calendar management, email notifications, and price calculations.
  * Author: Outthinkx Club
@@ -60,7 +60,7 @@ if ( '' !== $wpbsl_load_problem ) {
 }
 
 // Define plugin constants.
-define( 'WP_BOOKING_SIMPLE_VERSION', '1.25.0' );
+define( 'WP_BOOKING_SIMPLE_VERSION', '1.26.0' );
 define( 'WP_BOOKING_SIMPLE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WP_BOOKING_SIMPLE_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -77,6 +77,8 @@ require_once WP_BOOKING_SIMPLE_PLUGIN_DIR . 'includes/class-wp-booking-simple-wi
 require_once WP_BOOKING_SIMPLE_PLUGIN_DIR . 'includes/class-wp-booking-simple-theme.php';
 require_once WP_BOOKING_SIMPLE_PLUGIN_DIR . 'includes/class-wp-booking-simple-block.php';
 require_once WP_BOOKING_SIMPLE_PLUGIN_DIR . 'includes/class-wp-booking-simple-elementor.php';
+require_once WP_BOOKING_SIMPLE_PLUGIN_DIR . 'includes/class-wp-booking-simple-patterns.php';
+require_once WP_BOOKING_SIMPLE_PLUGIN_DIR . 'includes/class-wp-booking-simple-migrate.php';
 
 if ( ! function_exists( 'wp_booking_simple' ) ) {
 	/**

@@ -1,5 +1,11 @@
 *** WP Booking Simple Changelog ***
 
+2026.11.29 - version 1.26.0
+ * New - Migrate to blocks (WP Booking Simple > Migrate to blocks, or `wp booking-simple migrate-elementor [--post=<id>] [--apply] [--force]`): converts pages built with Elementor into block markup (core group/columns/heading/buttons/image/spacer/separator/shortcode/html blocks plus the Booking Form and Booking Calendar blocks). The original page and its Elementor data are never touched; the result is saved as a new draft. Elements without a block equivalent are listed and left out, and a page that has any is only converted on request.
+ * New - Block patterns (category "WP Booking Simple"): Booking page (form next to the calendar), Availability with call to action, Manage booking page. Core blocks only, so they work in Gutenberg, inside Spectra containers and on Astra.
+ * Tweak - phpcs.xml.dist (WordPress security, database, i18n and PHP-compatibility rules) as in WP Club Events Simple.
+ * Tweak - German (de_DE, de_CH) translations for every new string.
+
 2026.09.26 - version 1.25.0
  * Robustness - Every front-end render (shortcodes, blocks, the classic widget, both Elementor widgets) runs through WP_Booking_Simple_Helpers::safe_render(): a failure discards its partial output and returns nothing (a short note for editors), reported via wp_trigger_error() under WP_DEBUG and the wpbsl_render_error action. Verified by injecting failures into every renderer in a sandbox: each page still loaded completely.
  * Robustness - Safe loading: with two copies active or on WordPress < 6.5 / PHP < 7.2, the plugin shows an admin notice instead of fataling; start-up errors are caught the same way; wp_booking_simple() is declared conditionally.
