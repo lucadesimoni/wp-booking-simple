@@ -140,8 +140,12 @@ your site:
 * New: "Migrate to blocks" turns Elementor pages into block editor pages
   (Gutenberg, Spectra, Astra) as a new draft; the original is never changed.
   Also available as `wp booking-simple migrate-elementor`.
+* New: the converter also handles image boxes, icon boxes, icon lists and
+  image carousels; decorative icons are not carried over.
 * New: block patterns - Booking page, Availability with call to action,
   Manage booking page.
+* Tweak: phpcs rules (phpcs.xml.dist); release check that both changelogs
+  list the version being released.
 
 = 1.25.0 =
 * 2026-09-26
