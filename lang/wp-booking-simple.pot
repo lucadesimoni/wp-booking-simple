@@ -38,6 +38,11 @@ msgstr ""
 msgid "%s outstanding"
 msgstr ""
 
+msgid "(%d icon not carried over)"
+msgid_plural "(%d icons not carried over)"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "A confirmation email with a link to manage your booking is on its way. If you don't see it shortly, please check your spam folder."
 msgstr ""
 

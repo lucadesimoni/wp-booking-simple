@@ -708,6 +708,21 @@ check_equals( array( 'google_maps' => 2 ), $conv['unsupported'], 'unsupported wi
 check_equals( substr_count( $c, '<!-- wp:' ), substr_count( $c, '<!-- /wp:' ) + substr_count( $c, ' /-->' ), 'every block opened is closed' );
 check_equals( '', WP_Booking_Simple_Migrate::convert( array() )['content'], 'an empty page converts to nothing' );
 
+$tree2 = array( array( 'elType' => 'container', 'elements' => array(
+	array( 'elType' => 'widget', 'widgetType' => 'image-box', 'settings' => array( 'image' => array( 'id' => '94', 'url' => 'https://example.test/a.jpg' ), 'title_text' => 'Sommer', 'description_text' => 'Brunni' ) ),
+	array( 'elType' => 'widget', 'widgetType' => 'icon-box', 'settings' => array( 'title_text' => 'Heizung', 'description_text' => '' ) ),
+	array( 'elType' => 'widget', 'widgetType' => 'icon-list', 'settings' => array( 'icon_list' => array( array( 'text' => 'Checkliste', 'link' => array( 'url' => 'https://example.test/c.pdf' ) ), array( 'text' => 'Ohne Link' ) ) ) ),
+	array( 'elType' => 'widget', 'widgetType' => 'image-carousel', 'settings' => array( 'carousel' => array( array( 'id' => '1', 'url' => 'https://example.test/1.jpg' ), array( 'id' => '', 'url' => '' ) ) ) ),
+	array( 'elType' => 'widget', 'widgetType' => 'icon', 'settings' => array() ),
+	array( 'elType' => 'widget', 'widgetType' => 'wp-widget-wpbs_calendar', 'settings' => array() ),
+) ) );
+$c2 = WP_Booking_Simple_Migrate::convert( $tree2 );
+check( false !== strpos( $c2['content'], '<h3 class="wp-block-heading">Sommer</h3>' ) && false !== strpos( $c2['content'], 'wp:image {"id":94' ), 'image box becomes image + heading + text' );
+check( false !== strpos( $c2['content'], '<li><a href="https://example.test/c.pdf">Checkliste</a></li>' ) && false !== strpos( $c2['content'], '<li>Ohne Link</li>' ), 'icon list becomes a list (links kept)' );
+check( 1 === substr_count( $c2['content'], '<!-- wp:image' ) - substr_count( $c2['content'], '<!-- wp:image {"id":94' ) && false !== strpos( $c2['content'], 'wp:gallery' ), 'image carousel becomes a gallery (empty slides skipped)' );
+check_equals( array( 'wp-widget-wpbs_calendar' => 1 ), $c2['unsupported'], 'a classic WordPress widget is reported, not guessed' );
+check_equals( array( 'icon' => 2 ), $c2['notes'], 'dropped decorative icons are noted' );
+
 echo "\nBlock patterns\n";
 $patterns = WP_Booking_Simple_Patterns::get_patterns();
 check( isset( $patterns['booking-page'], $patterns['availability'], $patterns['manage-booking'] ), 'booking page, availability and manage patterns exist' );

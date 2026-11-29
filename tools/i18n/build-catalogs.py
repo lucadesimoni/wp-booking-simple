@@ -52,6 +52,7 @@ NEW_TRANSLATIONS = {
     "Migrate to blocks": "Zu Blöcken migrieren",
     "No pages built with Elementor were found.": "Es wurden keine mit Elementor erstellten Seiten gefunden.",
     "Page": "Seite",
+    "(%d icon not carried over)": ("(%d Symbol nicht übernommen)", "(%d Symbole nicht übernommen)"),
     "Page not found.": "Seite nicht gefunden.",
     "The availability calendar with a button to the booking page - for the home page.":
         "Der Verfügbarkeitskalender mit Button zur Buchungsseite – für die Startseite.",

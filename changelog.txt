@@ -2,6 +2,7 @@
 
 2026.11.29 - version 1.26.0
  * New - Migrate to blocks (WP Booking Simple > Migrate to blocks, or `wp booking-simple migrate-elementor [--post=<id>] [--apply] [--force]`): converts pages built with Elementor into block markup (core group/columns/heading/buttons/image/spacer/separator/shortcode/html blocks plus the Booking Form and Booking Calendar blocks). The original page and its Elementor data are never touched; the result is saved as a new draft. Elements without a block equivalent are listed and left out, and a page that has any is only converted on request.
+ * New - The converter also handles image boxes, icon boxes, icon lists (links kept) and image carousels (as a gallery). Decorative icons are not carried over and are counted on the migration page.
  * New - Block patterns (category "WP Booking Simple"): Booking page (form next to the calendar), Availability with call to action, Manage booking page. Core blocks only, so they work in Gutenberg, inside Spectra containers and on Astra.
  * Tweak - phpcs.xml.dist (WordPress security, database, i18n and PHP-compatibility rules) as in WP Club Events Simple.
  * Tweak - German (de_DE, de_CH) translations for every new string.

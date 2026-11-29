@@ -36,6 +36,13 @@ class WP_Booking_Simple_Migrate {
 	private $unsupported = array();
 
 	/**
+	 * Things converted with a loss (e.g. decorative icons), type => count.
+	 *
+	 * @var array
+	 */
+	private $notes = array();
+
+	/**
 	 * Hook the admin page, its action and the WP-CLI command.
 	 *
 	 * @param bool $hooks False for a bare converter (no hooks).
@@ -63,16 +70,19 @@ class WP_Booking_Simple_Migrate {
 	 * @return array {
 	 *     @type string $content     Block markup.
 	 *     @type array  $unsupported Widget types that were skipped (type => count).
+	 *     @type array  $notes       Conversions that lost something, e.g. icons (type => count).
 	 * }
 	 */
 	public static function convert( $elements ) {
 		$converter = new self( false );
 		$converter->unsupported = array();
+		$converter->notes       = array();
 		$content   = $converter->blocks( (array) $elements );
 
 		return array(
 			'content'     => $content,
 			'unsupported' => $converter->unsupported,
+			'notes'       => $converter->notes,
 		);
 	}
 
@@ -238,6 +248,64 @@ class WP_Booking_Simple_Migrate {
 			case 'spacer':
 				$size = isset( $settings['space']['size'] ) && is_numeric( $settings['space']['size'] ) ? max( 0, (int) $settings['space']['size'] ) : 50;
 				return "<!-- wp:spacer {\"height\":\"{$size}px\"} -->\n<div style=\"height:{$size}px\" aria-hidden=\"true\" class=\"wp-block-spacer\"></div>\n<!-- /wp:spacer -->";
+
+			case 'image-box':
+			case 'icon-box':
+				$parts = '';
+				$url   = 'image-box' === $type && isset( $settings['image']['url'] ) ? self::url( (string) $settings['image']['url'] ) : '';
+				if ( '' !== $url ) {
+					$id    = isset( $settings['image']['id'] ) && (int) $settings['image']['id'] > 0 ? (int) $settings['image']['id'] : 0;
+					$attrs = $id ? ' ' . self::attrs( array( 'id' => $id, 'sizeSlug' => 'large', 'linkDestination' => 'none' ) ) : '';
+					$class = $id ? ' class="wp-image-' . $id . '"' : '';
+					$parts .= "<!-- wp:image{$attrs} -->\n<figure class=\"wp-block-image size-large\"><img src=\"{$url}\" alt=\"\"{$class}/></figure>\n<!-- /wp:image -->\n\n";
+				} elseif ( 'icon-box' === $type ) {
+					$this->notes['icon'] = isset( $this->notes['icon'] ) ? $this->notes['icon'] + 1 : 1;
+				}
+				$title = isset( $settings['title_text'] ) ? self::kses( (string) $settings['title_text'] ) : '';
+				$desc  = isset( $settings['description_text'] ) ? self::kses( (string) $settings['description_text'] ) : '';
+				if ( '' !== trim( $title ) ) {
+					$parts .= "<!-- wp:heading {\"level\":3} -->\n<h3 class=\"wp-block-heading\">{$title}</h3>\n<!-- /wp:heading -->\n\n";
+				}
+				if ( '' !== trim( $desc ) ) {
+					$parts .= "<!-- wp:paragraph -->\n<p>{$desc}</p>\n<!-- /wp:paragraph -->\n\n";
+				}
+				return $this->group( trim( $parts ) );
+
+			case 'icon-list':
+				$items = '';
+				$list  = isset( $settings['icon_list'] ) && is_array( $settings['icon_list'] ) ? $settings['icon_list'] : array();
+				foreach ( $list as $item ) {
+					$text = isset( $item['text'] ) ? self::kses( (string) $item['text'] ) : '';
+					if ( '' === trim( $text ) ) {
+						continue;
+					}
+					$link = isset( $item['link']['url'] ) ? self::url( (string) $item['link']['url'] ) : '';
+					if ( '' !== $link ) {
+						$text = '<a href="' . $link . '">' . $text . '</a>';
+					}
+					$items .= "<!-- wp:list-item -->\n<li>{$text}</li>\n<!-- /wp:list-item -->\n";
+				}
+				return '' === $items ? '' : "<!-- wp:list -->\n<ul class=\"wp-block-list\">{$items}</ul>\n<!-- /wp:list -->";
+
+			case 'image-carousel':
+				$figs = '';
+				$ids  = array();
+				$list = isset( $settings['carousel'] ) && is_array( $settings['carousel'] ) ? $settings['carousel'] : array();
+				foreach ( $list as $img ) {
+					$url = isset( $img['url'] ) ? self::url( (string) $img['url'] ) : '';
+					if ( '' === $url ) {
+						continue;
+					}
+					$id    = isset( $img['id'] ) && (int) $img['id'] > 0 ? (int) $img['id'] : 0;
+					$attrs = $id ? ' ' . self::attrs( array( 'id' => $id, 'sizeSlug' => 'large', 'linkDestination' => 'none' ) ) : '';
+					$class = $id ? ' class="wp-image-' . $id . '"' : '';
+					$figs .= "<!-- wp:image{$attrs} -->\n<figure class=\"wp-block-image size-large\"><img src=\"{$url}\" alt=\"\"{$class}/></figure>\n<!-- /wp:image -->\n";
+				}
+				return '' === $figs ? '' : "<!-- wp:gallery {\"linkTo\":\"none\"} -->\n<figure class=\"wp-block-gallery has-nested-images columns-default is-cropped\">\n{$figs}</figure>\n<!-- /wp:gallery -->";
+
+			case 'icon':
+				$this->notes['icon'] = isset( $this->notes['icon'] ) ? $this->notes['icon'] + 1 : 1;
+				return '';
 
 			case 'divider':
 				return "<!-- wp:separator -->\n<hr class=\"wp-block-separator has-alpha-channel-opacity\"/>\n<!-- /wp:separator -->";
@@ -418,7 +486,12 @@ class WP_Booking_Simple_Migrate {
 			}
 			echo '<tr><td><a href="' . esc_url( (string) get_edit_post_link( $post->ID ) ) . '">' . esc_html( get_the_title( $post ) ) . '</a></td>';
 			echo '<td>' . esc_html( $post->post_status ) . '</td>';
-			echo '<td>' . ( $left ? esc_html( implode( ', ', $left ) ) : '&mdash;' ) . '</td><td>';
+			$lost = isset( $result['notes']['icon'] ) ? ' ' . sprintf(
+				/* translators: %d: number of icons. */
+				_n( '(%d icon not carried over)', '(%d icons not carried over)', (int) $result['notes']['icon'], 'wp-booking-simple' ),
+				(int) $result['notes']['icon']
+			) : '';
+			echo '<td>' . ( $left ? esc_html( implode( ', ', $left ) ) : '&mdash;' ) . esc_html( $lost ) . '</td><td>';
 			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 			wp_nonce_field( 'wpbsl_migrate_' . $post->ID );
 			echo '<input type="hidden" name="action" value="wpbsl_migrate_page"><input type="hidden" name="post_id" value="' . esc_attr( (string) $post->ID ) . '">';
