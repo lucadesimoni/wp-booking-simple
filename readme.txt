@@ -139,6 +139,9 @@ your site:
 * 2026-11-29
 * Fix: Migrate to blocks keeps links (image and icon boxes, linked images, icons
   that link to files) and turns background images into Cover blocks.
+* New: with Spectra Blocks active, Migrate to blocks builds sections, buttons and
+  dividers with Spectra blocks and keeps everything else core Gutenberg.
+* Fix: block attributes are escaped for block comments; Cover markup matches core.
 * New: an element that cannot be converted leaves an invisible marker in the page.
 
 = 1.26.0 =

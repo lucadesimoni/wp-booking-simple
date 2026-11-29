@@ -699,7 +699,7 @@ $tree = array(
 );
 $conv = WP_Booking_Simple_Migrate::convert( $tree );
 $c    = $conv['content'];
-check( false !== strpos( $c, '<!-- wp:wp-booking-simple/form {"title":"Book -- now"} /-->' ), 'booking form widget becomes the form block (attributes comment-safe)' );
+check( false !== strpos( $c, '<!-- wp:wp-booking-simple/form {"title":"Book ' . chr( 92 ) . 'u002d' . chr( 92 ) . 'u002d now"} /-->' ), 'booking form widget becomes the form block (attributes comment-safe)' );
 check( false !== strpos( $c, '<!-- wp:wp-booking-simple/calendar /-->' ), 'calendar widget becomes the calendar block' );
 check( false !== strpos( $c, '<!-- wp:heading {"level":1} -->' ) && false !== strpos( $c, '<h1 class="wp-block-heading">Chalet</h1>' ), 'heading keeps its level' );
 check( false !== strpos( $c, '<!-- wp:column {"width":"60%"} -->' ) && false !== strpos( $c, 'flex-basis:40%' ), 'section columns keep their widths' );
@@ -731,6 +731,18 @@ $c3 = WP_Booking_Simple_Migrate::convert( array( array( 'elType' => 'section', '
 ) ) ) ) ) );
 check( false !== strpos( $c3['content'], '<!-- wp:cover {"url":"https://example.test/hero.jpg","id":845,"dimRatio":40' ) && false !== strpos( $c3['content'], 'has-background-dim-40' ), 'a section background image becomes a Cover block' );
 check_equals( array( 'google_maps' => 1 ), $c3['unsupported'], 'a single-column section counts unsupported widgets once' );
+
+$c4 = WP_Booking_Simple_Migrate::convert( array( array( 'elType' => 'section', 'settings' => array( 'background_image' => array( 'id' => 845, 'url' => 'https://example.test/hero.jpg' ), 'background_overlay_opacity' => array( 'size' => 0.4 ) ), 'elements' => array( array( 'elType' => 'column', 'elements' => array(
+	array( 'elType' => 'widget', 'widgetType' => 'heading', 'settings' => array( 'title' => 'Hero' ) ),
+	array( 'elType' => 'widget', 'widgetType' => 'divider', 'settings' => array() ),
+	array( 'elType' => 'widget', 'widgetType' => 'button', 'settings' => array( 'text' => 'Buchen', 'link' => array( 'url' => 'https://example.test/?a=1&b=2' ) ) ),
+) ) ) ), array( 'elType' => 'container', 'elements' => array( array( 'elType' => 'widget', 'widgetType' => 'heading', 'settings' => array( 'title' => 'Plain' ) ) ) ) ), true );
+check( false !== strpos( $c4['content'], '<!-- wp:cover {"url":"https://example.test/hero.jpg"' ), 'Spectra mode: a hero banner stays a core Cover block (verified to render on Astra)' );
+check( false !== strpos( $c4['content'], '<!-- wp:spectra/separator /-->' ) && false !== strpos( $c4['content'], '<!-- wp:spectra/buttons -->' ) && false !== strpos( $c4['content'], '"linkURL":"https://example.test/?a=1' . chr( 92 ) . 'u0026b=2"' ), 'Spectra: separator and buttons (link kept, comment-safe)' );
+check( 1 === substr_count( $c4['content'], '<!-- /wp:spectra/container -->' ) && false === strpos( $c4['content'], 'wp:group' ), 'Spectra: the cover holds plain blocks, the other section is one container, no core group remains' );
+check( false !== strpos( $c4['content'], '<h1 class="wp-block-heading">Hero</h1>' ) || false !== strpos( $c4['content'], '<h2 class="wp-block-heading">Hero</h2>' ), 'Spectra: headings stay core blocks' );
+$c5 = WP_Booking_Simple_Migrate::convert( array( array( 'elType' => 'widget', 'widgetType' => 'divider', 'settings' => array() ) ), false );
+check( false !== strpos( $c5['content'], 'wp:separator' ) && false === strpos( $c5['content'], 'spectra' ), 'without Spectra the converter keeps core blocks' );
 
 echo "\nBlock patterns\n";
 $patterns = WP_Booking_Simple_Patterns::get_patterns();

@@ -4,6 +4,8 @@
  * Fix - Migrate to blocks: links are kept. Image boxes and icon boxes link their image and title, linked images keep their link, and an icon that links to a file (a PDF, say) becomes a text link instead of vanishing.
  * Fix - Migrate to blocks: sections and containers with a background image become a Cover block (overlay strength kept), so hero banners survive.
  * Fix - Migrate to blocks: a single-column section no longer counts its unsupported widgets twice.
+ * New - Migrate to blocks: with Spectra Blocks active, sections become Spectra containers, buttons Spectra buttons and dividers Spectra separators; headings, text, images, galleries, lists and columns stay core blocks, and hero banners stay core Cover blocks.
+ * Fix - Migrate to blocks: block attributes are escaped for use inside block comments (--, <, > and & were written raw). The Cover block now saves its image before the overlay, as core does.
  * New - Migrate to blocks: an element without a block equivalent leaves an invisible marker (an HTML block with a comment) where it stood, so it is easy to find in the editor.
 
 2026.11.29 - version 1.26.0
