@@ -1,6 +1,7 @@
 *** WP Booking Simple Changelog ***
 
 2026.11.30 - version 1.28.0
+ * New - German in both registers: informal (du: de_DE, de_CH_informal) and formal (Sie: de_DE_formal, de_CH, de_AT), following WordPress' own locales. The "Insert German starter templates" button inserts the matching register. All 412 strings are translated in every file.
  * New - Editable through WPVibe and other AI tools: the plugin registers WordPress Abilities (category "WP Booking Simple", WordPress 6.9+) to read and change settings and email templates (get-settings, update-settings), list bookings (list-bookings) and update a booking's status, owner, notes and payment (update-booking). Everything goes through the plugin's own sanitising, a cancellation emails the guest and changes land in the booking history. Requires the manage_options capability; the SMTP password is never exposed.
 
 2026.11.30 - version 1.27.0

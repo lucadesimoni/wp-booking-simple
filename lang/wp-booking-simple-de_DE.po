@@ -6,7 +6,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Language: de_DE\n"
-"Language-Team: German\n"
+"Language-Team: German (informal, du)\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: wp-booking-simple\n"
 
@@ -44,7 +44,7 @@ msgstr[0] "(%d Symbol nicht übernommen)"
 msgstr[1] "(%d Symbole nicht übernommen)"
 
 msgid "A confirmation email with a link to manage your booking is on its way. If you don't see it shortly, please check your spam folder."
-msgstr "Eine Bestätigungs-E-Mail mit einem Link zur Verwaltung Ihrer Buchung ist unterwegs. Falls Sie sie nicht in Kürze sehen, prüfen Sie bitte Ihren Spam-Ordner."
+msgstr "Eine Bestätigungs-E-Mail mit einem Link zur Verwaltung deiner Buchung ist unterwegs. Falls du sie nicht in Kürze siehst, prüfe bitte deinen Spam-Ordner."
 
 msgid "A horizontal divider."
 msgstr "Eine horizontale Trennlinie."
@@ -112,16 +112,16 @@ msgid "An error occurred while calculating the price."
 msgstr "Beim Berechnen des Preises ist ein Fehler aufgetreten."
 
 msgid "An error occurred. Please try again."
-msgstr "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
+msgstr "Ein Fehler ist aufgetreten. Bitte versuche es erneut."
 
 msgid "Apply"
 msgstr "Anwenden"
 
 msgid "Are you sure you want to cancel this booking?"
-msgstr "Möchten Sie diese Buchung wirklich stornieren?"
+msgstr "Möchtest du diese Buchung wirklich stornieren?"
 
 msgid "Are you sure you want to delete this booking?"
-msgstr "Möchten Sie diese Buchung wirklich löschen?"
+msgstr "Möchtest du diese Buchung wirklich löschen?"
 
 msgid "At least one adult is required."
 msgstr "Mindestens ein Erwachsener ist erforderlich."
@@ -142,7 +142,7 @@ msgid "Available in emails as {visitors_welcome}."
 msgstr "In E-Mails als {visitors_welcome} verfügbar."
 
 msgid "Available — click to select your dates"
-msgstr "Verfügbar – zur Auswahl Ihrer Daten anklicken"
+msgstr "Verfügbar – zur Auswahl deiner Daten anklicken"
 
 msgid "Bank"
 msgstr "Bank"
@@ -157,7 +157,7 @@ msgid "Book Now"
 msgstr "Jetzt buchen"
 
 msgid "Book Your Stay"
-msgstr "Buchen Sie Ihren Aufenthalt"
+msgstr "Buche deinen Aufenthalt"
 
 msgid "Book another stay"
 msgstr "Weitere Buchung vornehmen"
@@ -220,7 +220,7 @@ msgid "Booking cancelled successfully."
 msgstr "Buchung erfolgreich storniert."
 
 msgid "Booking confirmation and notification emails are sent automatically through WordPress. By default WordPress uses your server's mail, which is often unreliable. Enable SMTP below to send through a real mailbox such as Gmail / Google Workspace for dependable delivery."
-msgstr "Buchungsbestätigungen und Benachrichtigungs-E-Mails werden automatisch über WordPress versendet. Standardmäßig verwendet WordPress den Mailversand Ihres Servers, der oft unzuverlässig ist. Aktivieren Sie unten SMTP, um über ein echtes Postfach wie Gmail / Google Workspace zuverlässig zu versenden."
+msgstr "Buchungsbestätigungen und Benachrichtigungs-E-Mails werden automatisch über WordPress versendet. Standardmäßig verwendet WordPress den Mailversand deines Servers, der oft unzuverlässig ist. Aktiviere unten SMTP, um über ein echtes Postfach wie Gmail / Google Workspace zuverlässig zu versenden."
 
 msgid "Booking deleted successfully."
 msgstr "Buchung erfolgreich gelöscht."
@@ -241,7 +241,7 @@ msgid "Booking status updated."
 msgstr "Buchungsstatus aktualisiert."
 
 msgid "Booking submitted successfully! Check your email for confirmation."
-msgstr "Buchung erfolgreich übermittelt! Bitte prüfen Sie Ihre E-Mails auf die Bestätigung."
+msgstr "Buchung erfolgreich übermittelt! Bitte prüfe deine E-Mails auf die Bestätigung."
 
 msgid "Booking updated."
 msgstr "Buchung aktualisiert."
@@ -363,7 +363,7 @@ msgid "Checking availability..."
 msgstr "Verfügbarkeit wird geprüft …"
 
 msgid "Click an entry for details."
-msgstr "Klicken Sie auf einen Eintrag für Details."
+msgstr "Klicke auf einen Eintrag für Details."
 
 msgid "Close"
 msgstr "Schließen"
@@ -390,7 +390,7 @@ msgid "Convert anyway"
 msgstr "Trotzdem umwandeln"
 
 msgid "Converts pages built with Elementor into block editor pages (Gutenberg, Spectra, Astra). The original page is never changed: the converted page is saved as a new draft that you review and publish yourself. Elements without a block equivalent are listed and left out."
-msgstr "Wandelt mit Elementor erstellte Seiten in Block-Editor-Seiten um (Gutenberg, Spectra, Astra). Die Originalseite wird nie verändert: Die umgewandelte Seite wird als neuer Entwurf gespeichert, den Sie selbst prüfen und veröffentlichen. Elemente ohne Block-Entsprechung werden aufgelistet und weggelassen."
+msgstr "Wandelt mit Elementor erstellte Seiten in Block-Editor-Seiten um (Gutenberg, Spectra, Astra). Die Originalseite wird nie verändert: Die umgewandelte Seite wird als neuer Entwurf gespeichert, den du selbst prüfst und veröffentlichst. Elemente ohne Block-Entsprechung werden aufgelistet und weggelassen."
 
 msgid "Country code"
 msgstr "Ländercode"
@@ -402,7 +402,7 @@ msgid "Currency"
 msgstr "Währung"
 
 msgid "Customise the wording of the automatic emails. Clear a field and save to restore its default. You can use these merge tags, which are replaced with each booking's details:"
-msgstr "Passen Sie den Wortlaut der automatischen E-Mails an. Leeren Sie ein Feld und speichern Sie, um die Standardvorgabe wiederherzustellen. Sie können diese Platzhalter verwenden, die durch die Details der jeweiligen Buchung ersetzt werden:"
+msgstr "Passe den Wortlaut der automatischen E-Mails an. Leere ein Feld und speichere, um die Standardvorgabe wiederherzustellen. Du kannst diese Platzhalter verwenden, die durch die Details der jeweiligen Buchung ersetzt werden:"
 
 msgid "Dashboard"
 msgstr "Dashboard"
@@ -411,13 +411,13 @@ msgid "Day cell height"
 msgstr "Höhe der Tageszelle"
 
 msgid "Dear {guest_name},\n\nThank you for your booking! We are pleased to confirm your reservation.\n\n{booking_details}\n\n{payment_info}\n\nYou can manage or cancel your booking using the link below:\n\n{manage_link}\n\nWe look forward to welcoming you!\n\nBest regards,\n{site_name}"
-msgstr "Liebe/r {guest_name},\n\nvielen Dank für Ihre Buchung! Wir freuen uns, Ihre Reservierung zu bestätigen.\n\n{booking_details}\n\n{payment_info}\n\nSie können Ihre Buchung über den folgenden Link verwalten oder stornieren:\n\n{manage_link}\n\nWir freuen uns darauf, Sie begrüßen zu dürfen!\n\nMit freundlichen Grüßen,\n{site_name}"
+msgstr "Hallo {guest_name},\n\nvielen Dank für deine Buchung! Wir freuen uns, deine Reservierung zu bestätigen.\n\n{booking_details}\n\n{payment_info}\n\nDu kannst deine Buchung über den folgenden Link verwalten oder stornieren:\n\n{manage_link}\n\nWir freuen uns darauf, dich zu begrüßen!\n\nHerzliche Grüße,\n{site_name}"
 
 msgid "Dear {guest_name},\n\nThis is a friendly reminder about the balance for your booking.\n\n{booking_details}\n\nAmount paid: {amount_paid}\nOutstanding balance: {amount_due}\n\nYou can review your booking using the link below:\n\n{manage_link}\n\nThank you,\n{site_name}"
-msgstr "Liebe/r {guest_name},\n\ndies ist eine freundliche Erinnerung an den offenen Betrag für Ihre Buchung.\n\n{booking_details}\n\nBezahlter Betrag: {amount_paid}\nOffener Betrag: {amount_due}\n\nSie können Ihre Buchung über den folgenden Link einsehen:\n\n{manage_link}\n\nVielen Dank,\n{site_name}"
+msgstr "Hallo {guest_name},\n\ndies ist eine freundliche Erinnerung an den offenen Betrag für deine Buchung.\n\n{booking_details}\n\nBezahlter Betrag: {amount_paid}\nOffener Betrag: {amount_due}\n\nDu kannst deine Buchung über den folgenden Link einsehen:\n\n{manage_link}\n\nVielen Dank,\n{site_name}"
 
 msgid "Dear {guest_name},\n\nYour booking has been cancelled as requested.\n\nWe hope to welcome you in the future!\n\nBest regards,\n{site_name}"
-msgstr "Liebe/r {guest_name},\n\nIhre Buchung wurde wie gewünscht storniert.\n\nWir hoffen, Sie in Zukunft begrüßen zu dürfen!\n\nMit freundlichen Grüßen,\n{site_name}"
+msgstr "Hallo {guest_name},\n\ndeine Buchung wurde wie gewünscht storniert.\n\nWir hoffen, dich in Zukunft begrüßen zu dürfen!\n\nHerzliche Grüße,\n{site_name}"
 
 msgid "Default Adults"
 msgstr "Standard-Erwachsene"
@@ -483,7 +483,7 @@ msgid "Failed to cancel booking."
 msgstr "Stornierung der Buchung fehlgeschlagen."
 
 msgid "Failed to create booking. Please try again."
-msgstr "Erstellen der Buchung fehlgeschlagen. Bitte versuchen Sie es erneut."
+msgstr "Erstellen der Buchung fehlgeschlagen. Bitte versuche es erneut."
 
 msgid "Failed to delete booking."
 msgstr "Löschen der Buchung fehlgeschlagen."
@@ -492,7 +492,7 @@ msgid "Failed to update booking status."
 msgstr "Aktualisierung des Buchungsstatus fehlgeschlagen."
 
 msgid "Fills the guest confirmation, cancellation and payment-reminder emails with ready-made German text (used as the fallback body — you can still edit it). Then click Save Settings."
-msgstr "Füllt die E-Mails für Bestätigung, Stornierung und Zahlungserinnerung mit fertigem deutschem Text (wird als Fallback-Text verwendet – Sie können ihn weiterhin bearbeiten). Klicken Sie danach auf „Einstellungen speichern“."
+msgstr "Füllt die E-Mails für Bestätigung, Stornierung und Zahlungserinnerung mit fertigem deutschem Text (wird als Fallback-Text verwendet – du kannst ihn weiterhin bearbeiten). Klicke danach auf „Einstellungen speichern“."
 
 msgid "First Name"
 msgstr "Vorname"
@@ -501,7 +501,7 @@ msgid "First name"
 msgstr "Vorname"
 
 msgid "For Gmail: host smtp.gmail.com, port 587 (TLS), your full address as the username, and a Google \"App Password\" (not your normal password) as the password."
-msgstr "Für Gmail: Host smtp.gmail.com, Port 587 (TLS), Ihre vollständige Adresse als Benutzername und ein Google-„App-Passwort“ (nicht Ihr normales Passwort) als Passwort."
+msgstr "Für Gmail: Host smtp.gmail.com, Port 587 (TLS), deine vollständige Adresse als Benutzername und ein Google-„App-Passwort“ (nicht dein normales Passwort) als Passwort."
 
 msgid "Form Settings"
 msgstr "Formulareinstellungen"
@@ -573,10 +573,10 @@ msgid "Insert tag"
 msgstr "Tag einfügen"
 
 msgid "Inserted — remember to click Save Settings."
-msgstr "Eingefügt – denken Sie daran, auf „Einstellungen speichern“ zu klicken."
+msgstr "Eingefügt – denke daran, auf „Einstellungen speichern“ zu klicken."
 
 msgid "Insights across all non-cancelled bookings. Filter by check-in date below; the export respects the same range."
-msgstr "Auswertungen über alle nicht stornierten Buchungen. Filtern Sie unten nach Anreisedatum; der Export berücksichtigt denselben Zeitraum."
+msgstr "Auswertungen über alle nicht stornierten Buchungen. Filtere unten nach Anreisedatum; der Export berücksichtigt denselben Zeitraum."
 
 msgid "Invalid admin notification email address."
 msgstr "Ungültige E-Mail-Adresse für Administrator-Benachrichtigungen."
@@ -636,7 +636,7 @@ msgid "Manage Booking"
 msgstr "Buchung verwalten"
 
 msgid "Manage Your Booking"
-msgstr "Verwalten Sie Ihre Buchung"
+msgstr "Verwalte deine Buchung"
 
 msgid "Manage booking page"
 msgstr "Seite „Buchung verwalten“"
@@ -690,7 +690,7 @@ msgid "No"
 msgstr "Nein"
 
 msgid "No blocks yet — add one to start building this email."
-msgstr "Noch keine Blöcke – fügen Sie einen hinzu, um diese E-Mail zu erstellen."
+msgstr "Noch keine Blöcke – füge einen hinzu, um diese E-Mail zu erstellen."
 
 msgid "No bookings found."
 msgstr "Keine Buchungen gefunden."
@@ -804,31 +804,31 @@ msgid "Phone Field"
 msgstr "Telefonfeld"
 
 msgid "Please enter a valid Swiss/Liechtenstein IBAN (CH… or LI…) to enable TWINT / QR-bill payments."
-msgstr "Bitte geben Sie eine gültige Schweizer oder Liechtensteiner IBAN (CH… oder LI…) ein, um Zahlungen per TWINT / QR-Rechnung zu aktivieren."
+msgstr "Bitte gib eine gültige Schweizer oder Liechtensteiner IBAN (CH… oder LI…) ein, um Zahlungen per TWINT / QR-Rechnung zu aktivieren."
 
 msgid "Please enter a valid email address to send the test to."
-msgstr "Bitte geben Sie eine gültige E-Mail-Adresse für den Testversand ein."
+msgstr "Bitte gib eine gültige E-Mail-Adresse für den Testversand ein."
 
 msgid "Please enter a valid email address."
-msgstr "Bitte geben Sie eine gültige E-Mail-Adresse ein."
+msgstr "Bitte gib eine gültige E-Mail-Adresse ein."
 
 msgid "Please enter an SMTP host (e.g. smtp.gmail.com) to enable SMTP delivery."
-msgstr "Bitte geben Sie einen SMTP-Host (z. B. smtp.gmail.com) ein, um den SMTP-Versand zu aktivieren."
+msgstr "Bitte gib einen SMTP-Host (z. B. smtp.gmail.com) ein, um den SMTP-Versand zu aktivieren."
 
 msgid "Please fill in all required fields."
-msgstr "Bitte füllen Sie alle Pflichtfelder aus."
+msgstr "Bitte fülle alle Pflichtfelder aus."
 
 msgid "Please provide a phone number."
-msgstr "Bitte geben Sie eine Telefonnummer an."
+msgstr "Bitte gib eine Telefonnummer an."
 
 msgid "Please select a valid date range (check-out after check-in)."
-msgstr "Bitte wählen Sie einen gültigen Datumsbereich (Abreise nach Anreise)."
+msgstr "Bitte wähle einen gültigen Datumsbereich (Abreise nach Anreise)."
 
 msgid "Please select both dates."
-msgstr "Bitte wählen Sie beide Daten."
+msgstr "Bitte wähle beide Daten."
 
 msgid "Please select check-in and check-out dates"
-msgstr "Bitte wählen Sie An- und Abreisedatum"
+msgstr "Bitte wähle An- und Abreisedatum"
 
 msgid "Plugin colors (dark red)"
 msgstr "Plugin-Farben (Dunkelrot)"
@@ -864,7 +864,7 @@ msgid "Replace the confirmation, cancellation and reminder email text with the G
 msgstr "Den Text der E-Mails für Bestätigung, Stornierung und Erinnerung durch die deutsche Vorlage ersetzen?"
 
 msgid "Request failed. Please try again."
-msgstr "Anfrage fehlgeschlagen. Bitte versuchen Sie es erneut."
+msgstr "Anfrage fehlgeschlagen. Bitte versuche es erneut."
 
 msgid "Require the guest to provide a phone number."
 msgstr "Den Gast zur Angabe einer Telefonnummer verpflichten."
@@ -906,16 +906,16 @@ msgid "Save changes"
 msgstr "Änderungen speichern"
 
 msgid "Save your settings first, then send a test email to confirm delivery works."
-msgstr "Speichern Sie zuerst Ihre Einstellungen und senden Sie dann eine Test-E-Mail, um die Zustellung zu überprüfen."
+msgstr "Speichere zuerst deine Einstellungen und sende dann eine Test-E-Mail, um die Zustellung zu überprüfen."
 
 msgid "Saving…"
 msgstr "Wird gespeichert …"
 
 msgid "Scan the QR code with TWINT or your banking app to pay."
-msgstr "Scannen Sie den QR-Code mit TWINT oder Ihrer Banking-App, um zu bezahlen."
+msgstr "Scanne den QR-Code mit TWINT oder deiner Banking-App, um zu bezahlen."
 
 msgid "Scan this QR code with TWINT or your banking app to pay the outstanding balance."
-msgstr "Scannen Sie diesen QR-Code mit TWINT oder Ihrer Banking-App, um den offenen Betrag zu bezahlen."
+msgstr "Scanne diesen QR-Code mit TWINT oder deiner Banking-App, um den offenen Betrag zu bezahlen."
 
 msgid "Select a date"
 msgstr "Datum wählen"
@@ -939,7 +939,7 @@ msgid "Send test to"
 msgstr "Test senden an"
 
 msgid "Sending failed. Check your SMTP settings or install an SMTP plugin."
-msgstr "Versand fehlgeschlagen. Prüfen Sie Ihre SMTP-Einstellungen oder installieren Sie ein SMTP-Plugin."
+msgstr "Versand fehlgeschlagen. Prüfe deine SMTP-Einstellungen oder installiere ein SMTP-Plugin."
 
 msgid "Sending failed: %s"
 msgstr "Versand fehlgeschlagen: %s"
@@ -960,7 +960,7 @@ msgid "Show a \"Visitors welcome?\" yes/no field on the booking form."
 msgstr "Ein Ja/Nein-Feld „Besuch willkommen?“ im Buchungsformular anzeigen."
 
 msgid "Show a Swiss QR-bill on the guest's booking-management page so they can pay the outstanding balance by scanning it with TWINT or any Swiss banking app. This is free — it only needs your IBAN, with no merchant account or transaction fees."
-msgstr "Zeigen Sie auf der Buchungsverwaltungsseite des Gastes eine Schweizer QR-Rechnung an, damit der offene Betrag per TWINT oder einer beliebigen Schweizer Banking-App durch Scannen bezahlt werden kann. Das ist kostenlos – es wird nur Ihre IBAN benötigt, ohne Händlerkonto oder Transaktionsgebühren."
+msgstr "Zeige auf der Buchungsverwaltungsseite des Gastes eine Schweizer QR-Rechnung an, damit der offene Betrag per TWINT oder einer beliebigen Schweizer Banking-App durch Scannen bezahlt werden kann. Das ist kostenlos – es wird nur deine IBAN benötigt, ohne Händlerkonto oder Transaktionsgebühren."
 
 msgid "Show a monthly availability calendar."
 msgstr "Zeigt einen Monatskalender mit der Verfügbarkeit."
@@ -993,7 +993,7 @@ msgid "Status"
 msgstr "Status"
 
 msgid "Stored in your database. Leave blank to keep the current password."
-msgstr "In Ihrer Datenbank gespeichert. Leer lassen, um das aktuelle Passwort beizubehalten."
+msgstr "In deiner Datenbank gespeichert. Leer lassen, um das aktuelle Passwort beizubehalten."
 
 msgid "Style"
 msgstr "Stil"
@@ -1026,7 +1026,7 @@ msgid "TWINT link text (optional)"
 msgstr "TWINT-Linktext (optional)"
 
 msgid "Test email sent to %s. Please check the inbox (and spam folder)."
-msgstr "Test-E-Mail an %s gesendet. Bitte prüfen Sie den Posteingang (und den Spam-Ordner)."
+msgstr "Test-E-Mail an %s gesendet. Bitte prüfe den Posteingang (und den Spam-Ordner)."
 
 msgid "Text"
 msgstr "Text"
@@ -1041,7 +1041,7 @@ msgid "The booking form will appear here on the frontend."
 msgstr "Das Buchungsformular erscheint hier auf der Website."
 
 msgid "The chalet can accommodate a maximum of %d guests. Please reduce the number of guests."
-msgstr "Das Chalet bietet Platz für maximal %d Gäste. Bitte reduzieren Sie die Anzahl der Gäste."
+msgstr "Das Chalet bietet Platz für maximal %d Gäste. Bitte reduziere die Anzahl der Gäste."
 
 msgid "The clickable text for the {payment_twint} email link. Defaults to \"Pay with TWINT\"."
 msgstr "Der anklickbare Text für den {payment_twint}-E-Mail-Link. Standard ist „Mit TWINT bezahlen“."
@@ -1061,7 +1061,7 @@ msgid "The page where guests look up, change or cancel their booking."
 msgstr "Die Seite, auf der Gäste ihre Buchung aufrufen, ändern oder stornieren."
 
 msgid "The reminder could not be sent. Check your email settings."
-msgstr "Die Erinnerung konnte nicht gesendet werden. Prüfen Sie Ihre E-Mail-Einstellungen."
+msgstr "Die Erinnerung konnte nicht gesendet werden. Prüfe deine E-Mail-Einstellungen."
 
 msgid "The styled booking-details box is inserted here."
 msgstr "Hier wird die formatierte Buchungsdetails-Box eingefügt."
@@ -1070,7 +1070,7 @@ msgid "Theme colors"
 msgstr "Theme-Farben"
 
 msgid "Theme colors use your theme's brand color, buttons and heading font: the Astra global palette and Customizer buttons, Elementor's global colors, or a block theme's palette. Colors set on a block or Elementor widget still take precedence."
-msgstr "Theme-Farben übernehmen die Markenfarbe, die Schaltflächen und die Überschriftenschrift Ihres Themes: die globale Astra-Palette und die Customizer-Schaltflächen, die globalen Farben von Elementor oder die Palette eines Block-Themes. Farben, die an einem Block oder Elementor-Widget gesetzt sind, haben weiterhin Vorrang."
+msgstr "Theme-Farben übernehmen die Markenfarbe, die Schaltflächen und die Überschriftenschrift deines Themes: die globale Astra-Palette und die Customizer-Schaltflächen, die globalen Farben von Elementor oder die Palette eines Block-Themes. Farben, die an einem Block oder Elementor-Widget gesetzt sind, haben weiterhin Vorrang."
 
 msgid "This booking has been cancelled"
 msgstr "Diese Buchung wurde storniert"
@@ -1082,7 +1082,7 @@ msgid "This date has already passed"
 msgstr "Dieses Datum liegt in der Vergangenheit"
 
 msgid "This is a test email from WP Booking Simple. If you received it, your booking notifications are being delivered correctly (%s)."
-msgstr "Dies ist eine Test-E-Mail von WP Booking Simple. Wenn Sie sie erhalten haben, werden Ihre Buchungsbenachrichtigungen korrekt zugestellt (%s)."
+msgstr "Dies ist eine Test-E-Mail von WP Booking Simple. Wenn du sie erhalten hast, werden deine Buchungsbenachrichtigungen korrekt zugestellt (%s)."
 
 msgid "This page uses elements that have no block equivalent."
 msgstr "Diese Seite verwendet Elemente ohne Block-Entsprechung."
@@ -1187,7 +1187,7 @@ msgid "WP Booking Simple is active twice (two copies of the plugin are installed
 msgstr "WP Booking Simple ist doppelt aktiv (zwei Kopien des Plugins sind installiert). Nur die erste Kopie läuft; bitte die andere deaktivieren und löschen."
 
 msgid "WP Booking Simple is using your server's default mailer, which can fail to deliver booking emails. For reliable delivery (e.g. through Gmail), enable SMTP in"
-msgstr "WP Booking Simple verwendet den Standard-Mailer Ihres Servers, der Buchungs-E-Mails möglicherweise nicht zustellt. Für eine zuverlässige Zustellung (z. B. über Gmail) aktivieren Sie SMTP unter"
+msgstr "WP Booking Simple verwendet den Standard-Mailer deines Servers, der Buchungs-E-Mails möglicherweise nicht zustellt. Für eine zuverlässige Zustellung (z. B. über Gmail) aktiviere SMTP unter"
 
 msgid "WP Booking Simple needs PHP 7.2 or later (this site runs %s) and has not been loaded."
 msgstr "WP Booking Simple benötigt PHP 7.2 oder neuer (diese Website nutzt %s) und wurde nicht geladen."
@@ -1205,22 +1205,22 @@ msgid "Yes"
 msgstr "Ja"
 
 msgid "You can also scan the Swiss QR code on your booking page."
-msgstr "Sie können auch den Schweizer QR-Code auf Ihrer Buchungsseite scannen."
+msgstr "Du kannst auch den Schweizer QR-Code auf deiner Buchungsseite scannen."
 
 msgid "Your Swiss or Liechtenstein IBAN (CH… or LI…)."
-msgstr "Ihre Schweizer oder Liechtensteiner IBAN (CH… oder LI…)."
+msgstr "Deine Schweizer oder Liechtensteiner IBAN (CH… oder LI…)."
 
 msgid "Your TWINT pay-link URL (from portal.twint.ch). Shown as a 'Pay with TWINT' button alongside the QR code."
-msgstr "Ihre TWINT-Paylink-URL (von portal.twint.ch). Wird als Schaltfläche „Mit TWINT bezahlen“ neben dem QR-Code angezeigt."
+msgstr "Deine TWINT-Paylink-URL (von portal.twint.ch). Wird als Schaltfläche „Mit TWINT bezahlen“ neben dem QR-Code angezeigt."
 
 msgid "Your booking"
-msgstr "Ihre Buchung"
+msgstr "Deine Buchung"
 
 msgid "Your booking is awaiting confirmation"
-msgstr "Ihre Buchung wartet auf Bestätigung"
+msgstr "Deine Buchung wartet auf Bestätigung"
 
 msgid "Your booking is confirmed"
-msgstr "Ihre Buchung ist bestätigt"
+msgstr "Deine Buchung ist bestätigt"
 
 msgid "[%s] Test email from WP Booking Simple"
 msgstr "[%s] Test-E-Mail von WP Booking Simple"

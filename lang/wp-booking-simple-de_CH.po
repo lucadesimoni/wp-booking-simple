@@ -6,7 +6,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Language: de_CH\n"
-"Language-Team: German (Switzerland)\n"
+"Language-Team: German (Switzerland, formal, Sie)\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: wp-booking-simple\n"
 

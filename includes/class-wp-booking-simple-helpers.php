@@ -641,4 +641,18 @@ class WP_Booking_Simple_Helpers {
 			do_action( 'wpbsl_render_error', $context, $e );
 		}
 	}
+
+	/**
+	 * Whether German texts should address the reader informally (du).
+	 *
+	 * Follows WordPress' own locales: de_DE and de_CH_informal are informal,
+	 * de_DE_formal and de_CH are formal. Filterable for other setups.
+	 *
+	 * @return bool
+	 */
+	public static function is_informal_german() {
+		$informal = in_array( determine_locale(), array( 'de_DE', 'de_CH_informal', 'de_AT_informal' ), true );
+
+		return (bool) apply_filters( 'wp_booking_simple_informal_german', $informal );
+	}
 }

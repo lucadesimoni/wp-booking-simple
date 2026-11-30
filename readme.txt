@@ -137,6 +137,8 @@ your site:
 
 = 1.28.0 =
 * 2026-11-30
+* New: German in both registers - informal (du) and formal (Sie), Swiss and
+  Austrian variants, chosen by the site language.
 * New: Abilities API integration (WordPress 6.9+). AI tools such as WPVibe can read
   and change settings, email templates and bookings through the plugin's own
   validation: get-settings, update-settings, list-bookings, update-booking.

@@ -1386,6 +1386,52 @@ Herzliche Grüsse
 {site_name}",
 				),
 			);
+			if ( WP_Booking_Simple_Helpers::is_informal_german() ) {
+				$de_starters = array(
+					'confirmation' => array(
+						'subject' => 'Buchungsbestätigung – {site_name}',
+						'body'    => "Hallo {guest_name}
+
+vielen Dank für deine Buchung – wir freuen uns sehr auf deinen Aufenthalt!
+
+{booking_details}
+
+{payment_info}
+
+Deine Buchung kannst du jederzeit über den folgenden Link ansehen oder anpassen:
+
+{manage_link}
+
+Herzliche Grüsse
+{site_name}",
+					),
+					'cancellation' => array(
+						'subject' => 'Buchung storniert – {site_name}',
+						'body'    => "Hallo {guest_name}
+
+deine Buchung wurde storniert. Falls dies ein Versehen war, melde dich bitte bei uns.
+
+Herzliche Grüsse
+{site_name}",
+					),
+					'reminder'     => array(
+						'subject' => 'Zahlungserinnerung – {site_name}',
+						'body'    => "Hallo {guest_name}
+
+eine freundliche Erinnerung an den offenen Betrag für deine Buchung.
+
+{booking_details}
+
+Bezahlter Betrag: {amount_paid}
+Offener Betrag: {amount_due}
+
+{payment_info}
+
+Herzliche Grüsse
+{site_name}",
+					),
+				);
+			}
 			?>
 			<p style="background:#f6f7f7;border:1px solid #dcdcde;border-radius:4px;padding:12px 16px;max-width:760px;">
 				<button type="button" class="button button-secondary" id="wpbs-insert-de" data-templates="<?php echo esc_attr( base64_encode( wp_json_encode( $de_starters ) ) ); ?>"><?php esc_html_e( 'Insert German starter templates', 'wp-booking-simple' ); ?></button>

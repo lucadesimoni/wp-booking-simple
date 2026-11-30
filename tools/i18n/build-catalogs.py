@@ -30,6 +30,8 @@ DOMAIN = "wp-booking-simple"
 
 # Translations for strings that had none. Existing ones are reused from the
 # current .po files and never overwritten here.
+from informal import INFORMAL  # noqa: E402
+
 NEW_TRANSLATIONS = {
     "Bookings, settings and email templates of WP Booking Simple.": "Buchungen, Einstellungen und E-Mail-Vorlagen von WP Booking Simple.",
     "Changes a booking: status (pending, confirmed, cancelled), owner, notes, payment_status, payment_method, amount_paid. Cancelling emails the guest and the change is recorded in the booking history.": "Ändert eine Buchung: Status (pending, confirmed, cancelled), Besitzer, Notizen, Zahlungsstatus, Zahlungsart, bezahlter Betrag. Beim Stornieren erhält der Gast eine E-Mail, die Änderung wird im Buchungsverlauf festgehalten.",
@@ -276,26 +278,48 @@ def main():
     ).stdout
     entries = json.loads(raw)
 
-    existing = parse_po(LANG / f"{DOMAIN}-de_DE.po")
-    german = dict(existing)
+    # The formal (Sie) text is the source of truth. The first run after the
+    # split still finds it in de_DE.po, which used to be formal.
+    formal_po = LANG / f"{DOMAIN}-de_DE_formal.po"
+    existing = parse_po(formal_po if formal_po.exists() else LANG / f"{DOMAIN}-de_DE.po")
+    formal = dict(existing)
     for mid, tr in NEW_TRANSLATIONS.items():
-        german.setdefault(mid, tr)
+        formal.setdefault(mid, tr)
+
+    # Informal (du) text: the formal text with the INFORMAL overrides on top.
+    informal = dict(formal)
+    informal.update(INFORMAL)
 
     (LANG / f"{DOMAIN}.pot").write_text(
         render(entries, {}, "", "LANGUAGE <LL@li.org>"), encoding="utf-8"
     )
-    (LANG / f"{DOMAIN}-de_DE.po").write_text(
-        render(entries, german, "de_DE", "German"), encoding="utf-8"
+    variants = (
+        ("de_DE", informal, False, "German (informal, du)"),
+        ("de_DE_formal", formal, False, "German (formal, Sie)"),
+        ("de_CH_informal", informal, True, "German (Switzerland, informal, du)"),
+        ("de_CH", formal, True, "German (Switzerland, formal, Sie)"),
+        ("de_AT", formal, False, "German (Austria, formal, Sie)"),
     )
-    (LANG / f"{DOMAIN}-de_CH.po").write_text(
-        render(entries, {k: swiss(v) for k, v in german.items()}, "de_CH", "German (Switzerland)"),
-        encoding="utf-8",
-    )
+    for locale, table, ch, team in variants:
+        table = {k: swiss(v) for k, v in table.items()} if ch else table
+        (LANG / f"{DOMAIN}-{locale}.po").write_text(
+            render(entries, table, locale, team), encoding="utf-8"
+        )
 
-    missing = [e["msgid"] for e in entries if not german.get(e["msgid"])]
+    missing = [e["msgid"] for e in entries if not formal.get(e["msgid"])]
+    # A formal string that addresses the reader needs a du counterpart.
+    sie = re.compile(r"\b(Sie|Ihre[nrms]?|Ihr|Ihnen)\b")
+    unfamiliar = [
+        e["msgid"] for e in entries
+        if e["msgid"] not in INFORMAL
+        and any(sie.search(x) for x in (formal.get(e["msgid"]) if isinstance(formal.get(e["msgid"]), tuple) else (formal.get(e["msgid"]) or "",)))
+    ]
     print(f"Strings: {len(entries)}   übersetzt: {len(entries) - len(missing)}   fehlend: {len(missing)}")
     for m in missing:
         print("  FEHLT:", m[:100])
+    for m in unfamiliar:
+        print("  DU FEHLT:", m[:100])
+    missing += unfamiliar
     return 1 if missing else 0
 
 
