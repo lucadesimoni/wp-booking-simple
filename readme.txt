@@ -137,6 +137,10 @@ your site:
 
 = 1.27.0 =
 * 2026-11-30
+* New: redesigned emails (Outlook-safe layout, logo, brand colour), richer .ics
+  (address, link, reminder, status, cancellation file).
+* Fix: complete German translation incl. calendar, date picker, statuses and
+  block editor.
 * New: `[wpbs ...]` compatibility shortcode that renders this plugin's calendar and
   booking form while WP Booking System is not active (display, start, legend,
   legend_position, title, form_position are honoured).

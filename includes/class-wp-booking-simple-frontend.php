@@ -105,6 +105,7 @@ class WP_Booking_Simple_Frontend {
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'nonce'   => wp_create_nonce( 'wp-booking-simple-frontend' ),
 				'config'  => array(
+					'locale'         => str_replace( '_', '-', determine_locale() ),
 					'minNights'      => max( 1, absint( get_option( 'wpbsl_min_nights', 1 ) ) ),
 					'maxNights'      => absint( get_option( 'wpbsl_max_nights', 0 ) ),
 					'minAdvanceDays' => absint( get_option( 'wpbsl_min_advance_days', 0 ) ),
@@ -132,6 +133,11 @@ class WP_Booking_Simple_Frontend {
 					'labelReference' => __( 'Reference:', 'wp-booking-simple' ),
 					'confirmCancel' => __( 'Are you sure you want to cancel this booking?', 'wp-booking-simple' ),
 					'cancelled'     => __( 'Cancelled', 'wp-booking-simple' ),
+					'genericError'  => __( 'An error occurred. Please try again.', 'wp-booking-simple' ),
+					'priceError'    => __( 'Unable to calculate price.', 'wp-booking-simple' ),
+					'priceFailed'   => __( 'An error occurred while calculating the price.', 'wp-booking-simple' ),
+					'jumpToMonth'   => __( 'Jump to month', 'wp-booking-simple' ),
+					'cancelFailed'  => __( 'Failed to cancel booking.', 'wp-booking-simple' ),
 				),
 			)
 		);
@@ -487,6 +493,8 @@ class WP_Booking_Simple_Frontend {
 				'legend'          => 'yes',
 				'legend_position' => 'bottom',
 				'first_day'       => 1,
+				'dropdown'        => 'no',
+				'history'         => -1,
 			),
 			$atts,
 			'wp_booking_calendar_simple'
@@ -495,6 +503,8 @@ class WP_Booking_Simple_Frontend {
 		$months          = min( 3, max( 1, absint( $atts['months'] ) ) );
 		$first_day       = min( 6, max( 0, absint( $atts['first_day'] ) ) );
 		$show_legend     = ! in_array( strtolower( (string) $atts['legend'] ), array( 'no', '0', 'false' ), true );
+		$dropdown        = in_array( strtolower( (string) $atts['dropdown'] ), array( 'yes', '1', 'true' ), true );
+		$history         = (int) $atts['history'];
 		$legend_side     = 'side' === $atts['legend_position'];
 		$wrapper_classes = 'wpbs-calendar-shortcode-wrapper' . ( $show_legend && $legend_side ? ' wpbs-legend-side' : '' );
 
@@ -506,7 +516,7 @@ class WP_Booking_Simple_Frontend {
 			<?php if ( ! empty( $atts['title'] ) ) : ?>
 				<h3 class="wpbs-calendar-title"><?php echo esc_html( $atts['title'] ); ?></h3>
 			<?php endif; ?>
-			<div id="<?php echo esc_attr( $cal_id ); ?>" class="wpbs-calendar-shortcode" data-months="<?php echo esc_attr( $months ); ?>" data-first-day="<?php echo esc_attr( $first_day ); ?>"></div>
+			<div id="<?php echo esc_attr( $cal_id ); ?>" class="wpbs-calendar-shortcode" data-months="<?php echo esc_attr( $months ); ?>" data-first-day="<?php echo esc_attr( $first_day ); ?>" data-dropdown="<?php echo $dropdown ? '1' : '0'; ?>" data-history="<?php echo esc_attr( $history ); ?>"></div>
 			<?php if ( $show_legend ) : ?>
 			<div class="wpbs-calendar-legend">
 				<span class="wpbs-legend-item">
@@ -546,6 +556,8 @@ class WP_Booking_Simple_Frontend {
 				'display'         => 1,
 				'start'           => 1,
 				'form_position'   => 'bottom',
+				'dropdown'        => 'no',
+				'history'         => -1,
 			),
 			$atts,
 			'wpbs'
@@ -559,6 +571,8 @@ class WP_Booking_Simple_Frontend {
 				'legend'          => $atts['legend'],
 				'legend_position' => $atts['legend_position'],
 				'first_day'       => absint( $atts['start'] ) % 7,
+				'dropdown'        => $atts['dropdown'],
+				'history'         => $atts['history'],
 			)
 		);
 

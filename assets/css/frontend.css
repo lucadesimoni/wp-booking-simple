@@ -785,3 +785,14 @@
 .wpbs-pay-paid     { background: #e6f4ea; color: #1e7e34; }
 .wpbs-pay-refunded { background: #eef0f2; color: #555d66; }
 .wpbs-outstanding { color: #b26a00; font-size: 0.9rem; margin-left: 6px; }
+
+.wpbs-calendar-jump {
+	display: block;
+	margin: 0 0 12px;
+	padding: 6px 10px;
+	max-width: 100%;
+	border: 1px solid #d0d0d0;
+	border-radius: 4px;
+	background: #fff;
+	font: inherit;
+}

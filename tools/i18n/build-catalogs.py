@@ -31,6 +31,22 @@ DOMAIN = "wp-booking-simple"
 # Translations for strings that had none. Existing ones are reused from the
 # current .po files and never overwritten here.
 NEW_TRANSLATIONS = {
+    "Jump to month": "Zum Monat springen",
+    "Address in calendar entries": "Adresse in Kalendereinträgen",
+    "An error occurred while calculating the price.": "Beim Berechnen des Preises ist ein Fehler aufgetreten.",
+    "Button text": "Schaltflächentext",
+    "Calendar Settings": "Kalendereinstellungen",
+    "Form Settings": "Formulareinstellungen",
+    "Nights:": "Nächte:",
+    "Shown as the location of the calendar file (.ics) attached to booking emails.": "Wird als Ort der Kalenderdatei (.ics) angezeigt, die den Buchungs-E-Mails beiliegt.",
+    "The availability calendar will appear here on the frontend.": "Der Verfügbarkeitskalender erscheint hier auf der Website.",
+    "The booking form will appear here on the frontend.": "Das Buchungsformular erscheint hier auf der Website.",
+    "Unable to calculate price.": "Der Preis konnte nicht berechnet werden.",
+    "availability": "Verfügbarkeit",
+    "booking": "Buchung",
+    "calendar": "Kalender",
+    "form": "Formular",
+    "reservation": "Reservation",
     "%s (blocks)": "%s (Blöcke)",
     "Availability": "Verfügbarkeit",
     "Availability with call to action": "Verfügbarkeit mit Buchungsbutton",

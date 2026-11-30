@@ -1,6 +1,10 @@
 *** WP Booking Simple Changelog ***
 
 2026.11.30 - version 1.27.0
+ * New - Emails redesigned: table-based layout that holds up in Outlook and Gmail, site logo and brand colour (filter `wp_booking_simple_email_color`), preheader text, booking details with weekday dates and number of nights, bulletproof buttons.
+ * New - The calendar file (.ics) now carries the address (Settings > Address in calendar entries), a link to the booking page, a reminder the day before arrival and a status that follows the booking (tentative while pending). Lines are folded per RFC 5545. The cancellation email attaches a METHOD:CANCEL file so calendar apps remove the entry.
+ * Fix - Translations: the booking status in emails is translated ("Ausstehend" instead of "Pending"), the calendar and the date picker use the site language for month and weekday names, error messages in the booking and admin scripts are translatable, and the block editor shows the German labels (the editor script receives the loaded translations). The JS strings are now part of the translation catalogue (400 strings, all German).
+ * New - Calendar options `dropdown="yes"` (month jump list) and `history="3"` (how many past months can be browsed).
  * New - Drop-in replacement for the `[wpbs ...]` calendar of WP Booking System: while that plugin is not active, the same shortcode renders this plugin's calendar (display = months shown, start = first weekday, legend, legend_position, title) with the booking form above or below it (form_position). Other attributes are ignored. It never overrides the original plugin.
  * New - The calendar shortcode, block-compatible markup and the new `[wpbs]` bridge can show up to three months side by side (`months="2"`) and place the legend beside the calendar (`legend_position="side"`, `legend="no"` hides it, `first_day` sets the first weekday). Months stack on narrow screens.
 

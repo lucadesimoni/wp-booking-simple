@@ -43,5 +43,16 @@ foreach ($files as $f) {
 		}
 	}
 }
+// Block-editor script: wp.i18n calls such as __( 'Text', 'wp-booking-simple' ).
+foreach (glob('assets/js/*.js') as $f) {
+	$src = file_get_contents($f);
+	if (preg_match_all("/\b(?:__|_x)\(\s*('(?:[^'\\\\]|\\\\.)*'|\"(?:[^\"\\\\]|\\\\.)*\")\s*,\s*(?:'[^']*'\s*,\s*)?'wp-booking-simple'/", $src, $m)) {
+		foreach ($m[1] as $lit) {
+			$msgid = stripcslashes(substr($lit, 1, -1));
+			if ($msgid === '') continue;
+			$entries[chr(4).$msgid] = ['msgid'=>$msgid,'plural'=>null,'context'=>null];
+		}
+	}
+}
 ksort($entries);
 echo json_encode(array_values($entries), JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
