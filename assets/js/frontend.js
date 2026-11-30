@@ -312,9 +312,14 @@
 			});
 		};
 
+		const months = Math.min(3, Math.max(1, parseInt(calendarEl.dataset.months, 10) || 1));
+		const firstDay = parseInt(calendarEl.dataset.firstDay, 10);
 		const calendar = new FullCalendar.Calendar(calendarEl, {
-			initialView: 'dayGridMonth',
-			firstDay: 1,
+			initialView: months > 1 ? 'wpbsMulti' : 'dayGridMonth',
+			views: {
+				wpbsMulti: { type: 'multiMonth', duration: { months: months }, multiMonthMaxColumns: months }
+			},
+			firstDay: isNaN(firstDay) ? 1 : firstDay,
 			headerToolbar: { left: 'prev,next', center: 'title', right: '' },
 			height: 'auto',
 			events: function(fetchInfo, successCallback, failureCallback) {

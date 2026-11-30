@@ -4,7 +4,7 @@ Tags: booking, calendar, reservation, booking-system
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 1.26.1
+Stable tag: 1.27.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -134,6 +134,14 @@ your site:
   configure under Settings > Email. The SMTP password is stored encrypted.
 
 == Changelog ==
+
+= 1.27.0 =
+* 2026-11-30
+* New: `[wpbs ...]` compatibility shortcode that renders this plugin's calendar and
+  booking form while WP Booking System is not active (display, start, legend,
+  legend_position, title, form_position are honoured).
+* New: calendar supports `months` (1-3), `legend`, `legend_position` ("side") and
+  `first_day`.
 
 = 1.26.1 =
 * 2026-11-29

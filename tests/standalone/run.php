@@ -79,6 +79,7 @@ function register_deactivation_hook( $f, $cb ) {}
 function add_action( $h, $cb, $p = 10, $a = 1 ) { $GLOBALS['_wpbsl_test']['actions'][ $h ] = $cb; $GLOBALS['_wpbsl_test']['all_actions'][ $h ][ $p ][] = $cb; }
 function add_filter( $h, $cb, $p = 10, $a = 1 ) {}
 function add_shortcode( $t, $cb ) { $GLOBALS['_wpbsl_test']['shortcodes'][ $t ] = $cb; }
+function shortcode_exists( $t ) { return isset( $GLOBALS['_wpbsl_test']['shortcodes'][ $t ] ) && 'wpbs' !== $t; }
 function register_block_type( $name, $args = array() ) { $GLOBALS['_wpbsl_test']['blocks'][ $name ] = $args; return true; }
 function is_admin() { return true; }
 function load_plugin_textdomain() { return true; }
@@ -751,6 +752,11 @@ check( false !== strpos( $patterns['booking-page']['content'], 'wp:wp-booking-si
 foreach ( $patterns as $name => $pattern ) {
 	check( ! preg_match( '/wp:(?:uagb|elementor)/', $pattern['content'] ), "pattern {$name} is core blocks only (no Spectra/Elementor dependency)" );
 }
+
+$frontend_src = file_get_contents( dirname( __DIR__, 2 ) . '/includes/class-wp-booking-simple-frontend.php' );
+check( false !== strpos( $frontend_src, "add_shortcode(\n\t\t\t'wpbs'" ), 'the [wpbs] compatibility shortcode is registered' );
+check( false !== strpos( $frontend_src, "shortcode_exists( 'wpbs' )" ), '[wpbs] compatibility is skipped while another plugin owns the tag' );
+check( false !== strpos( $frontend_src, 'data-months=' ) && false !== strpos( $frontend_src, 'wpbs-legend-side' ), 'calendar supports several months and a side legend' );
 
 /* --------------------------------------------------------------------------
  * Summary.

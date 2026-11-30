@@ -20,6 +20,7 @@ class WP_Booking_Simple_Frontend {
 	 */
 	public function __construct() {
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_scripts' ) );
+		add_action( 'init', array( $this, 'register_compat_shortcode' ), 20 );
 
 		foreach ( self::get_shortcodes() as $shortcode => $method ) {
 			// Guarded: an error while rendering never breaks the page.
@@ -30,6 +31,21 @@ class WP_Booking_Simple_Frontend {
 				}
 			);
 		}
+	}
+
+	/**
+	 * Register `[wpbs]` unless WP Booking System (or anything else) owns it.
+	 */
+	public function register_compat_shortcode() {
+		if ( shortcode_exists( 'wpbs' ) ) {
+			return;
+		}
+		add_shortcode(
+			'wpbs',
+			function ( $atts = array() ) {
+				return WP_Booking_Simple_Helpers::safe_render( '[wpbs]', array( $this, 'render_wpbs_compat' ), array( $atts ) );
+			}
+		);
 	}
 
 	/**
@@ -466,21 +482,32 @@ class WP_Booking_Simple_Frontend {
 
 		$atts = shortcode_atts(
 			array(
-				'title' => __( 'Booking Calendar', 'wp-booking-simple' ),
+				'title'           => __( 'Booking Calendar', 'wp-booking-simple' ),
+				'months'          => 1,
+				'legend'          => 'yes',
+				'legend_position' => 'bottom',
+				'first_day'       => 1,
 			),
 			$atts,
 			'wp_booking_calendar_simple'
 		);
 
+		$months          = min( 3, max( 1, absint( $atts['months'] ) ) );
+		$first_day       = min( 6, max( 0, absint( $atts['first_day'] ) ) );
+		$show_legend     = ! in_array( strtolower( (string) $atts['legend'] ), array( 'no', '0', 'false' ), true );
+		$legend_side     = 'side' === $atts['legend_position'];
+		$wrapper_classes = 'wpbs-calendar-shortcode-wrapper' . ( $show_legend && $legend_side ? ' wpbs-legend-side' : '' );
+
 		$cal_id = wp_unique_id( 'wpbs-calendar-' );
 
 		ob_start();
 		?>
-		<div class="wpbs-calendar-shortcode-wrapper">
+		<div class="<?php echo esc_attr( $wrapper_classes ); ?>">
 			<?php if ( ! empty( $atts['title'] ) ) : ?>
 				<h3 class="wpbs-calendar-title"><?php echo esc_html( $atts['title'] ); ?></h3>
 			<?php endif; ?>
-			<div id="<?php echo esc_attr( $cal_id ); ?>" class="wpbs-calendar-shortcode"></div>
+			<div id="<?php echo esc_attr( $cal_id ); ?>" class="wpbs-calendar-shortcode" data-months="<?php echo esc_attr( $months ); ?>" data-first-day="<?php echo esc_attr( $first_day ); ?>"></div>
+			<?php if ( $show_legend ) : ?>
 			<div class="wpbs-calendar-legend">
 				<span class="wpbs-legend-item">
 					<span class="wpbs-legend-available"></span>
@@ -491,9 +518,56 @@ class WP_Booking_Simple_Frontend {
 					<?php esc_html_e( 'Booked', 'wp-booking-simple' ); ?>
 				</span>
 			</div>
+			<?php endif; ?>
 		</div>
 		<?php
 		return ob_get_clean();
 	}
-}
 
+	/**
+	 * Compatibility shortcode for pages that embed WP Booking System's `[wpbs ...]`.
+	 *
+	 * Registered only while no other plugin owns the tag, so the two never clash.
+	 * It maps the attributes a page is likely to use (display, start, legend,
+	 * legend_position, title, form_position) onto the calendar and renders the
+	 * booking form above or below it. Everything else is ignored.
+	 *
+	 * @param array $atts Shortcode attributes.
+	 * @return string
+	 */
+	public function render_wpbs_compat( $atts = array() ) {
+		$atts = shortcode_atts(
+			array(
+				'id'              => 1,
+				'form_id'         => 0,
+				'title'           => 'no',
+				'legend'          => 'yes',
+				'legend_position' => 'bottom',
+				'display'         => 1,
+				'start'           => 1,
+				'form_position'   => 'bottom',
+			),
+			$atts,
+			'wpbs'
+		);
+
+		$title    = in_array( strtolower( (string) $atts['title'] ), array( 'yes', '1', 'true' ), true ) ? get_the_title() : '';
+		$calendar = $this->render_booking_calendar(
+			array(
+				'title'           => $title,
+				'months'          => $atts['display'],
+				'legend'          => $atts['legend'],
+				'legend_position' => $atts['legend_position'],
+				'first_day'       => absint( $atts['start'] ) % 7,
+			)
+		);
+
+		if ( ! absint( $atts['form_id'] ) ) {
+			return $calendar;
+		}
+
+		$form = $this->render_booking_form( array( 'title' => __( 'Book Your Stay', 'wp-booking-simple' ) ) );
+
+		return 'top' === $atts['form_position'] ? $form . $calendar : $calendar . $form;
+	}
+}

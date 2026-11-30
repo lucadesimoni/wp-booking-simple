@@ -406,6 +406,28 @@
 	margin-top: 10px;
 }
 
+.wpbs-legend-side {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 20px;
+}
+
+.wpbs-legend-side .wpbs-calendar-shortcode {
+	flex: 1 1 480px;
+	min-width: 0;
+}
+
+.wpbs-legend-side .wpbs-calendar-title {
+	flex-basis: 100%;
+}
+
+.wpbs-legend-side .wpbs-calendar-legend {
+	flex: 0 0 auto;
+	flex-direction: column;
+	margin-top: 0;
+}
+
 .wpbs-legend-item {
 	display: flex;
 	align-items: center;
