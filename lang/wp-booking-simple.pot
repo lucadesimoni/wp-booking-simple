@@ -75,6 +75,9 @@ msgstr ""
 msgid "Address (street & number)"
 msgstr ""
 
+msgid "Address in calendar entries"
+msgstr ""
+
 msgid "Admin Notification"
 msgstr ""
 
@@ -103,6 +106,9 @@ msgid "Amount paid (%s)"
 msgstr ""
 
 msgid "Amount:"
+msgstr ""
+
+msgid "An error occurred while calculating the price."
 msgstr ""
 
 msgid "An error occurred. Please try again."
@@ -281,6 +287,9 @@ msgstr ""
 msgid "Button label"
 msgstr ""
 
+msgid "Button text"
+msgstr ""
+
 msgid "Button text color"
 msgstr ""
 
@@ -288,6 +297,9 @@ msgid "Button typography"
 msgstr ""
 
 msgid "Calculating price..."
+msgstr ""
+
+msgid "Calendar Settings"
 msgstr ""
 
 msgid "Cancel"
@@ -482,6 +494,9 @@ msgstr ""
 msgid "For Gmail: host smtp.gmail.com, port 587 (TLS), your full address as the username, and a Google \"App Password\" (not your normal password) as the password."
 msgstr ""
 
+msgid "Form Settings"
+msgstr ""
+
 msgid "Form background"
 msgstr ""
 
@@ -575,6 +590,9 @@ msgstr ""
 msgid "Invalid request."
 msgstr ""
 
+msgid "Jump to month"
+msgstr ""
+
 msgid "Kids"
 msgstr ""
 
@@ -645,6 +663,9 @@ msgid "Nights"
 msgstr ""
 
 msgid "Nights booked"
+msgstr ""
+
+msgid "Nights:"
 msgstr ""
 
 msgid "No"
@@ -938,6 +959,9 @@ msgstr ""
 msgid "Show the phone field on the booking form."
 msgstr ""
 
+msgid "Shown as the location of the calendar file (.ics) attached to booking emails."
+msgstr ""
+
 msgid "Shown in the payment details on the confirmation email and at checkout."
 msgstr ""
 
@@ -983,7 +1007,13 @@ msgstr ""
 msgid "Text"
 msgstr ""
 
+msgid "The availability calendar will appear here on the frontend."
+msgstr ""
+
 msgid "The availability calendar with a button to the booking page - for the home page."
+msgstr ""
+
+msgid "The booking form will appear here on the frontend."
 msgstr ""
 
 msgid "The chalet can accommodate a maximum of %d guests. Please reduce the number of guests."
@@ -1064,6 +1094,9 @@ msgid "Total price (%s)"
 msgstr ""
 
 msgid "Turn this off to ask for a first name only. Existing bookings keep the last name they were made with."
+msgstr ""
+
+msgid "Unable to calculate price."
 msgstr ""
 
 msgid "Unassigned"
@@ -1162,13 +1195,28 @@ msgstr ""
 msgid "adults"
 msgstr ""
 
+msgid "availability"
+msgstr ""
+
+msgid "booking"
+msgstr ""
+
+msgid "calendar"
+msgstr ""
+
 msgid "e.g. Example Bank"
 msgstr ""
 
 msgid "e.g. Pay with TWINT"
 msgstr ""
 
+msgid "form"
+msgstr ""
+
 msgid "kids"
+msgstr ""
+
+msgid "reservation"
 msgstr ""
 
 msgid "via SMTP host %s"

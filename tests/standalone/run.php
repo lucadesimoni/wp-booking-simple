@@ -79,6 +79,15 @@ function register_deactivation_hook( $f, $cb ) {}
 function add_action( $h, $cb, $p = 10, $a = 1 ) { $GLOBALS['_wpbsl_test']['actions'][ $h ] = $cb; $GLOBALS['_wpbsl_test']['all_actions'][ $h ][ $p ][] = $cb; }
 function add_filter( $h, $cb, $p = 10, $a = 1 ) {}
 function add_shortcode( $t, $cb ) { $GLOBALS['_wpbsl_test']['shortcodes'][ $t ] = $cb; }
+function shortcode_exists( $t ) { return isset( $GLOBALS['_wpbsl_test']['shortcodes'][ $t ] ) && 'wpbs' !== $t; }
+if ( ! function_exists( 'wp_strip_all_tags' ) ) { function wp_strip_all_tags( $s ) { return strip_tags( $s ); } }
+if ( ! function_exists( 'apply_filters' ) ) { function apply_filters( $h, $v ) { return $v; } }
+if ( ! function_exists( 'sanitize_hex_color' ) ) { function sanitize_hex_color( $c ) { return preg_match( '/^#[0-9a-f]{3,6}$/i', $c ) ? $c : ''; } }
+if ( ! function_exists( 'wp_date' ) ) { function wp_date( $f, $t = null ) { return date( $f, $t ); } }
+if ( ! function_exists( 'remove_filter' ) ) { function remove_filter() {} }
+function wp_add_inline_script( $h, $d, $p = 'after' ) { $GLOBALS['_wpbsl_test']['inline'][ $h ][] = $d; return true; }
+function determine_locale() { return 'de_DE'; }
+function get_translations_for_domain( $d ) { return (object) array( 'entries' => array() ); }
 function register_block_type( $name, $args = array() ) { $GLOBALS['_wpbsl_test']['blocks'][ $name ] = $args; return true; }
 function is_admin() { return true; }
 function load_plugin_textdomain() { return true; }
@@ -751,6 +760,14 @@ check( false !== strpos( $patterns['booking-page']['content'], 'wp:wp-booking-si
 foreach ( $patterns as $name => $pattern ) {
 	check( ! preg_match( '/wp:(?:uagb|elementor)/', $pattern['content'] ), "pattern {$name} is core blocks only (no Spectra/Elementor dependency)" );
 }
+
+check( ! empty( $GLOBALS['_wpbsl_test']['inline']['wp-booking-simple-block'] ) && false !== strpos( $GLOBALS['_wpbsl_test']['inline']['wp-booking-simple-block'][0], 'setLocaleData' ), 'block editor script receives the loaded translations' );
+$email_src = file_get_contents( dirname( __DIR__, 2 ) . '/includes/class-wp-booking-simple-email.php' );
+check( false !== strpos( $email_src, 'METHOD:CANCEL' ) && false !== strpos( $email_src, 'BEGIN:VALARM' ) && false !== strpos( $email_src, 'ics_fold' ), 'ICS has a cancellation variant, a reminder and line folding' );
+$frontend_src = file_get_contents( dirname( __DIR__, 2 ) . '/includes/class-wp-booking-simple-frontend.php' );
+check( false !== strpos( $frontend_src, "add_shortcode(\n\t\t\t'wpbs'" ), 'the [wpbs] compatibility shortcode is registered' );
+check( false !== strpos( $frontend_src, "shortcode_exists( 'wpbs' )" ), '[wpbs] compatibility is skipped while another plugin owns the tag' );
+check( false !== strpos( $frontend_src, 'data-months=' ) && false !== strpos( $frontend_src, 'wpbs-legend-side' ), 'calendar supports several months and a side legend' );
 
 /* --------------------------------------------------------------------------
  * Summary.

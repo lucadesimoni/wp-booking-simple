@@ -97,6 +97,14 @@ class WP_Booking_Simple_Block {
 			true
 		);
 
+		// Editor strings: wp.i18n only reads JSON translation files, which this
+		// plugin does not ship, so hand the loaded .mo entries to the script.
+		wp_add_inline_script(
+			'wp-booking-simple-block',
+			'wp.i18n.setLocaleData(' . wp_json_encode( $this->get_editor_locale_data() ) . ", 'wp-booking-simple');",
+			'before'
+		);
+
 		// Shared by both blocks: API v3 (required by the iframed editor), the
 		// front-end stylesheet (so previews in the editor canvas are styled),
 		// and the layout tools of the block editor and Spectra.
@@ -295,5 +303,33 @@ class WP_Booking_Simple_Block {
 		}
 
 		return ( '' !== $style ? '<style>' . $style . '</style>' : '' ) . '<div ' . $wrapper . '>' . $html . '</div>';
+	}
+
+	/**
+	 * Translations of this plugin's text domain in the Jed format wp.i18n expects.
+	 *
+	 * @return array
+	 */
+	private function get_editor_locale_data() {
+		$data = array(
+			'' => array(
+				'domain' => 'wp-booking-simple',
+				'lang'   => determine_locale(),
+			),
+		);
+
+		$translations = get_translations_for_domain( 'wp-booking-simple' );
+		if ( empty( $translations->entries ) ) {
+			return $data;
+		}
+
+		foreach ( $translations->entries as $entry ) {
+			if ( ! empty( $entry->translations[0] ) ) {
+				$key          = '' !== (string) $entry->context ? $entry->context . "\u{0004}" . $entry->singular : $entry->singular;
+				$data[ $key ] = $entry->translations;
+			}
+		}
+
+		return $data;
 	}
 }

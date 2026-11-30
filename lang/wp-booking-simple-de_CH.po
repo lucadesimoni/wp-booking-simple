@@ -75,6 +75,9 @@ msgstr "Adresse (PLZ & Ort)"
 msgid "Address (street & number)"
 msgstr "Adresse (Strasse & Nummer)"
 
+msgid "Address in calendar entries"
+msgstr "Adresse in Kalendereinträgen"
+
 msgid "Admin Notification"
 msgstr "Administrator-Benachrichtigung"
 
@@ -104,6 +107,9 @@ msgstr "Bezahlter Betrag (%s)"
 
 msgid "Amount:"
 msgstr "Betrag:"
+
+msgid "An error occurred while calculating the price."
+msgstr "Beim Berechnen des Preises ist ein Fehler aufgetreten."
 
 msgid "An error occurred. Please try again."
 msgstr "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
@@ -281,6 +287,9 @@ msgstr "Hintergrund der Schaltfläche (Mauszeiger darüber)"
 msgid "Button label"
 msgstr "Schaltflächen-Beschriftung"
 
+msgid "Button text"
+msgstr "Schaltflächentext"
+
 msgid "Button text color"
 msgstr "Textfarbe der Schaltfläche"
 
@@ -289,6 +298,9 @@ msgstr "Typografie der Schaltfläche"
 
 msgid "Calculating price..."
 msgstr "Preis wird berechnet …"
+
+msgid "Calendar Settings"
+msgstr "Kalendereinstellungen"
 
 msgid "Cancel"
 msgstr "Stornieren"
@@ -482,6 +494,9 @@ msgstr "Vorname"
 msgid "For Gmail: host smtp.gmail.com, port 587 (TLS), your full address as the username, and a Google \"App Password\" (not your normal password) as the password."
 msgstr "Für Gmail: Host smtp.gmail.com, Port 587 (TLS), Ihre vollständige Adresse als Benutzername und ein Google-„App-Passwort“ (nicht Ihr normales Passwort) als Passwort."
 
+msgid "Form Settings"
+msgstr "Formulareinstellungen"
+
 msgid "Form background"
 msgstr "Hintergrund des Formulars"
 
@@ -575,6 +590,9 @@ msgstr "Ungültiger oder fehlender Buchungslink."
 msgid "Invalid request."
 msgstr "Ungültige Anfrage."
 
+msgid "Jump to month"
+msgstr "Zum Monat springen"
+
 msgid "Kids"
 msgstr "Kinder"
 
@@ -646,6 +664,9 @@ msgstr "Nächte"
 
 msgid "Nights booked"
 msgstr "Gebuchte Nächte"
+
+msgid "Nights:"
+msgstr "Nächte:"
 
 msgid "No"
 msgstr "Nein"
@@ -938,6 +959,9 @@ msgstr "Das optionale Notizfeld im Buchungsformular anzeigen."
 msgid "Show the phone field on the booking form."
 msgstr "Das Feld „Telefon“ im Buchungsformular anzeigen."
 
+msgid "Shown as the location of the calendar file (.ics) attached to booking emails."
+msgstr "Wird als Ort der Kalenderdatei (.ics) angezeigt, die den Buchungs-E-Mails beiliegt."
+
 msgid "Shown in the payment details on the confirmation email and at checkout."
 msgstr "Wird in den Zahlungsdetails der Bestätigungs-E-Mail und beim Checkout angezeigt."
 
@@ -983,8 +1007,14 @@ msgstr "Test-E-Mail an %s gesendet. Bitte prüfen Sie den Posteingang (und den S
 msgid "Text"
 msgstr "Text"
 
+msgid "The availability calendar will appear here on the frontend."
+msgstr "Der Verfügbarkeitskalender erscheint hier auf der Website."
+
 msgid "The availability calendar with a button to the booking page - for the home page."
 msgstr "Der Verfügbarkeitskalender mit Button zur Buchungsseite – für die Startseite."
+
+msgid "The booking form will appear here on the frontend."
+msgstr "Das Buchungsformular erscheint hier auf der Website."
 
 msgid "The chalet can accommodate a maximum of %d guests. Please reduce the number of guests."
 msgstr "Das Chalet bietet Platz für maximal %d Gäste. Bitte reduzieren Sie die Anzahl der Gäste."
@@ -1065,6 +1095,9 @@ msgstr "Gesamtpreis (%s)"
 
 msgid "Turn this off to ask for a first name only. Existing bookings keep the last name they were made with."
 msgstr "Ausschalten, um nur nach dem Vornamen zu fragen. Bestehende Buchungen behalten den Nachnamen, mit dem sie erstellt wurden."
+
+msgid "Unable to calculate price."
+msgstr "Der Preis konnte nicht berechnet werden."
 
 msgid "Unassigned"
 msgstr "Nicht zugewiesen"
@@ -1162,14 +1195,29 @@ msgstr "[%s] Test-E-Mail von WP Booking Simple"
 msgid "adults"
 msgstr "Erwachsene"
 
+msgid "availability"
+msgstr "Verfügbarkeit"
+
+msgid "booking"
+msgstr "Buchung"
+
+msgid "calendar"
+msgstr "Kalender"
+
 msgid "e.g. Example Bank"
 msgstr "z. B. Musterbank"
 
 msgid "e.g. Pay with TWINT"
 msgstr "z. B. Mit TWINT bezahlen"
 
+msgid "form"
+msgstr "Formular"
+
 msgid "kids"
 msgstr "Kinder"
+
+msgid "reservation"
+msgstr "Reservation"
 
 msgid "via SMTP host %s"
 msgstr "über SMTP-Host %s"

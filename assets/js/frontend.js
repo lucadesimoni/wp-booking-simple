@@ -69,8 +69,27 @@
 			return;
 		}
 
-		// Weeks start on Monday.
+		// Weeks start on Monday; month and weekday names follow the site language.
 		flatpickr.l10ns.default.firstDayOfWeek = 1;
+		const siteLocale = ((wpbsFrontend && wpbsFrontend.config && wpbsFrontend.config.locale) || 'en').toLowerCase();
+		if (siteLocale.indexOf('de') === 0) {
+			flatpickr.localize({
+				firstDayOfWeek: 1,
+				weekdays: {
+					shorthand: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
+					longhand: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag']
+				},
+				months: {
+					shorthand: ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'],
+					longhand: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember']
+				},
+				rangeSeparator: ' bis ',
+				weekAbbreviation: 'KW',
+				scrollTitle: 'Zum Ändern scrollen',
+				toggleTitle: 'Zum Umschalten klicken',
+				time_24hr: true
+			});
+		}
 
 		const checkInInput = document.getElementById('wpbs-check-in');
 		const checkOutInput = document.getElementById('wpbs-check-out');
@@ -223,23 +242,23 @@
 		};
 
 		const wrap = $('<div class="wpbs-qr-pay"></div>');
-		wrap.append($('<h3></h3>').text(i18n.payTitle || 'Pay now'));
-		wrap.append($('<p></p>').text(i18n.payIntro || ''));
+		wrap.append($('<h3></h3>').text(i18n.payTitle));
+		wrap.append($('<p></p>').text(i18n.payIntro));
 		wrap.append($('<div class="wpbs-qr"></div>'));
 
 		const ul = $('<ul class="wpbs-qr-info"></ul>');
-		ul.append(infoLi(i18n.labelAmount || 'Amount:', p.amount));
+		ul.append(infoLi(i18n.labelAmount, p.amount));
 		if (p.name) { ul.append(infoLi('', p.name)); }
 		if (p.bank) { ul.append(infoLi('', p.bank)); }
-		ul.append(infoLi(i18n.labelIban || 'IBAN:', p.iban));
-		ul.append(infoLi(i18n.labelReference || 'Reference:', p.reference));
+		ul.append(infoLi(i18n.labelIban, p.iban));
+		ul.append(infoLi(i18n.labelReference, p.reference));
 		wrap.append(ul);
 
 		if (p.paylink) {
 			wrap.append(
 				$('<a class="wpbs-twint-btn" target="_blank" rel="noopener noreferrer"></a>')
 					.attr('href', p.paylink)
-					.text(i18n.payWithTwint || 'Pay with TWINT')
+					.text(i18n.payWithTwint)
 			);
 		}
 		return wrap;
@@ -312,9 +331,24 @@
 			});
 		};
 
+		const historyMonths = parseInt(calendarEl.dataset.history, 10);
+		const validRange = {};
+		if (historyMonths >= 0) {
+			const from = new Date();
+			from.setDate(1);
+			from.setMonth(from.getMonth() - historyMonths);
+			validRange.start = ymd(from);
+		}
+		const months = Math.min(3, Math.max(1, parseInt(calendarEl.dataset.months, 10) || 1));
+		const firstDay = parseInt(calendarEl.dataset.firstDay, 10);
 		const calendar = new FullCalendar.Calendar(calendarEl, {
-			initialView: 'dayGridMonth',
-			firstDay: 1,
+			initialView: months > 1 ? 'wpbsMulti' : 'dayGridMonth',
+			views: {
+				wpbsMulti: { type: 'multiMonth', duration: { months: months }, multiMonthMaxColumns: months }
+			},
+			locale: (cfg.locale || 'en'),
+			validRange: validRange,
+			firstDay: isNaN(firstDay) ? 1 : firstDay,
 			headerToolbar: { left: 'prev,next', center: 'title', right: '' },
 			height: 'auto',
 			events: function(fetchInfo, successCallback, failureCallback) {
@@ -347,11 +381,11 @@
 				const i18n = (wpbsFrontend && wpbsFrontend.i18n) || {};
 				let tip;
 				if (dateStr < todayStr) {
-					tip = i18n.tipPast || 'Not available';
+					tip = i18n.tipPast;
 				} else if (unavailableDates.indexOf(dateStr) !== -1) {
-					tip = i18n.tipBooked || 'Booked';
+					tip = i18n.tipBooked;
 				} else {
-					tip = i18n.tipAvailable || 'Available';
+					tip = i18n.tipAvailable;
 				}
 				arg.el.setAttribute('title', tip);
 			},
@@ -381,6 +415,26 @@
 			eventBorderColor: '#8B0000'
 		});
 		calendar.render();
+
+		// Optional month jump list ("dropdown"), like WP Booking System's.
+		if (calendarEl.dataset.dropdown === '1') {
+			const select = document.createElement('select');
+			select.className = 'wpbs-calendar-jump';
+			select.setAttribute('aria-label', (wpbsFrontend.i18n && wpbsFrontend.i18n.jumpToMonth) || '');
+			const now = new Date();
+			const back = parseInt(calendarEl.dataset.history, 10);
+			const first = new Date(now.getFullYear(), now.getMonth() - (back > 0 ? back : 0), 1);
+			const fmt = new Intl.DateTimeFormat(cfg.locale || undefined, { month: 'long', year: 'numeric' });
+			for (let i = 0; i < 24 + (back > 0 ? back : 0); i++) {
+				const d = new Date(first.getFullYear(), first.getMonth() + i, 1);
+				const opt = document.createElement('option');
+				opt.value = ymd(d);
+				opt.textContent = fmt.format(d);
+				select.appendChild(opt);
+			}
+			select.addEventListener('change', function() { calendar.gotoDate(select.value); });
+			calendarEl.parentNode.insertBefore(select, calendarEl);
+		}
 	}
 
 	/**
@@ -470,12 +524,12 @@
 					$('#wpbs-total-price').text(response.data.formatted);
 					$('#wpbs-price-summary').show();
 				} else {
-					showMessage('error', response.data.message || 'Unable to calculate price.');
+					showMessage('error', response.data.message || wpbsFrontend.i18n.priceError);
 					$('#wpbs-price-summary').hide();
 				}
 			},
 			error: function() {
-				showMessage('error', 'An error occurred while calculating the price.');
+				showMessage('error', wpbsFrontend.i18n.priceFailed);
 				$('#wpbs-price-summary').hide();
 			}
 		});
@@ -496,7 +550,7 @@
 			submitButton.data('original-text', submitButton.text());
 		}
 
-		submitButton.prop('disabled', true).text(wpbsFrontend.i18n.submitting || 'Submitting...');
+		submitButton.prop('disabled', true).text(wpbsFrontend.i18n.submitting);
 
 		$.ajax({
 			url: wpbsFrontend.ajaxUrl,
@@ -506,11 +560,11 @@
 				if (response.success) {
 					showBookingSuccess(response.data.message, response.data.payment);
 				} else {
-					showMessage('error', response.data.message || 'An error occurred. Please try again.');
+					showMessage('error', response.data.message || wpbsFrontend.i18n.genericError);
 				}
 			},
 			error: function() {
-				showMessage('error', 'An error occurred. Please try again.');
+				showMessage('error', wpbsFrontend.i18n.genericError);
 			},
 			complete: function() {
 				submitButton.prop('disabled', false);
@@ -526,7 +580,7 @@
 	 */
 	function showBookingSuccess(message, payment) {
 		const form = $('#wpbs-booking-form');
-		const note = wpbsFrontend.i18n.submittedNote || '';
+		const note = wpbsFrontend.i18n.submittedNote;
 
 		const panel = $('<div class="wpbs-booking-confirmation wpbs-success" role="status" tabindex="-1"></div>');
 		panel.append($('<div class="wpbs-confirmation-icon" aria-hidden="true">✓</div>'));
@@ -543,7 +597,7 @@
 		}
 
 		const again = $('<button type="button" class="wpbs-book-another"></button>')
-			.text(wpbsFrontend.i18n.bookAnother || 'Book another stay')
+			.text(wpbsFrontend.i18n.bookAnother)
 			.on('click', function() { window.location.reload(); });
 		panel.append(again);
 
@@ -563,7 +617,7 @@
 	function handleCancelBooking(e) {
 		e.preventDefault();
 
-		if (!confirm(wpbsFrontend.i18n.confirmCancel || 'Are you sure you want to cancel this booking?')) {
+		if (!confirm(wpbsFrontend.i18n.confirmCancel)) {
 			return;
 		}
 
@@ -584,13 +638,13 @@
 				if (response.success) {
 					showMessage('success', response.data.message, '#wpbs-manage-messages');
 					button.closest('.wpbs-booking-actions').fadeOut();
-					$('.wpbs-status').removeClass('wpbs-status-confirmed wpbs-status-pending').addClass('wpbs-status-cancelled').text(wpbsFrontend.i18n.cancelled || 'Cancelled');
+					$('.wpbs-status').removeClass('wpbs-status-confirmed wpbs-status-pending').addClass('wpbs-status-cancelled').text(wpbsFrontend.i18n.cancelled);
 				} else {
-					showMessage('error', response.data.message || 'Failed to cancel booking.', '#wpbs-manage-messages');
+					showMessage('error', response.data.message || wpbsFrontend.i18n.cancelFailed, '#wpbs-manage-messages');
 				}
 			},
 			error: function() {
-				showMessage('error', 'An error occurred. Please try again.', '#wpbs-manage-messages');
+				showMessage('error', wpbsFrontend.i18n.genericError, '#wpbs-manage-messages');
 			},
 			complete: function() {
 				button.prop('disabled', false);

@@ -406,6 +406,28 @@
 	margin-top: 10px;
 }
 
+.wpbs-legend-side {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 20px;
+}
+
+.wpbs-legend-side .wpbs-calendar-shortcode {
+	flex: 1 1 480px;
+	min-width: 0;
+}
+
+.wpbs-legend-side .wpbs-calendar-title {
+	flex-basis: 100%;
+}
+
+.wpbs-legend-side .wpbs-calendar-legend {
+	flex: 0 0 auto;
+	flex-direction: column;
+	margin-top: 0;
+}
+
 .wpbs-legend-item {
 	display: flex;
 	align-items: center;
@@ -763,3 +785,14 @@
 .wpbs-pay-paid     { background: #e6f4ea; color: #1e7e34; }
 .wpbs-pay-refunded { background: #eef0f2; color: #555d66; }
 .wpbs-outstanding { color: #b26a00; font-size: 0.9rem; margin-left: 6px; }
+
+.wpbs-calendar-jump {
+	display: block;
+	margin: 0 0 12px;
+	padding: 6px 10px;
+	max-width: 100%;
+	border: 1px solid #d0d0d0;
+	border-radius: 4px;
+	background: #fff;
+	font: inherit;
+}

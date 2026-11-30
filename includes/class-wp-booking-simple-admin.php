@@ -221,6 +221,7 @@ class WP_Booking_Simple_Admin {
 					'confirmInsertDe' => __( 'Replace the confirmation, cancellation and reminder email text with the German starter?', 'wp-booking-simple' ),
 					'insertedDe'     => __( 'Inserted — remember to click Save Settings.', 'wp-booking-simple' ),
 					'requestFailed'  => __( 'Request failed. Please try again.', 'wp-booking-simple' ),
+					'deleteFailed'   => __( 'Failed to delete booking.', 'wp-booking-simple' ),
 				),
 			)
 		);
@@ -800,6 +801,7 @@ class WP_Booking_Simple_Admin {
 			$currency                 = isset( $_POST['wpbsl_currency'] ) ? sanitize_text_field( wp_unslash( $_POST['wpbsl_currency'] ) ) : 'CHF';
 			$email_from               = isset( $_POST['wpbsl_email_from'] ) ? sanitize_email( wp_unslash( $_POST['wpbsl_email_from'] ) ) : '';
 			$email_from_name          = isset( $_POST['wpbsl_email_from_name'] ) ? sanitize_text_field( wp_unslash( $_POST['wpbsl_email_from_name'] ) ) : '';
+			$event_location           = isset( $_POST['wpbsl_event_location'] ) ? sanitize_text_field( wp_unslash( $_POST['wpbsl_event_location'] ) ) : '';
 			$admin_notification_email = isset( $_POST['wpbsl_admin_notification_email'] ) ? sanitize_email( wp_unslash( $_POST['wpbsl_admin_notification_email'] ) ) : '';
 			$chalet_capacity          = isset( $_POST['wpbsl_chalet_capacity'] ) ? absint( $_POST['wpbsl_chalet_capacity'] ) : 10;
 
@@ -913,6 +915,7 @@ class WP_Booking_Simple_Admin {
 				update_option( 'wpbsl_currency', $currency );
 				update_option( 'wpbsl_email_from', $email_from );
 				update_option( 'wpbsl_email_from_name', $email_from_name );
+				update_option( 'wpbsl_event_location', $event_location );
 				update_option( 'wpbsl_admin_notification_email', $admin_notification_email );
 				update_option( 'wpbsl_chalet_capacity', $chalet_capacity );
 				update_option( 'wpbsl_min_nights', $min_nights );
@@ -1027,6 +1030,15 @@ class WP_Booking_Simple_Admin {
 					</th>
 					<td>
 						<input type="text" id="wpbsl_email_from_name" name="wpbsl_email_from_name" value="<?php echo esc_attr( $email_from_name ); ?>" class="regular-text" />
+					</td>
+				</tr>
+				<tr>
+					<th scope="row">
+						<label for="wpbsl_event_location"><?php esc_html_e( 'Address in calendar entries', 'wp-booking-simple' ); ?></label>
+					</th>
+					<td>
+						<input type="text" id="wpbsl_event_location" name="wpbsl_event_location" value="<?php echo esc_attr( get_option( 'wpbsl_event_location', '' ) ); ?>" class="regular-text" placeholder="Eggliweg 3, 6390 Engelberg" />
+						<p class="description"><?php esc_html_e( 'Shown as the location of the calendar file (.ics) attached to booking emails.', 'wp-booking-simple' ); ?></p>
 					</td>
 				</tr>
 				<tr>

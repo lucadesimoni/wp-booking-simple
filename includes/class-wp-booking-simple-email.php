@@ -261,6 +261,33 @@ class WP_Booking_Simple_Email {
 	 * @return array
 	 */
 	/**
+	 * Human label for a booking status key.
+	 *
+	 * @param string $key Status key.
+	 * @return string
+	 */
+	private function status_label( $key ) {
+		$labels = array(
+			'pending'   => __( 'Pending', 'wp-booking-simple' ),
+			'confirmed' => __( 'Confirmed', 'wp-booking-simple' ),
+			'cancelled' => __( 'Cancelled', 'wp-booking-simple' ),
+		);
+
+		return isset( $labels[ $key ] ) ? $labels[ $key ] : ucfirst( $key );
+	}
+
+	/**
+	 * Brand colour used in emails (filterable).
+	 *
+	 * @return string Hex colour.
+	 */
+	private function brand_color() {
+		$color = apply_filters( 'wp_booking_simple_email_color', '#8B0000' );
+
+		return sanitize_hex_color( $color ) ? $color : '#8B0000';
+	}
+
+	/**
 	 * Human label for a payment status key.
 	 *
 	 * @param string $key Status key.
@@ -331,7 +358,7 @@ class WP_Booking_Simple_Email {
 			'{kids}'            => (int) $booking->kids,
 			'{guests}'          => esc_html( $guests ),
 			'{total_price}'     => esc_html( number_format( (float) $booking->total_price, 2 ) . ' ' . $currency ),
-			'{status}'          => esc_html( ucfirst( (string) $booking->status ) ),
+			'{status}'          => esc_html( $this->status_label( (string) $booking->status ) ),
 			'{owner}'           => esc_html( isset( $booking->owner ) ? (string) $booking->owner : '' ),
 			'{visitors_welcome}' => esc_html( ( isset( $booking->visitors_welcome ) && (int) $booking->visitors_welcome ) ? __( 'Yes', 'wp-booking-simple' ) : __( 'No', 'wp-booking-simple' ) ),
 			'{payment_status}'  => esc_html( $this->payment_status_label( isset( $booking->payment_status ) ? $booking->payment_status : 'unpaid' ) ),
@@ -345,11 +372,35 @@ class WP_Booking_Simple_Email {
 			'{payment_twint}'   => $this->twint_paylink_html(),
 			'{payment_twint_url}' => esc_url( (string) get_option( 'wpbsl_qr_twint_paylink', '' ) ),
 			'{manage_url}'      => esc_url( $manage_url ),
-			'{manage_link}'     => '<a href="' . esc_url( $manage_url ) . '" class="button" style="display:inline-block; padding:12px 24px; background-color:#8B0000; color:#ffffff; text-decoration:none; border-radius:4px; margin-top:15px;">' . esc_html__( 'Manage Booking', 'wp-booking-simple' ) . '</a>',
-			'{admin_link}'      => '<a href="' . esc_url( $admin_url ) . '" class="button" style="display:inline-block; padding:12px 24px; background-color:#8B0000; color:#ffffff; text-decoration:none; border-radius:4px; margin-top:15px;">' . esc_html__( 'View Booking', 'wp-booking-simple' ) . '</a>',
+			'{manage_link}'     => $this->button_html( $manage_url, __( 'Manage Booking', 'wp-booking-simple' ) ),
+			'{admin_link}'      => $this->button_html( $admin_url, __( 'View Booking', 'wp-booking-simple' ) ),
 			'{booking_details}' => $this->render_booking_details( $booking ),
 			'{payment_info}'    => $this->render_payment_info( $booking ),
 		);
+	}
+
+	/**
+	 * A bulletproof call-to-action button (table based, works in Outlook).
+	 *
+	 * @param string $url   Target URL.
+	 * @param string $label Button text (plain).
+	 * @return string
+	 */
+	private function button_html( $url, $label ) {
+		$color = $this->brand_color();
+
+		return '<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:20px 0 4px;"><tr><td align="center" bgcolor="' . esc_attr( $color ) . '" style="background-color:' . esc_attr( $color ) . ';border-radius:6px;"><a href="' . esc_url( $url ) . '" style="display:inline-block;padding:13px 28px;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:6px;">' . esc_html( $label ) . '</a></td></tr></table>';
+	}
+
+	/**
+	 * One label/value row of a details box.
+	 *
+	 * @param string $label Plain label.
+	 * @param string $value Plain value.
+	 * @return string
+	 */
+	private function detail_row( $label, $value ) {
+		return '<tr><td style="width:130px;padding:7px 12px 7px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#6b6b6b;vertical-align:top;">' . esc_html( $label ) . '</td><td style="padding:7px 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#222222;font-weight:bold;vertical-align:top;">' . esc_html( $value ) . '</td></tr>';
 	}
 
 	/**
@@ -360,22 +411,23 @@ class WP_Booking_Simple_Email {
 	 */
 	private function render_booking_details( $booking ) {
 		$currency = get_option( 'wpbsl_currency', 'CHF' );
-		$date_fmt = get_option( 'date_format' );
+		$date_fmt = 'l, ' . get_option( 'date_format' );
+		$nights   = max( 0, (int) round( ( strtotime( $booking->check_out ) - strtotime( $booking->check_in ) ) / DAY_IN_SECONDS ) );
+		$color    = $this->brand_color();
 
-		ob_start();
-		?>
-		<div class="booking-details" style="background-color:#f7f7f7; color:#333333; padding:15px; margin:15px 0; border-left:4px solid #8B0000;">
-			<h3 style="color:#333333; margin-top:0;"><?php esc_html_e( 'Booking Details', 'wp-booking-simple' ); ?></h3>
-			<p><strong><?php esc_html_e( 'Check-in:', 'wp-booking-simple' ); ?></strong> <?php echo esc_html( date_i18n( $date_fmt, strtotime( $booking->check_in ) ) ); ?></p>
-			<p><strong><?php esc_html_e( 'Check-out:', 'wp-booking-simple' ); ?></strong> <?php echo esc_html( date_i18n( $date_fmt, strtotime( $booking->check_out ) ) ); ?></p>
-			<p><strong><?php esc_html_e( 'Guests:', 'wp-booking-simple' ); ?></strong> <?php echo esc_html( WP_Booking_Simple_Helpers::guests_label( $booking ) ); ?></p>
-			<p><strong><?php esc_html_e( 'Total Price:', 'wp-booking-simple' ); ?></strong> <?php echo esc_html( number_format( (float) $booking->total_price, 2 ) . ' ' . $currency ); ?></p>
-			<?php if ( ! empty( $booking->notes ) ) : ?>
-				<p><strong><?php esc_html_e( 'Notes:', 'wp-booking-simple' ); ?></strong> <?php echo esc_html( $booking->notes ); ?></p>
-			<?php endif; ?>
-		</div>
-		<?php
-		return ob_get_clean();
+		$rows  = $this->detail_row( __( 'Check-in:', 'wp-booking-simple' ), wp_date( $date_fmt, strtotime( $booking->check_in ) ) );
+		$rows .= $this->detail_row( __( 'Check-out:', 'wp-booking-simple' ), wp_date( $date_fmt, strtotime( $booking->check_out ) ) );
+		if ( $nights ) {
+			/* translators: %d: number of nights */
+			$rows .= $this->detail_row( __( 'Nights:', 'wp-booking-simple' ), sprintf( _n( '%d night', '%d nights', $nights, 'wp-booking-simple' ), $nights ) );
+		}
+		$rows .= $this->detail_row( __( 'Guests:', 'wp-booking-simple' ), WP_Booking_Simple_Helpers::guests_label( $booking ) );
+		$rows .= $this->detail_row( __( 'Total Price:', 'wp-booking-simple' ), number_format( (float) $booking->total_price, 2 ) . ' ' . $currency );
+		if ( ! empty( $booking->notes ) ) {
+			$rows .= $this->detail_row( __( 'Notes:', 'wp-booking-simple' ), $booking->notes );
+		}
+
+		return '<table role="presentation" class="booking-details" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0;background-color:#f7f5f2;border-left:4px solid ' . esc_attr( $color ) . ';border-radius:4px;"><tr><td style="padding:16px 18px;"><div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:' . esc_attr( $color ) . ';margin-bottom:6px;">' . esc_html__( 'Booking Details', 'wp-booking-simple' ) . '</div><table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">' . $rows . '</table></td></tr></table>';
 	}
 
 	/**
@@ -460,8 +512,8 @@ class WP_Booking_Simple_Email {
 
 		ob_start();
 		?>
-		<div class="payment-info" style="background-color:#f7f7f7; color:#333333; padding:15px; margin:15px 0; border-left:4px solid #8B0000;">
-			<h3 style="color:#333333; margin-top:0;"><?php esc_html_e( 'Payment Details', 'wp-booking-simple' ); ?></h3>
+		<div class="payment-info" style="background-color:#f7f5f2; color:#222222; padding:16px 18px; margin:18px 0; border-left:4px solid <?php echo esc_attr( $this->brand_color() ); ?>; border-radius:4px; font-family:Arial,Helvetica,sans-serif; font-size:14px; line-height:1.6;">
+			<h3 style="color:<?php echo esc_attr( $this->brand_color() ); ?>; margin:0 0 8px; font-size:13px; letter-spacing:1px; text-transform:uppercase;"><?php esc_html_e( 'Payment Details', 'wp-booking-simple' ); ?></h3>
 			<p style="margin:8px 0;">
 				<?php if ( '' !== $ctx['name'] ) : ?><?php echo esc_html( $ctx['name'] ); ?><br /><?php endif; ?>
 				<?php if ( '' !== $ctx['bank'] ) : ?><?php echo esc_html( $ctx['bank'] ); ?><br /><?php endif; ?>
@@ -472,7 +524,7 @@ class WP_Booking_Simple_Email {
 				<strong><?php esc_html_e( 'Reference:', 'wp-booking-simple' ); ?></strong> <?php echo esc_html( $ctx['reference'] ); ?>
 			</p>
 			<?php if ( '' !== $ctx['paylink'] ) : ?>
-				<p style="margin:10px 0 0;"><?php esc_html_e( 'Or pay by TWINT:', 'wp-booking-simple' ); ?> <a href="<?php echo esc_url( $ctx['paylink'] ); ?>" style="color:#8B0000; font-weight:bold;"><?php esc_html_e( 'Pay with TWINT', 'wp-booking-simple' ); ?></a></p>
+				<p style="margin:10px 0 0;"><?php esc_html_e( 'Or pay by TWINT:', 'wp-booking-simple' ); ?> <a href="<?php echo esc_url( $ctx['paylink'] ); ?>" style="color:<?php echo esc_attr( $this->brand_color() ); ?>; font-weight:bold;"><?php esc_html_e( 'Pay with TWINT', 'wp-booking-simple' ); ?></a></p>
 			<?php endif; ?>
 			<p style="margin:10px 0 0; font-size:13px; color:#666666;"><?php esc_html_e( 'You can also scan the Swiss QR code on your booking page.', 'wp-booking-simple' ); ?></p>
 		</div>
@@ -537,8 +589,7 @@ class WP_Booking_Simple_Email {
 	 */
 	private function render_blocks( $blocks, $booking ) {
 		$vars   = $this->get_merge_vars( $booking );
-		$button = 'display:inline-block; padding:12px 24px; background-color:#8B0000; color:#ffffff; text-decoration:none; border-radius:4px; margin-top:15px;';
-		$html   = '';
+				$html   = '';
 
 		foreach ( $blocks as $block ) {
 			$type = isset( $block['type'] ) ? $block['type'] : '';
@@ -546,7 +597,7 @@ class WP_Booking_Simple_Email {
 			switch ( $type ) {
 				case 'heading':
 					$text  = self::replace_merge_tags( esc_html( isset( $block['text'] ) ? $block['text'] : '' ), $vars );
-					$html .= '<h2 style="color:#333333; margin:0 0 12px;">' . $text . '</h2>';
+					$html .= '<h2 style="color:#222222; margin:0 0 12px; font-family:Arial,Helvetica,sans-serif;">' . $text . '</h2>';
 					break;
 
 				case 'text':
@@ -561,7 +612,7 @@ class WP_Booking_Simple_Email {
 				case 'button':
 					$label = self::replace_merge_tags( esc_html( isset( $block['label'] ) ? $block['label'] : '' ), $vars );
 					$url   = esc_url( self::replace_merge_tags( isset( $block['url'] ) ? $block['url'] : '', $vars ) );
-					$html .= '<p><a href="' . $url . '" style="' . esc_attr( $button ) . '">' . $label . '</a></p>';
+					$html .= $this->button_html( $url, wp_strip_all_tags( html_entity_decode( $label ) ) );
 					break;
 
 				case 'image':
@@ -591,42 +642,66 @@ class WP_Booking_Simple_Email {
 	 * @return string
 	 */
 	private function wrap_email( $heading, $body ) {
+		$color  = $this->brand_color();
+		$name   = get_bloginfo( 'name' );
+		$logo   = '';
+		$logoid = (int) get_theme_mod( 'custom_logo' );
+		if ( $logoid ) {
+			$src = wp_get_attachment_image_url( $logoid, 'medium' );
+			if ( $src ) {
+				$logo = '<img src="' . esc_url( $src ) . '" alt="' . esc_attr( $name ) . '" height="48" style="display:block;margin:0 auto 10px;height:48px;width:auto;border:0;" />';
+			}
+		}
+		$font = 'font-family:Arial,Helvetica,sans-serif;';
+
+		// The body carries inline styles (tables, buttons) that wp_kses_post()
+		// would otherwise strip: allow the few extra properties it needs.
+		$allow_css = static function ( $props ) {
+			return array_merge( $props, array( 'display', 'border-radius', 'text-transform', 'letter-spacing', 'white-space', 'vertical-align', 'line-height', 'font-family', 'font-weight', 'border-collapse' ) );
+		};
+		add_filter( 'safe_style_css', $allow_css );
+		$safe_body = wp_kses_post( $body );
+		remove_filter( 'safe_style_css', $allow_css );
+
 		ob_start();
 		?>
-		<!DOCTYPE html>
-		<html lang="<?php echo esc_attr( str_replace( '_', '-', get_locale() ) ); ?>">
-		<head>
-			<meta charset="UTF-8">
-			<meta name="viewport" content="width=device-width, initial-scale=1.0">
-			<meta name="color-scheme" content="light only">
-			<meta name="supported-color-schemes" content="light only">
-			<style>
-				:root { color-scheme: light only; supported-color-schemes: light only; }
-				body { font-family: Arial, sans-serif; line-height: 1.6; color: #333333; background-color: #eeeeee; margin: 0; padding: 0; }
-				.container { max-width: 600px; margin: 0 auto; padding: 20px; }
-				.header { background-color: #8B0000; color: #ffffff; padding: 20px; text-align: center; }
-				.header h1 { color: #ffffff; margin: 0; }
-				.content { background-color: #ffffff; color: #333333; padding: 20px; }
-				.booking-details { background-color: #f7f7f7; color: #333333; padding: 15px; margin: 15px 0; border-left: 4px solid #8B0000; }
-				.booking-details p { margin: 8px 0; }
-				.button { display: inline-block; padding: 12px 24px; background-color: #8B0000; color: #ffffff !important; text-decoration: none; border-radius: 4px; margin-top: 15px; }
-				.footer { text-align: center; padding: 20px; color: #666666; font-size: 12px; }
-			</style>
-		</head>
-		<body style="background-color:#eeeeee; color:#333333;">
-			<div class="container">
-				<div class="header" style="background-color:#8B0000;">
-					<h1 style="color:#ffffff; margin:0;"><?php echo esc_html( $heading ); ?></h1>
-				</div>
-				<div class="content" style="background-color:#ffffff; color:#333333;">
-					<?php echo wp_kses_post( $body ); ?>
-				</div>
-				<div class="footer">
-					<p><?php echo esc_html( get_bloginfo( 'name' ) ); ?> | <?php echo esc_url( home_url() ); ?></p>
-				</div>
-			</div>
-		</body>
-		</html>
+<!DOCTYPE html>
+<html lang="<?php echo esc_attr( str_replace( '_', '-', get_locale() ) ); ?>">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="color-scheme" content="light only">
+	<meta name="supported-color-schemes" content="light only">
+	<title><?php echo esc_html( $heading ); ?></title>
+	<style>
+		:root { color-scheme: light only; supported-color-schemes: light only; }
+		body { margin: 0; padding: 0; }
+		a { color: <?php echo esc_attr( $color ); ?>; }
+		p { margin: 0 0 14px; }
+		@media only screen and (max-width: 620px) { .wrap { width: 100% !important; } .pad { padding: 22px 18px !important; } }
+	</style>
+</head>
+<body style="margin:0;padding:0;background-color:#efece8;<?php echo esc_attr( $font ); ?>">
+	<div style="display:none;max-height:0;overflow:hidden;opacity:0;"><?php echo esc_html( $heading . ' - ' . $name ); ?></div>
+	<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#efece8" style="background-color:#efece8;">
+		<tr><td align="center" style="padding:28px 12px;">
+			<table role="presentation" class="wrap" width="600" cellspacing="0" cellpadding="0" border="0" style="width:600px;max-width:600px;">
+				<tr><td align="center" bgcolor="<?php echo esc_attr( $color ); ?>" style="background-color:<?php echo esc_attr( $color ); ?>;border-radius:10px 10px 0 0;padding:26px 24px;">
+					<?php echo $logo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped parts above. ?>
+					<div style="<?php echo esc_attr( $font ); ?>font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#f3d9d9;margin-bottom:6px;"><?php echo esc_html( $name ); ?></div>
+					<h1 style="<?php echo esc_attr( $font ); ?>margin:0;font-size:24px;line-height:1.3;font-weight:bold;color:#ffffff;"><?php echo esc_html( $heading ); ?></h1>
+				</td></tr>
+				<tr><td class="pad" bgcolor="#ffffff" style="background-color:#ffffff;padding:30px 32px;<?php echo esc_attr( $font ); ?>font-size:15px;line-height:1.65;color:#333333;">
+					<?php echo $safe_body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sanitised with wp_kses_post() above. ?>
+				</td></tr>
+				<tr><td align="center" style="padding:18px 12px;<?php echo esc_attr( $font ); ?>font-size:12px;line-height:1.6;color:#7a7a7a;">
+					<?php echo esc_html( $name ); ?> &middot; <a href="<?php echo esc_url( home_url() ); ?>" style="color:#7a7a7a;"><?php echo esc_html( preg_replace( '#^https?://#', '', home_url() ) ); ?></a>
+				</td></tr>
+			</table>
+		</td></tr>
+	</table>
+</body>
+</html>
 		<?php
 		return ob_get_clean();
 	}
@@ -730,13 +805,43 @@ class WP_Booking_Simple_Email {
 	}
 
 	/**
+	 * Fold a content line to 75 octets as RFC 5545 requires.
+	 *
+	 * @param string $line Unfolded line.
+	 * @return string Folded line (CRLF + space continuation).
+	 */
+	private static function ics_fold( $line ) {
+		$out   = '';
+		$limit = 75;
+
+		while ( strlen( $line ) > $limit ) {
+			$cut = $limit;
+			// Never split inside a multi-byte UTF-8 sequence.
+			while ( $cut > 0 && ( ord( $line[ $cut ] ) & 0xC0 ) === 0x80 ) {
+				--$cut;
+			}
+			$out  .= substr( $line, 0, $cut ) . "\r\n ";
+			$line  = substr( $line, $cut );
+			$limit = 74; // Continuation lines start with a space.
+		}
+
+		return $out . $line;
+	}
+
+	/**
 	 * Build an iCalendar (.ics) document for a booking, as an all-day VEVENT
 	 * spanning check-in (inclusive) to check-out (exclusive).
 	 *
+	 * Includes a location (Settings), a link to the booking page, a reminder
+	 * the day before arrival and a status that follows the booking. For a
+	 * cancellation ($cancel = true) it emits METHOD:CANCEL with the same UID
+	 * and a higher SEQUENCE, so calendar apps remove the entry.
+	 *
 	 * @param object $booking Booking object.
+	 * @param bool   $cancel  Build the cancellation variant.
 	 * @return string
 	 */
-	public function generate_ics( $booking ) {
+	public function generate_ics( $booking, $cancel = false ) {
 		$host  = wp_parse_url( home_url(), PHP_URL_HOST );
 		$host  = $host ? $host : 'localhost';
 		$id    = isset( $booking->id ) ? (int) $booking->id : 0;
@@ -758,25 +863,52 @@ class WP_Booking_Simple_Email {
 			(int) $booking->adults + (int) $booking->kids
 		);
 
+		$status = isset( $booking->status ) ? (string) $booking->status : 'confirmed';
+		if ( $cancel || 'cancelled' === $status ) {
+			$ics_status = 'CANCELLED';
+		} elseif ( 'pending' === $status ) {
+			$ics_status = 'TENTATIVE';
+		} else {
+			$ics_status = 'CONFIRMED';
+		}
+
+		$location   = trim( (string) get_option( 'wpbsl_event_location', '' ) );
+		$manage_url = ! empty( $booking->booking_token ) ? $this->get_manage_url( $booking->booking_token ) : '';
+
 		$lines = array(
 			'BEGIN:VCALENDAR',
 			'VERSION:2.0',
 			'PRODID:-//WP Booking Simple//EN',
 			'CALSCALE:GREGORIAN',
-			'METHOD:PUBLISH',
+			$cancel ? 'METHOD:CANCEL' : 'METHOD:PUBLISH',
 			'BEGIN:VEVENT',
 			'UID:wpbs-' . $id . '@' . $host,
 			'DTSTAMP:' . gmdate( 'Ymd\THis\Z' ),
+			'SEQUENCE:' . ( $cancel || 'cancelled' === $status ? 1 : 0 ),
 			'DTSTART;VALUE=DATE:' . $start,
 			'DTEND;VALUE=DATE:' . $end,
 			'SUMMARY:' . self::ics_escape( $summary ),
-			'DESCRIPTION:' . self::ics_escape( $description ),
-			'STATUS:CONFIRMED',
-			'END:VEVENT',
-			'END:VCALENDAR',
+			'DESCRIPTION:' . self::ics_escape( $description . ( $manage_url ? "\n" . $manage_url : '' ) ),
 		);
+		if ( '' !== $location ) {
+			$lines[] = 'LOCATION:' . self::ics_escape( $location );
+		}
+		if ( $manage_url ) {
+			$lines[] = 'URL:' . $manage_url;
+		}
+		$lines[] = 'STATUS:' . $ics_status;
+		$lines[] = 'TRANSP:OPAQUE';
+		if ( 'CANCELLED' !== $ics_status ) {
+			$lines[] = 'BEGIN:VALARM';
+			$lines[] = 'ACTION:DISPLAY';
+			$lines[] = 'DESCRIPTION:' . self::ics_escape( $summary );
+			$lines[] = 'TRIGGER:-P1D';
+			$lines[] = 'END:VALARM';
+		}
+		$lines[] = 'END:VEVENT';
+		$lines[] = 'END:VCALENDAR';
 
-		return implode( "\r\n", $lines ) . "\r\n";
+		return implode( "\r\n", array_map( array( __CLASS__, 'ics_fold' ), $lines ) ) . "\r\n";
 	}
 
 	/**
@@ -786,7 +918,7 @@ class WP_Booking_Simple_Email {
 	 * @param object $booking Booking object.
 	 * @return string[] Attachment paths (empty on failure).
 	 */
-	private function build_ics_attachment( $booking ) {
+	private function build_ics_attachment( $booking, $cancel = false ) {
 		if ( empty( $booking->check_in ) || empty( $booking->check_out ) ) {
 			return array();
 		}
@@ -794,7 +926,7 @@ class WP_Booking_Simple_Email {
 		$id   = isset( $booking->id ) ? (int) $booking->id : 0;
 		$path = trailingslashit( get_temp_dir() ) . 'booking-' . ( $id ? $id : 'new' ) . '.ics';
 
-		if ( false === file_put_contents( $path, $this->generate_ics( $booking ) ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		if ( false === file_put_contents( $path, $this->generate_ics( $booking, $cancel ) ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 			return array();
 		}
 
@@ -827,7 +959,11 @@ class WP_Booking_Simple_Email {
 		$body    = $this->compose_body( 'cancellation', $this->default_cancellation_body(), $booking );
 		$message = $this->wrap_email( __( 'Booking Cancelled', 'wp-booking-simple' ), $body );
 
-		return wp_mail( $to, $subject, $message, $this->mail_headers() );
+		$attachments = $this->build_ics_attachment( $booking, true );
+		$result      = wp_mail( $to, $subject, $message, $this->mail_headers(), $attachments );
+		$this->cleanup_attachments( $attachments );
+
+		return $result;
 	}
 
 	/**

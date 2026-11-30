@@ -50,7 +50,7 @@
 			try { data = JSON.parse(window.atob(this.getAttribute('data-templates'))); } catch (e2) { return; }
 		}
 		var i18n = (window.wpbsAdmin && wpbsAdmin.i18n) || {};
-		if (!window.confirm(i18n.confirmInsertDe || 'Replace the confirmation, cancellation and reminder email text with the German starter?')) {
+		if (!window.confirm(i18n.confirmInsertDe)) {
 			return;
 		}
 		Object.keys(data).forEach(function (slug) {
@@ -62,7 +62,7 @@
 		var msg = document.getElementById('wpbs-insert-de-msg');
 		if (msg) {
 			msg.style.color = '#0a7d28';
-			msg.textContent = i18n.insertedDe || 'Inserted — remember to click Save Settings.';
+			msg.textContent = i18n.insertedDe;
 		}
 	}
 
@@ -375,11 +375,11 @@
 						$(this).remove();
 					});
 				} else {
-					alert(response.data.message || 'Failed to delete booking.');
+					alert(response.data.message || wpbsAdmin.i18n.deleteFailed);
 				}
 			},
 			error: function() {
-				alert('An error occurred. Please try again.');
+				alert(wpbsAdmin.i18n.genericError);
 			}
 		});
 	}
@@ -404,7 +404,7 @@
 		var to = document.getElementById('wpbsl_test_email_to').value;
 		btn.disabled = true;
 		out.style.color = '#666';
-		out.textContent = i18n.sending || 'Sending…';
+		out.textContent = i18n.sending;
 		$.post(wpbsAdmin.ajaxUrl, {
 			action: 'wpbsl_send_test_email',
 			nonce: btn.getAttribute('data-nonce'),
@@ -414,7 +414,7 @@
 			out.textContent = (res.data && res.data.message) ? res.data.message : '';
 		}).fail(function() {
 			out.style.color = '#b32d2e';
-			out.textContent = i18n.requestFailed || 'Request failed. Please try again.';
+			out.textContent = i18n.requestFailed;
 		}).always(function() {
 			btn.disabled = false;
 		});
