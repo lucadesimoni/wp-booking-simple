@@ -1,5 +1,8 @@
 *** WP Booking Simple Changelog ***
 
+2026.11.30 - version 1.28.0
+ * New - Editable through WPVibe and other AI tools: the plugin registers WordPress Abilities (category "WP Booking Simple", WordPress 6.9+) to read and change settings and email templates (get-settings, update-settings), list bookings (list-bookings) and update a booking's status, owner, notes and payment (update-booking). Everything goes through the plugin's own sanitising, a cancellation emails the guest and changes land in the booking history. Requires the manage_options capability; the SMTP password is never exposed.
+
 2026.11.30 - version 1.27.0
  * New - Emails redesigned: table-based layout that holds up in Outlook and Gmail, site logo and brand colour (filter `wp_booking_simple_email_color`), preheader text, booking details with weekday dates and number of nights, bulletproof buttons.
  * New - The calendar file (.ics) now carries the address (Settings > Address in calendar entries), a link to the booking page, a reminder the day before arrival and a status that follows the booking (tentative while pending). Lines are folded per RFC 5545. The cancellation email attaches a METHOD:CANCEL file so calendar apps remove the entry.

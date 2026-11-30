@@ -127,6 +127,9 @@ class WP_Booking_Simple {
 		// Initialize Elementor support (only does anything when Elementor is active).
 		new WP_Booking_Simple_Elementor();
 
+		// Abilities API: lets AI tools such as WPVibe manage settings and bookings.
+		new WP_Booking_Simple_Abilities();
+
 		// Block patterns, and the Elementor to block editor migration tool.
 		new WP_Booking_Simple_Patterns();
 		if ( is_admin() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {

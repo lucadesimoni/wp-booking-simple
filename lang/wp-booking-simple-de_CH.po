@@ -266,6 +266,9 @@ msgstr "Buchungen pro Gast"
 msgid "Bookings welcoming visitors: %d"
 msgstr "Buchungen mit willkommenem Besuch: %d"
 
+msgid "Bookings, settings and email templates of WP Booking Simple."
+msgstr "Buchungen, Einstellungen und E-Mail-Vorlagen von WP Booking Simple."
+
 msgid "Button"
 msgstr "Schaltfläche"
 
@@ -325,6 +328,12 @@ msgstr "Maximale Kapazität des Chalets"
 
 msgid "Change history"
 msgstr "Änderungsverlauf"
+
+msgid "Changes a booking: status (pending, confirmed, cancelled), owner, notes, payment_status, payment_method, amount_paid. Cancelling emails the guest and the change is recorded in the booking history."
+msgstr "Ändert eine Buchung: Status (pending, confirmed, cancelled), Besitzer, Notizen, Zahlungsstatus, Zahlungsart, bezahlter Betrag. Beim Stornieren erhält der Gast eine E-Mail, die Änderung wird im Buchungsverlauf festgehalten."
+
+msgid "Changes one or more settings or email templates. Pass only the options to change, keyed by option name (see get-settings). Unknown options are rejected."
+msgstr "Ändert eine oder mehrere Einstellungen oder E-Mail-Vorlagen. Nur die zu ändernden Optionen übergeben, mit dem Optionsnamen als Schlüssel (siehe get-settings). Unbekannte Optionen werden abgelehnt."
 
 msgid "Check availability, pick your dates and send your request - the price is calculated while you fill in the form."
 msgstr "Verfügbarkeit prüfen, Daten wählen und Anfrage senden – der Preis wird beim Ausfüllen des Formulars berechnet."
@@ -512,6 +521,9 @@ msgstr "Von"
 msgid "General"
 msgstr "Allgemein"
 
+msgid "Get booking settings"
+msgstr "Buchungseinstellungen abrufen"
+
 msgid "Guest"
 msgstr "Gast"
 
@@ -614,6 +626,12 @@ msgstr "Nachname"
 msgid "Left out"
 msgstr "Weggelassen"
 
+msgid "List bookings"
+msgstr "Buchungen auflisten"
+
+msgid "Lists bookings, optionally filtered by status (pending, confirmed, cancelled) and a date range (YYYY-MM-DD)."
+msgstr "Listet Buchungen auf, optional gefiltert nach Status (pending, confirmed, cancelled) und Zeitraum (JJJJ-MM-TT)."
+
 msgid "Manage Booking"
 msgstr "Buchung verwalten"
 
@@ -691,6 +709,9 @@ msgstr "Es wurden keine mit Elementor erstellten Seiten gefunden."
 
 msgid "No payments recorded yet."
 msgstr "Noch keine Zahlungen erfasst."
+
+msgid "No settings given."
+msgstr "Keine Einstellungen angegeben."
 
 msgid "None"
 msgstr "Keine"
@@ -853,6 +874,9 @@ msgstr "Die Telefonpflicht gilt nur, solange das Feld angezeigt wird."
 
 msgid "Reset"
 msgstr "Zurücksetzen"
+
+msgid "Returns prices, stay rules, form fields, payment details and email templates (subjects and bodies)."
+msgstr "Gibt Preise, Aufenthaltsregeln, Formularfelder, Zahlungsdaten und E-Mail-Vorlagen (Betreff und Text) zurück."
 
 msgid "Revenue"
 msgstr "Umsatz"
@@ -1108,6 +1132,9 @@ msgstr "Nicht autorisiert."
 msgid "Unavailable"
 msgstr "Nicht verfügbar"
 
+msgid "Unknown or protected settings: %s"
+msgstr "Unbekannte oder geschützte Einstellungen: %s"
+
 msgid "Unpaid"
 msgstr "Unbezahlt"
 
@@ -1116,6 +1143,12 @@ msgstr "Nicht angegeben"
 
 msgid "Upcoming stays"
 msgstr "Bevorstehende Aufenthalte"
+
+msgid "Update a booking"
+msgstr "Buchung ändern"
+
+msgid "Update booking settings"
+msgstr "Buchungseinstellungen ändern"
 
 msgid "Use a username and password to authenticate (required for Gmail)."
 msgstr "Benutzername und Passwort zur Authentifizierung verwenden (für Gmail erforderlich)."

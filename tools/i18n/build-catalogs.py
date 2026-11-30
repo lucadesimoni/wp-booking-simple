@@ -31,6 +31,17 @@ DOMAIN = "wp-booking-simple"
 # Translations for strings that had none. Existing ones are reused from the
 # current .po files and never overwritten here.
 NEW_TRANSLATIONS = {
+    "Bookings, settings and email templates of WP Booking Simple.": "Buchungen, Einstellungen und E-Mail-Vorlagen von WP Booking Simple.",
+    "Changes a booking: status (pending, confirmed, cancelled), owner, notes, payment_status, payment_method, amount_paid. Cancelling emails the guest and the change is recorded in the booking history.": "Ändert eine Buchung: Status (pending, confirmed, cancelled), Besitzer, Notizen, Zahlungsstatus, Zahlungsart, bezahlter Betrag. Beim Stornieren erhält der Gast eine E-Mail, die Änderung wird im Buchungsverlauf festgehalten.",
+    "Changes one or more settings or email templates. Pass only the options to change, keyed by option name (see get-settings). Unknown options are rejected.": "Ändert eine oder mehrere Einstellungen oder E-Mail-Vorlagen. Nur die zu ändernden Optionen übergeben, mit dem Optionsnamen als Schlüssel (siehe get-settings). Unbekannte Optionen werden abgelehnt.",
+    "Get booking settings": "Buchungseinstellungen abrufen",
+    "List bookings": "Buchungen auflisten",
+    "Lists bookings, optionally filtered by status (pending, confirmed, cancelled) and a date range (YYYY-MM-DD).": "Listet Buchungen auf, optional gefiltert nach Status (pending, confirmed, cancelled) und Zeitraum (JJJJ-MM-TT).",
+    "No settings given.": "Keine Einstellungen angegeben.",
+    "Returns prices, stay rules, form fields, payment details and email templates (subjects and bodies).": "Gibt Preise, Aufenthaltsregeln, Formularfelder, Zahlungsdaten und E-Mail-Vorlagen (Betreff und Text) zurück.",
+    "Unknown or protected settings: %s": "Unbekannte oder geschützte Einstellungen: %s",
+    "Update a booking": "Buchung ändern",
+    "Update booking settings": "Buchungseinstellungen ändern",
     "Jump to month": "Zum Monat springen",
     "Address in calendar entries": "Adresse in Kalendereinträgen",
     "An error occurred while calculating the price.": "Beim Berechnen des Preises ist ein Fehler aufgetreten.",

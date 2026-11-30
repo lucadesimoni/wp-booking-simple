@@ -266,6 +266,9 @@ msgstr ""
 msgid "Bookings welcoming visitors: %d"
 msgstr ""
 
+msgid "Bookings, settings and email templates of WP Booking Simple."
+msgstr ""
+
 msgid "Button"
 msgstr ""
 
@@ -324,6 +327,12 @@ msgid "Chalet Maximum Capacity"
 msgstr ""
 
 msgid "Change history"
+msgstr ""
+
+msgid "Changes a booking: status (pending, confirmed, cancelled), owner, notes, payment_status, payment_method, amount_paid. Cancelling emails the guest and the change is recorded in the booking history."
+msgstr ""
+
+msgid "Changes one or more settings or email templates. Pass only the options to change, keyed by option name (see get-settings). Unknown options are rejected."
 msgstr ""
 
 msgid "Check availability, pick your dates and send your request - the price is calculated while you fill in the form."
@@ -512,6 +521,9 @@ msgstr ""
 msgid "General"
 msgstr ""
 
+msgid "Get booking settings"
+msgstr ""
+
 msgid "Guest"
 msgstr ""
 
@@ -614,6 +626,12 @@ msgstr ""
 msgid "Left out"
 msgstr ""
 
+msgid "List bookings"
+msgstr ""
+
+msgid "Lists bookings, optionally filtered by status (pending, confirmed, cancelled) and a date range (YYYY-MM-DD)."
+msgstr ""
+
 msgid "Manage Booking"
 msgstr ""
 
@@ -690,6 +708,9 @@ msgid "No pages built with Elementor were found."
 msgstr ""
 
 msgid "No payments recorded yet."
+msgstr ""
+
+msgid "No settings given."
 msgstr ""
 
 msgid "None"
@@ -852,6 +873,9 @@ msgid "Requiring a phone number only applies while the field is shown."
 msgstr ""
 
 msgid "Reset"
+msgstr ""
+
+msgid "Returns prices, stay rules, form fields, payment details and email templates (subjects and bodies)."
 msgstr ""
 
 msgid "Revenue"
@@ -1108,6 +1132,9 @@ msgstr ""
 msgid "Unavailable"
 msgstr ""
 
+msgid "Unknown or protected settings: %s"
+msgstr ""
+
 msgid "Unpaid"
 msgstr ""
 
@@ -1115,6 +1142,12 @@ msgid "Unspecified"
 msgstr ""
 
 msgid "Upcoming stays"
+msgstr ""
+
+msgid "Update a booking"
+msgstr ""
+
+msgid "Update booking settings"
 msgstr ""
 
 msgid "Use a username and password to authenticate (required for Gmail)."

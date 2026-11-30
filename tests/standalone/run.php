@@ -764,6 +764,11 @@ foreach ( $patterns as $name => $pattern ) {
 check( ! empty( $GLOBALS['_wpbsl_test']['inline']['wp-booking-simple-block'] ) && false !== strpos( $GLOBALS['_wpbsl_test']['inline']['wp-booking-simple-block'][0], 'setLocaleData' ), 'block editor script receives the loaded translations' );
 $email_src = file_get_contents( dirname( __DIR__, 2 ) . '/includes/class-wp-booking-simple-email.php' );
 check( false !== strpos( $email_src, 'METHOD:CANCEL' ) && false !== strpos( $email_src, 'BEGIN:VALARM' ) && false !== strpos( $email_src, 'ics_fold' ), 'ICS has a cancellation variant, a reminder and line folding' );
+require_once dirname( __DIR__, 2 ) . '/includes/class-wp-booking-simple-abilities.php';
+$ab = WP_Booking_Simple_Abilities::settings_schema();
+check( isset( $ab['wpbsl_price_adult'], $ab['wpbsl_email_confirmation_body'] ) && ! isset( $ab['wpbsl_smtp_password'] ), 'abilities expose settings and templates but never the SMTP password' );
+check_equals( 1, WP_Booking_Simple_Abilities::sanitize_value( 'yes', 'bool' ), 'ability bool values normalise to 1' );
+check_equals( 3, WP_Booking_Simple_Abilities::sanitize_value( '-3', 'int' ), 'ability ints are absolute values' );
 $frontend_src = file_get_contents( dirname( __DIR__, 2 ) . '/includes/class-wp-booking-simple-frontend.php' );
 check( false !== strpos( $frontend_src, "add_shortcode(\n\t\t\t'wpbs'" ), 'the [wpbs] compatibility shortcode is registered' );
 check( false !== strpos( $frontend_src, "shortcode_exists( 'wpbs' )" ), '[wpbs] compatibility is skipped while another plugin owns the tag' );
