@@ -602,7 +602,7 @@
 
 .wpbs-calendar-shortcode .fc-col-header-cell-cushion {
 	padding: 8px 0;
-	font-size: 0.72em;
+	font-size: 0.78em;
 	font-weight: 600;
 	letter-spacing: 0.05em;
 	text-transform: uppercase;
@@ -619,7 +619,7 @@
 }
 
 .wpbs-calendar-shortcode .fc-daygrid-day-frame { min-height: 44px; padding: 2px; }
-.wpbs-calendar-shortcode .fc-daygrid-day-number { padding: 6px 8px; font-size: 0.85em; }
+.wpbs-calendar-shortcode .fc-daygrid-day-number { padding: 6px 8px; font-size: 1em; }
 
 .wpbs-calendar-shortcode .fc-daygrid-day:not(.wpbs-unavailable-date):not(.wpbs-past-date) { cursor: pointer; }
 
@@ -670,13 +670,13 @@
 @media (max-width: 599px) {
 	.wpbs-calendar-shortcode { font-size: 0.85em; }
 	.wpbs-calendar-shortcode .fc-toolbar.fc-header-toolbar { margin-bottom: 10px; }
-	.wpbs-calendar-shortcode .fc-toolbar-title { font-size: 0.98em; }
+	.wpbs-calendar-shortcode .fc-toolbar-title { font-size: 1.1em; }
 	.wpbs-calendar-shortcode .fc-button { width: 32px; height: 32px; }
 	.wpbs-calendar-shortcode .fc-multimonth-month { padding: 0 0 14px; }
-	.wpbs-calendar-shortcode .fc-multimonth-title { padding: 4px 0 8px; font-size: 0.95em; }
-	.wpbs-calendar-shortcode .fc-col-header-cell-cushion { padding: 6px 0; font-size: 0.6em; }
+	.wpbs-calendar-shortcode .fc-multimonth-title { padding: 4px 0 8px; font-size: 1.05em; }
+	.wpbs-calendar-shortcode .fc-col-header-cell-cushion { padding: 6px 0; font-size: 0.72em; }
 	.wpbs-calendar-shortcode .fc-daygrid-day-frame { min-height: 38px; padding: 0; }
-	.wpbs-calendar-shortcode .fc-daygrid-day-number { padding: 4px 0; width: 100%; font-size: 0.8em; text-align: center; }
+	.wpbs-calendar-shortcode .fc-daygrid-day-number { padding: 4px 0; width: 100%; font-size: 1em; text-align: center; }
 	.wpbs-calendar-legend { margin-top: 12px; padding-top: 12px; }
 }
 
