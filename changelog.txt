@@ -5,6 +5,7 @@
  * Tweak - Admin: follows the WordPress admin colour scheme instead of a fixed red, one card and badge style across calendar, tiles, dashboard and settings, FullCalendar styling scoped to the plugin's calendar, settings rows and fields use the full width on phones, and the remaining inline styles moved into the stylesheet.
  * Tweak - No site-specific data: the address placeholder is generic, "chalet" in the interface became "property" / "maximum capacity", and test fixtures use neutral names.
  * Remove - The "Migrate to blocks" Elementor converter (admin page and `wp booking-simple migrate-elementor`) is gone; it was a one-off site helper, not part of booking. Elementor compatibility (the Booking Form and Booking Calendar widgets) stays.
+ * New - Every email now carries a plain-text alternative next to the HTML (multipart), for text-only clients and better spam scoring.
  * Tweak - README and readme.txt rewritten (shortcode attributes, replacing WP Booking System, languages, AI tools, migration helper).
 
 2026.11.30 - version 1.28.0
