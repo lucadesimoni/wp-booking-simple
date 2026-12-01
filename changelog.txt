@@ -1,6 +1,7 @@
 *** WP Booking Simple Changelog ***
 
 2026.12.01 - version 1.29.2
+ * New - "Theme colors" now also follows the theme's typography and text colour: with Astra, the form, calendar and manage-page titles use Astra's H2 size, weight and line height (tablet and mobile sizes at Astra's breakpoints), body text follows Astra's body size, and text and background tints use Astra's palette. Sizes inside the cards are relative (em), so they scale with the theme; inputs never drop below 16px.
  * Fix - With the legend beside the calendar, the month dropdown (dropdown="yes") took a grid cell of its own, squeezing the toolbar and pushing the legend below the calendar. It now spans the full width and the legend sits beside the calendar again.
  * Fix - On phones the calendar, form and manage cards keep a 12px side margin on full-width pages instead of touching the screen edges.
 

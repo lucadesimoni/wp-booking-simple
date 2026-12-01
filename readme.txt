@@ -149,6 +149,8 @@ your site:
 
 = 1.29.2 =
 * 2026-12-01
+* New: "Theme colors" also follows Astra's heading and body sizes, weight and
+  text colour.
 * Fix: with the legend beside the calendar, the month dropdown no longer squeezes
   the calendar into a narrow column and the legend sits next to it again.
 * Fix: on phones the cards keep a small side margin instead of touching the edges.

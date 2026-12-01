@@ -23,6 +23,10 @@
 	--wpbs-button-radius: 6px;
 	--wpbs-heading-color: #222222;
 	--wpbs-heading-font: inherit;
+	--wpbs-font-size: inherit;
+	--wpbs-title-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.85rem);
+	--wpbs-title-weight: 600;
+	--wpbs-title-lh: 1.25;
 
 	/* Neutrals and shape. */
 	--wpbs-text: #333333;
@@ -75,6 +79,7 @@
 	padding: var(--wpbs-pad);
 	background: var(--wpbs-surface);
 	color: var(--wpbs-text);
+	font-size: var(--wpbs-font-size);
 	border: 1px solid var(--wpbs-border);
 	border-radius: var(--wpbs-radius);
 	box-shadow: var(--wpbs-shadow);
@@ -89,9 +94,9 @@
 .wpbs-booking-manage-wrapper h2 {
 	margin: 0 0 var(--wpbs-gap);
 	font-family: var(--wpbs-heading-font);
-	font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.85rem);
-	font-weight: 600;
-	line-height: 1.25;
+	font-size: var(--wpbs-title-size);
+	font-weight: var(--wpbs-title-weight);
+	line-height: var(--wpbs-title-lh);
 	color: var(--wpbs-heading-color);
 	text-align: center;
 }
@@ -128,7 +133,7 @@
 
 .wpbs-booking-form-wrapper .wpbs-booking-form label {
 	margin: 0 0 6px;
-	font-size: 0.9rem;
+	font-size: 0.9em;
 	font-weight: 600;
 	line-height: 1.3;
 	color: var(--wpbs-text);
@@ -151,7 +156,7 @@
 	border-radius: var(--wpbs-radius-sm);
 	box-shadow: none;
 	font-family: inherit;
-	font-size: 1rem; /* 16px: stops iOS zooming into the field. */
+	font-size: max(1em, 16px); /* never below 16px: stops iOS zooming into the field. */
 	line-height: 1.4;
 	transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -206,13 +211,13 @@
 }
 
 .wpbs-price-label {
-	font-size: 1rem;
+	font-size: 1em;
 	font-weight: 600;
 	color: var(--wpbs-text);
 }
 
 .wpbs-price-value {
-	font-size: 1.4rem;
+	font-size: 1.4em;
 	font-weight: 700;
 	color: var(--wpbs-primary);
 	white-space: nowrap;
@@ -231,7 +236,7 @@
 	border-radius: var(--wpbs-button-radius);
 	box-shadow: none;
 	font-family: inherit;
-	font-size: 1rem;
+	font-size: 1em;
 	font-weight: 600;
 	line-height: 1.3;
 	text-align: center;
@@ -293,7 +298,7 @@
 	margin: 4px 0;
 	padding: 12px 16px;
 	border-radius: var(--wpbs-radius-sm);
-	font-size: 0.95rem;
+	font-size: 0.95em;
 }
 
 .wpbs-form-messages.wpbs-success {
@@ -331,7 +336,7 @@
 
 .wpbs-confirmation-title {
 	margin: 0 0 8px;
-	font-size: 1.25rem;
+	font-size: 1.25em;
 	font-weight: 700;
 }
 
@@ -356,7 +361,7 @@
 }
 
 .wpbs-manage-banner-text { font-weight: 600; }
-.wpbs-manage-ref { font-size: 0.85rem; opacity: 0.85; }
+.wpbs-manage-ref { font-size: 0.85em; opacity: 0.85; }
 .wpbs-manage-banner-confirmed { background: var(--wpbs-ok-bg); color: var(--wpbs-ok-fg); }
 .wpbs-manage-banner-pending { background: var(--wpbs-warn-bg); color: var(--wpbs-warn-fg); }
 .wpbs-manage-banner-cancelled { background: var(--wpbs-bad-bg); color: var(--wpbs-bad-fg); }
@@ -372,7 +377,7 @@
 	margin: 0;
 	padding: 9px 0;
 	border-bottom: 1px solid var(--wpbs-border);
-	font-size: 1rem;
+	font-size: 1em;
 	line-height: 1.5;
 	color: var(--wpbs-muted);
 }
@@ -387,14 +392,14 @@
 }
 
 .wpbs-nights { color: var(--wpbs-muted); font-weight: 400; }
-.wpbs-outstanding { margin-left: 6px; color: var(--wpbs-warn-fg); font-size: 0.9rem; }
+.wpbs-outstanding { margin-left: 6px; color: var(--wpbs-warn-fg); font-size: 0.9em; }
 
 .wpbs-status,
 .wpbs-pay {
 	display: inline-block;
 	padding: 3px 10px;
 	border-radius: 999px;
-	font-size: 0.8rem;
+	font-size: 0.8em;
 	font-weight: 600;
 	line-height: 1.4;
 }
@@ -447,7 +452,7 @@
 	padding: 0;
 	list-style: none;
 	text-align: left;
-	font-size: 0.95rem;
+	font-size: 0.95em;
 	overflow-wrap: anywhere;
 }
 
@@ -468,7 +473,7 @@
 .wpbs-widget-calendar {
 	margin: 0;
 	padding: 0;
-	font-size: 0.95rem;
+	font-size: 0.95em;
 	color: var(--wpbs-text);
 }
 
@@ -493,7 +498,7 @@
 	margin-top: var(--wpbs-gap);
 	padding-top: var(--wpbs-gap);
 	border-top: 1px solid var(--wpbs-border);
-	font-size: 0.9rem;
+	font-size: 0.9em;
 	color: var(--wpbs-muted);
 }
 
@@ -536,7 +541,7 @@
 .wpbs-calendar-shortcode .fc-toolbar.fc-header-toolbar { margin-bottom: var(--wpbs-gap); gap: 8px; }
 
 .wpbs-calendar-shortcode .fc-toolbar-title {
-	font-size: 1.1rem;
+	font-size: 1.1em;
 	font-weight: 600;
 	color: var(--wpbs-heading-color);
 }
@@ -588,7 +593,7 @@
 
 .wpbs-calendar-shortcode .fc-multimonth-title {
 	padding: 6px 0 10px;
-	font-size: 1rem;
+	font-size: 1em;
 	font-weight: 600;
 	color: var(--wpbs-heading-color);
 }
@@ -597,7 +602,7 @@
 
 .wpbs-calendar-shortcode .fc-col-header-cell-cushion {
 	padding: 8px 0;
-	font-size: 0.72rem;
+	font-size: 0.72em;
 	font-weight: 600;
 	letter-spacing: 0.05em;
 	text-transform: uppercase;
@@ -614,7 +619,7 @@
 }
 
 .wpbs-calendar-shortcode .fc-daygrid-day-frame { min-height: 44px; padding: 2px; }
-.wpbs-calendar-shortcode .fc-daygrid-day-number { padding: 6px 8px; font-size: 0.85rem; }
+.wpbs-calendar-shortcode .fc-daygrid-day-number { padding: 6px 8px; font-size: 0.85em; }
 
 .wpbs-calendar-shortcode .fc-daygrid-day:not(.wpbs-unavailable-date):not(.wpbs-past-date) { cursor: pointer; }
 
@@ -663,15 +668,15 @@
 .wpbs-calendar-shortcode .fc-event { border-radius: 3px; cursor: default; }
 
 @media (max-width: 599px) {
-	.wpbs-calendar-shortcode { font-size: 0.85rem; }
+	.wpbs-calendar-shortcode { font-size: 0.85em; }
 	.wpbs-calendar-shortcode .fc-toolbar.fc-header-toolbar { margin-bottom: 10px; }
-	.wpbs-calendar-shortcode .fc-toolbar-title { font-size: 0.98rem; }
+	.wpbs-calendar-shortcode .fc-toolbar-title { font-size: 0.98em; }
 	.wpbs-calendar-shortcode .fc-button { width: 32px; height: 32px; }
 	.wpbs-calendar-shortcode .fc-multimonth-month { padding: 0 0 14px; }
-	.wpbs-calendar-shortcode .fc-multimonth-title { padding: 4px 0 8px; font-size: 0.95rem; }
-	.wpbs-calendar-shortcode .fc-col-header-cell-cushion { padding: 6px 0; font-size: 0.6rem; }
+	.wpbs-calendar-shortcode .fc-multimonth-title { padding: 4px 0 8px; font-size: 0.95em; }
+	.wpbs-calendar-shortcode .fc-col-header-cell-cushion { padding: 6px 0; font-size: 0.6em; }
 	.wpbs-calendar-shortcode .fc-daygrid-day-frame { min-height: 38px; padding: 0; }
-	.wpbs-calendar-shortcode .fc-daygrid-day-number { padding: 4px 0; width: 100%; font-size: 0.8rem; text-align: center; }
+	.wpbs-calendar-shortcode .fc-daygrid-day-number { padding: 4px 0; width: 100%; font-size: 0.8em; text-align: center; }
 	.wpbs-calendar-legend { margin-top: 12px; padding-top: 12px; }
 }
 
