@@ -53,7 +53,7 @@
 	.wpbs-booking-form-wrapper,
 	.wpbs-booking-manage-wrapper,
 	.wpbs-calendar-shortcode-wrapper,
-	.wpbs-widget-calendar-wrapper { margin: 16px 0; }
+	.wpbs-widget-calendar-wrapper { margin: 16px 12px; }
 }
 
 @media (min-width: 600px) {
@@ -519,7 +519,8 @@
 		align-items: start;
 	}
 
-	.wpbs-legend-side .wpbs-calendar-title { grid-column: 1 / -1; }
+	.wpbs-legend-side .wpbs-calendar-title,
+	.wpbs-legend-side .wpbs-calendar-jump { grid-column: 1 / -1; }
 
 	.wpbs-legend-side .wpbs-calendar-legend {
 		flex-direction: column;

@@ -1,5 +1,9 @@
 *** WP Booking Simple Changelog ***
 
+2026.12.01 - version 1.29.2
+ * Fix - With the legend beside the calendar, the month dropdown (dropdown="yes") took a grid cell of its own, squeezing the toolbar and pushing the legend below the calendar. It now spans the full width and the legend sits beside the calendar again.
+ * Fix - On phones the calendar, form and manage cards keep a 12px side margin on full-width pages instead of touching the screen edges.
+
 2026.12.01 - version 1.29.1
  * Tweak - Repository tidy-up: stale development notes and the unused Travis config removed, a manual staging checklist (TESTING.md) added, stale names fixed in the bundled-libraries notes. No functional change.
 

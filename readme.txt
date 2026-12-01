@@ -4,7 +4,7 @@ Tags: booking, calendar, reservation, booking-system
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 1.29.1
+Stable tag: 1.29.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -146,6 +146,12 @@ your site:
   configure under Settings > Email. The SMTP password is stored encrypted.
 
 == Changelog ==
+
+= 1.29.2 =
+* 2026-12-01
+* Fix: with the legend beside the calendar, the month dropdown no longer squeezes
+  the calendar into a narrow column and the legend sits next to it again.
+* Fix: on phones the cards keep a small side margin instead of touching the edges.
 
 = 1.29.1 =
 * 2026-12-01
