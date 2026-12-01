@@ -206,8 +206,8 @@ class WP_Booking_Simple_Block {
 
 		$rules = array();
 		if ( '' !== $accent ) {
-			$rules[] = '.wpbs-calendar-shortcode .fc-button{background-color:' . $accent . ';border-color:' . $accent . '}';
-			$rules[] = '.wpbs-calendar-shortcode .fc-button:hover{background-color:' . $accent . ';border-color:' . $accent . '}';
+			$rules[] = '.wpbs-calendar-shortcode .fc-button{color:' . $accent . ';border-color:' . $accent . '}';
+			$rules[] = '.wpbs-calendar-shortcode .fc-button:hover{color:' . $accent . ';border-color:' . $accent . '}';
 			$rules[] = '.wpbs-calendar-shortcode .fc-col-header-cell-cushion{color:' . $accent . ' !important}';
 			$rules[] = '.wpbs-calendar-shortcode .fc-day-today .fc-daygrid-day-number{color:' . $accent . ' !important}';
 			$rules[] = '.wpbs-calendar-shortcode .wpbs-selected-edge{background-color:' . $accent . ' !important}';
