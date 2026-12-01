@@ -6,8 +6,8 @@ behind a strict Content-Security-Policy, on intranet sites, and when the
 visitor's network blocks third-party hosts.
 
 **These files must stay committed.** They are enqueued by
-`includes/class-wp-booking-system-luca-frontend.php` and
-`includes/class-wp-booking-system-luca-admin.php`; if they are missing the
+`includes/class-wp-booking-simple-frontend.php` and
+`includes/class-wp-booking-simple-admin.php`; if they are missing the
 browser gets a 404 and the date picker, calendar and QR code silently do
 nothing. `build.sh` fails the build rather than publishing a ZIP without them.
 

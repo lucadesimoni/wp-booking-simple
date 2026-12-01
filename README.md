@@ -146,7 +146,8 @@ password.
 
 ## Development
 
-- **Tests:** `php tests/standalone/run.php` (no WordPress install needed).
+- **Tests:** `php tests/standalone/run.php` (no WordPress install needed); the
+  manual staging checklist is in [`TESTING.md`](TESTING.md).
 - **Build:** `./build.sh` creates `dist/wp-booking-simple.zip`.
 - **Translations:** see [`tools/i18n/README.md`](tools/i18n/README.md). The formal
   text is the source; `tools/i18n/informal.py` holds the du variants.
