@@ -8,7 +8,7 @@
 	convertWarningsToExceptions="true"
 	>
 	<testsuites>
-		<testsuite name="WP Booking Luca">
+		<testsuite name="WP Booking Simple">
 			<directory suffix=".php">./tests/phpunit</directory>
 		</testsuite>
 	</testsuites>

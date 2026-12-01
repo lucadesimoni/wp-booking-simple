@@ -1,5 +1,8 @@
 *** WP Booking Simple Changelog ***
 
+2026.12.01 - version 1.29.1
+ * Tweak - Repository tidy-up: stale development notes and the unused Travis config removed, a manual staging checklist (TESTING.md) added, stale names fixed in the bundled-libraries notes. No functional change.
+
 2026.12.01 - version 1.29.0
  * Tweak - One consistent front-end design: calendar, booking form and manage page share the same card, heading, controls, buttons and status colours (design tokens), with a single source of rules instead of layered overrides. Labels are sentence case, selects have a custom arrow, date and guest fields stay side by side on phones, first/last name and email/phone share a row, the calendar toolbar is previous | title | next with light outlined round buttons (the accent colour now tints their outline and arrow instead of filling them), the legend sits inside the card with swatches that match the calendar, booked days are struck through as well as tinted, and several months get a wider card.
  * Tweak - Admin: follows the WordPress admin colour scheme instead of a fixed red, one card and badge style across calendar, tiles, dashboard and settings, FullCalendar styling scoped to the plugin's calendar, settings rows and fields use the full width on phones, and the remaining inline styles moved into the stylesheet.
