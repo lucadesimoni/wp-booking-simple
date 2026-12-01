@@ -323,9 +323,6 @@ msgstr ""
 msgid "Cash (Bar)"
 msgstr ""
 
-msgid "Chalet Maximum Capacity"
-msgstr ""
-
 msgid "Change history"
 msgstr ""
 
@@ -425,7 +422,7 @@ msgstr ""
 msgid "Default Kids"
 msgstr ""
 
-msgid "Default guests cannot exceed the chalet capacity."
+msgid "Default guests cannot exceed the maximum capacity."
 msgstr ""
 
 msgid "Delete"
@@ -645,6 +642,9 @@ msgid "Maximum Stay (nights)"
 msgstr ""
 
 msgid "Maximum advance days cannot be less than minimum advance days."
+msgstr ""
+
+msgid "Maximum capacity (guests)"
 msgstr ""
 
 msgid "Maximum nights cannot be less than minimum nights."
@@ -1040,9 +1040,6 @@ msgstr ""
 msgid "The booking form will appear here on the frontend."
 msgstr ""
 
-msgid "The chalet can accommodate a maximum of %d guests. Please reduce the number of guests."
-msgstr ""
-
 msgid "The clickable text for the {payment_twint} email link. Defaults to \"Pay with TWINT\"."
 msgstr ""
 
@@ -1058,6 +1055,9 @@ msgid "The page could not be converted."
 msgstr ""
 
 msgid "The page where guests look up, change or cancel their booking."
+msgstr ""
+
+msgid "The property can accommodate a maximum of %d guests. Please reduce the number of guests."
 msgstr ""
 
 msgid "The reminder could not be sent. Check your email settings."
@@ -1238,6 +1238,9 @@ msgid "calendar"
 msgstr ""
 
 msgid "e.g. Example Bank"
+msgstr ""
+
+msgid "e.g. Example Street 1, 8000 Zurich"
 msgstr ""
 
 msgid "e.g. Pay with TWINT"

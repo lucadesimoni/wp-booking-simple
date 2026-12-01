@@ -317,11 +317,11 @@ $vars = array(
 	'{guest_name}'  => 'Anna Rossi',
 	'{check_in}'    => '01 Jul 2026',
 	'{total_price}' => '375.00 CHF',
-	'{site_name}'   => 'Chalet De Simoni',
+	'{site_name}'   => 'Chalet Muster',
 );
 $tpl = "Dear {guest_name}, your stay from {check_in} costs {total_price}. — {site_name}";
 $out = WP_Booking_Simple_Email::replace_merge_tags( $tpl, $vars );
-check_equals( 'Dear Anna Rossi, your stay from 01 Jul 2026 costs 375.00 CHF. — Chalet De Simoni', $out, 'all merge tags substituted' );
+check_equals( 'Dear Anna Rossi, your stay from 01 Jul 2026 costs 375.00 CHF. — Chalet Muster', $out, 'all merge tags substituted' );
 check( false === strpos( $out, '{' ), 'no unreplaced tags remain' );
 check_equals( '', WP_Booking_Simple_Email::replace_merge_tags( '', $vars ), 'empty template yields empty string' );
 check_equals( 'No tags here', WP_Booking_Simple_Email::replace_merge_tags( 'No tags here', $vars ), 'plain text passes through unchanged' );
@@ -338,8 +338,8 @@ check( false !== strpos( $email_obj->default_confirmation_subject(), '{site_name
 echo "\nEmail: ICS calendar attachment\n";
 $ics_booking = (object) array(
 	'id'         => 213,
-	'first_name' => 'Luca',
-	'last_name'  => 'De Simoni',
+	'first_name' => 'Maria',
+	'last_name'  => 'Muster',
 	'check_in'   => '2026-08-03',
 	'check_out'  => '2026-08-08',
 	'adults'     => 4,
@@ -355,8 +355,8 @@ check( false !== strpos( $ics, 'END:VCALENDAR' ), 'ICS terminates with VCALENDAR
 check( substr_count( $ics, "\r\n" ) >= 14, 'ICS uses CRLF line endings throughout' );
 
 echo "\nHelpers: owner list parsing\n";
-$owners = WP_Booking_Simple_Helpers::parse_owners( "Alberto\nLuca, Anna\n\nLuca" );
-check_equals( array( 'Alberto', 'Luca', 'Anna' ), $owners, 'owners split on newlines/commas, trimmed and de-duplicated' );
+$owners = WP_Booking_Simple_Helpers::parse_owners( "Marco\nMaria, Anna\n\nMaria" );
+check_equals( array( 'Marco', 'Maria', 'Anna' ), $owners, 'owners split on newlines/commas, trimmed and de-duplicated' );
 check_equals( array(), WP_Booking_Simple_Helpers::parse_owners( '   ' ), 'blank owners list yields empty array' );
 
 echo "\nEmail: visual block builder rendering\n";
@@ -372,7 +372,7 @@ $block_booking = (object) array(
 	'kids'       => 0,
 	'total_price'=> 375.0,
 	'status'     => 'confirmed',
-	'owner'      => 'Alberto',
+	'owner'      => 'Marco',
 	'visitors_welcome' => 1,
 	'notes'      => '',
 	'booking_token' => str_repeat( 'a', 64 ),
@@ -389,7 +389,7 @@ $blocks = array(
 );
 $out = $render->invoke( $email_obj, $blocks, $block_booking );
 check( false !== strpos( $out, '<h2' ) && false !== strpos( $out, 'Hallo Anna' ), 'heading block renders with merged {first_name}' );
-check( false !== strpos( $out, 'Owner is Alberto.' ), 'text block renders with merged {owner}' );
+check( false !== strpos( $out, 'Owner is Marco.' ), 'text block renders with merged {owner}' );
 check( false !== strpos( $out, 'booking-details' ), 'details block injects the booking-details box' );
 check( false !== strpos( $out, '<a href="http' ) && false !== strpos( $out, '>Manage<' ), 'button block renders an anchor with {manage_url}' );
 check( false !== strpos( $out, '<hr' ), 'divider block renders an <hr>' );
@@ -399,18 +399,18 @@ echo "\nHelpers: booking change diff\n";
 $old_booking = (object) array(
 	'first_name' => 'Anna', 'last_name' => 'Rossi', 'email' => 'a@x.com', 'phone' => '',
 	'check_in' => '2026-08-03', 'check_out' => '2026-08-08', 'adults' => 2, 'kids' => 0,
-	'owner' => 'Alberto', 'visitors_welcome' => 0, 'total_price' => 500.0, 'status' => 'pending',
+	'owner' => 'Marco', 'visitors_welcome' => 0, 'total_price' => 500.0, 'status' => 'pending',
 	'payment_status' => 'unpaid', 'payment_method' => '', 'amount_paid' => 0.0, 'notes' => '',
 );
 $new_vals = array(
 	'first_name' => 'Anna', 'last_name' => 'Rossi', 'email' => 'a@x.com', 'phone' => '',
 	'check_in' => '2026-08-03', 'check_out' => '2026-08-10', 'adults' => 2, 'kids' => 0,
-	'owner' => 'Luca', 'visitors_welcome' => 1, 'total_price' => 500.00, 'status' => 'confirmed',
+	'owner' => 'Maria', 'visitors_welcome' => 1, 'total_price' => 500.00, 'status' => 'confirmed',
 	'payment_status' => 'paid', 'payment_method' => 'twint', 'amount_paid' => 500.0, 'notes' => '',
 );
 $diff = WP_Booking_Simple_Helpers::compute_changes( $old_booking, $new_vals );
 check_equals( array( 'check_out', 'owner', 'visitors_welcome', 'status', 'payment_status', 'payment_method', 'amount_paid' ), array_keys( $diff ), 'compute_changes detects exactly the changed fields' );
-check_equals( array( 'from' => 'Alberto', 'to' => 'Luca' ), $diff['owner'], 'owner change captures from/to' );
+check_equals( array( 'from' => 'Marco', 'to' => 'Maria' ), $diff['owner'], 'owner change captures from/to' );
 check( ! isset( $diff['total_price'] ), 'numeric 500.0 vs 500.00 is not a change' );
 check( ! isset( $diff['first_name'] ), 'unchanged fields are excluded' );
 
@@ -425,7 +425,7 @@ check( ! WP_Booking_Simple_Helpers::is_valid_ch_iban( 'CH12' ), 'too-short IBAN 
 echo "\nHelpers: Swiss QR-bill payload\n";
 $qr = WP_Booking_Simple_Helpers::build_swiss_qr_payload( array(
 	'iban'    => 'CH93 0076 2011 6238 5295 7',
-	'name'    => 'Chalet Desimoni',
+	'name'    => 'Chalet Muster',
 	'address' => 'Musterstrasse 1',
 	'city'    => '8000 Zuerich',
 	'amount'  => 250,
@@ -462,9 +462,9 @@ check_equals( 2, count( WP_Booking_Simple_Helpers::filter_by_date_range( $range_
 
 echo "\nStats: dashboard aggregation\n";
 $sample = array(
-	(object) array( 'first_name' => 'Anna', 'last_name' => 'Rossi', 'email' => 'a@x.com', 'check_in' => '2026-08-03', 'check_out' => '2026-08-08', 'adults' => 2, 'kids' => 1, 'owner' => 'Alberto', 'visitors_welcome' => 1, 'total_price' => 600.0, 'amount_paid' => 600.0, 'payment_method' => 'bank', 'status' => 'confirmed' ),
-	(object) array( 'first_name' => 'Anna', 'last_name' => 'Rossi', 'email' => 'a@x.com', 'check_in' => '2026-09-01', 'check_out' => '2026-09-03', 'adults' => 2, 'kids' => 0, 'owner' => 'Luca', 'visitors_welcome' => 0, 'total_price' => 200.0, 'amount_paid' => 100.0, 'payment_method' => 'twint', 'status' => 'pending' ),
-	(object) array( 'first_name' => 'Bob', 'last_name' => 'Neri', 'email' => 'b@x.com', 'check_in' => '2026-09-10', 'check_out' => '2026-09-12', 'adults' => 4, 'kids' => 0, 'owner' => 'Alberto', 'visitors_welcome' => 0, 'total_price' => 400.0, 'amount_paid' => 0.0, 'payment_method' => '', 'status' => 'confirmed' ),
+	(object) array( 'first_name' => 'Anna', 'last_name' => 'Rossi', 'email' => 'a@x.com', 'check_in' => '2026-08-03', 'check_out' => '2026-08-08', 'adults' => 2, 'kids' => 1, 'owner' => 'Marco', 'visitors_welcome' => 1, 'total_price' => 600.0, 'amount_paid' => 600.0, 'payment_method' => 'bank', 'status' => 'confirmed' ),
+	(object) array( 'first_name' => 'Anna', 'last_name' => 'Rossi', 'email' => 'a@x.com', 'check_in' => '2026-09-01', 'check_out' => '2026-09-03', 'adults' => 2, 'kids' => 0, 'owner' => 'Maria', 'visitors_welcome' => 0, 'total_price' => 200.0, 'amount_paid' => 100.0, 'payment_method' => 'twint', 'status' => 'pending' ),
+	(object) array( 'first_name' => 'Bob', 'last_name' => 'Neri', 'email' => 'b@x.com', 'check_in' => '2026-09-10', 'check_out' => '2026-09-12', 'adults' => 4, 'kids' => 0, 'owner' => 'Marco', 'visitors_welcome' => 0, 'total_price' => 400.0, 'amount_paid' => 0.0, 'payment_method' => '', 'status' => 'confirmed' ),
 	(object) array( 'first_name' => 'Cara', 'last_name' => 'X', 'email' => 'c@x.com', 'check_in' => '2026-09-20', 'check_out' => '2026-09-25', 'adults' => 1, 'kids' => 0, 'owner' => '', 'visitors_welcome' => 0, 'total_price' => 250.0, 'amount_paid' => 0.0, 'payment_method' => '', 'status' => 'cancelled' ),
 );
 $s = WP_Booking_Simple_Stats::summarize( $sample );
@@ -477,8 +477,8 @@ check_equals( 700.0, $s['totals']['collected'], 'collected summed (600+100)' );
 check_equals( 500.0, $s['totals']['outstanding'], 'outstanding = revenue - collected' );
 check_equals( 'a@x.com', $s['by_guest'][0]['email'], 'top guest by bookings is the repeat guest' );
 check_equals( 2, $s['by_guest'][0]['bookings'], 'repeat guest has 2 bookings merged by email' );
-check_equals( 'Alberto', $s['by_owner'][0]['owner'], 'Alberto leads owner usage by nights (5+2=7)' );
-check_equals( 7, $s['by_owner'][0]['nights'], 'Alberto owner nights total' );
+check_equals( 'Marco', $s['by_owner'][0]['owner'], 'Marco leads owner usage by nights (5+2=7)' );
+check_equals( 7, $s['by_owner'][0]['nights'], 'Marco owner nights total' );
 check_equals( 1, $s['totals']['visitors'], 'one booking welcomes visitors' );
 
 echo "\nHelpers: status & payment maps\n";
@@ -513,7 +513,7 @@ check( true === $ff['notes'], 'notes shown by default' );
 check( true === $ff['visitors'], 'visitors shown by default' );
 check( false === $ff['owner'], 'owner hidden while no owners are configured' );
 
-$GLOBALS['_wpbsl_test']['options']['wpbsl_owners'] = "Alberto\nLuca";
+$GLOBALS['_wpbsl_test']['options']['wpbsl_owners'] = "Marco\nMaria";
 check( true === WP_Booking_Simple_Helpers::shows_field( 'owner' ), 'owner shown once names exist' );
 
 // Switching fields off.
@@ -539,7 +539,7 @@ check_equals( 375, WP_Booking_Simple_Helpers::calculate_price( '2026-03-01', '20
 $GLOBALS['_wpbsl_test']['options'] = $saved_options;
 
 echo "\nHelpers: owners parsing edge cases\n";
-check_equals( array( 'Alberto', 'Luca' ), WP_Booking_Simple_Helpers::parse_owners( "  Alberto \n\n Luca \n" ), 'owners trimmed and blank lines dropped' );
+check_equals( array( 'Marco', 'Maria' ), WP_Booking_Simple_Helpers::parse_owners( "  Marco \n\n Maria \n" ), 'owners trimmed and blank lines dropped' );
 check_equals( array(), WP_Booking_Simple_Helpers::parse_owners( "\n \n" ), 'all-blank owners list yields empty array' );
 
 echo "\nHelpers: capacity & range edge cases\n";
@@ -642,7 +642,7 @@ check( ! preg_match( '/<script(?![^>]*application\/ld\+json)/i', $all_php ), 'no
 check( ! preg_match( '/(?<![\w>:$])date\(/', $all_php ), 'no date() (gmdate()/wp_date() instead)' );
 // absint()/intval() need no unslashing (WPCS treats them as unslash-safe).
 check( ! preg_match( '/(sanitize_\w+|esc_url_raw)\(\s*\$_(POST|GET|REQUEST)\[/', $all_php ), 'request data is unslashed before sanitising' );
-check( ! preg_match( '/famiglia-desimoni|Raiffeisen|Alberto|De Simoni\b(?! ?\*)/i', preg_replace( '/^\s*\*\s*(Author|@author).*$/m', '', $all_php ) ), 'no family/site-specific strings outside the author credit' );
+check( ! preg_match( '/famiglia-desimoni|Raiffeisen|Alberto|Eggliweg|Engelberg|Sieben Quellen|De Simoni\b(?! ?\*)/i', preg_replace( '/^\s*\*\s*(Author|@author).*$/m', '', $all_php ) ), 'no family/site-specific strings outside the author credit' );
 check( false === strpos( $all_php, "get_option( 'wpbsl_smtp_password'" ) || false !== strpos( $all_php, 'decrypt_secret( get_option( \'wpbsl_smtp_password\'' ), 'SMTP password is only read through decrypt_secret()' );
 $main_hdr = $php_src['main'];
 foreach ( array( 'Plugin Name', 'Version', 'Requires at least', 'Requires PHP', 'Author', 'License', 'License URI', 'Text Domain', 'Domain Path' ) as $h ) {

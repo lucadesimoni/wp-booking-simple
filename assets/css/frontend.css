@@ -1,357 +1,660 @@
 /**
- * Frontend Styles for WP Booking Simple
- * Clean, theme-friendly styles for the booking form, calendar and manage page
+ * Frontend styles for WP Booking Simple.
+ *
+ * One small design system for the availability calendar, the booking form and
+ * the manage page: the same card, the same heading, the same controls and the
+ * same status colours everywhere. Mobile first, no per-component one-offs.
  */
 
 /*
  * Design tokens. The defaults are the plugin's own dark-red palette; the
- * "Theme colors" scheme (Settings > Booking Form) re-points them at the
- * active theme: Astra's global palette, Elementor's global colors or the
+ * "Theme colors" scheme (Settings > Booking Form) re-points the brand tokens at
+ * the active theme: Astra's global palette, Elementor's global colors or the
  * block theme's presets.
  */
 :root {
+	/* Brand. */
 	--wpbs-primary: #8B0000;
 	--wpbs-primary-dark: #6B0000;
 	--wpbs-booked: var(--wpbs-primary);
 	--wpbs-button-bg: var(--wpbs-primary);
 	--wpbs-button-bg-hover: var(--wpbs-primary-dark);
 	--wpbs-button-color: #ffffff;
-	--wpbs-button-radius: 4px;
-	--wpbs-heading-color: #333;
+	--wpbs-button-radius: 6px;
+	--wpbs-heading-color: #222222;
 	--wpbs-heading-font: inherit;
+
+	/* Neutrals and shape. */
+	--wpbs-text: #333333;
+	--wpbs-muted: #6b6b6b;
+	--wpbs-border: #e3e3e3;
+	--wpbs-border-strong: #cfcfcf;
+	--wpbs-surface: #ffffff;
+	--wpbs-surface-alt: #f7f6f4;
+	--wpbs-radius: 10px;
+	--wpbs-radius-sm: 6px;
+	--wpbs-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.05);
+	--wpbs-pad: 20px;
+	--wpbs-gap: 16px;
+
+	/* Status colours, shared by messages, banners and badges. */
+	--wpbs-ok-bg: #e6f4ea;
+	--wpbs-ok-fg: #1e7e34;
+	--wpbs-warn-bg: #fff3e0;
+	--wpbs-warn-fg: #9a5b00;
+	--wpbs-bad-bg: #fce8e6;
+	--wpbs-bad-fg: #b32d2e;
+	--wpbs-neutral-bg: #eef0f2;
+	--wpbs-neutral-fg: #555d66;
 }
 
-.wpbs-booking-form-wrapper {
-	max-width: 800px;
-	margin: 40px auto;
-	padding: 40px;
-	background: #ffffff;
-	border-radius: 8px;
-	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+@media (min-width: 600px) {
+	:root {
+		--wpbs-pad: 32px;
+		--wpbs-gap: 20px;
+	}
 }
 
-.wpbs-form-title {
+/* =========================================================================
+   Cards: calendar, form and manage page share one surface.
+   ========================================================================= */
+.wpbs-booking-form-wrapper,
+.wpbs-booking-manage-wrapper,
+.wpbs-calendar-shortcode-wrapper,
+.wpbs-widget-calendar-wrapper {
+	box-sizing: border-box;
+	margin: 24px auto;
+	padding: var(--wpbs-pad);
+	background: var(--wpbs-surface);
+	color: var(--wpbs-text);
+	border: 1px solid var(--wpbs-border);
+	border-radius: var(--wpbs-radius);
+	box-shadow: var(--wpbs-shadow);
+}
+
+.wpbs-booking-form-wrapper { max-width: 760px; }
+.wpbs-booking-manage-wrapper { max-width: 640px; }
+
+/* One heading style for every component. */
+.wpbs-form-title,
+.wpbs-calendar-title,
+.wpbs-booking-manage-wrapper h2 {
+	margin: 0 0 var(--wpbs-gap);
 	font-family: var(--wpbs-heading-font);
-	font-size: 2.5rem;
-	font-weight: 300;
+	font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.85rem);
+	font-weight: 600;
+	line-height: 1.25;
 	color: var(--wpbs-heading-color);
-	margin-bottom: 30px;
 	text-align: center;
-	letter-spacing: -0.5px;
 }
 
+/* =========================================================================
+   Booking form
+   ========================================================================= */
 .wpbs-booking-form {
 	display: flex;
 	flex-direction: column;
-	gap: 20px;
+	gap: var(--wpbs-gap);
 }
 
 .wpbs-form-row {
 	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 20px;
+	grid-template-columns: 1fr;
+	gap: var(--wpbs-gap);
+}
+
+/* Short fields (dates, guest counts) stay side by side even on phones. */
+.wpbs-form-row-pair { grid-template-columns: 1fr 1fr; }
+
+@media (min-width: 600px) {
+	.wpbs-form-row { grid-template-columns: 1fr 1fr; }
 }
 
 .wpbs-form-group {
 	display: flex;
 	flex-direction: column;
+	min-width: 0;
 }
 
-.wpbs-form-group-full {
-	grid-column: 1 / -1;
-}
+.wpbs-form-group-full { grid-column: 1 / -1; }
 
-.wpbs-booking-form label {
+.wpbs-booking-form-wrapper .wpbs-booking-form label {
+	margin: 0 0 6px;
 	font-size: 0.9rem;
-	font-weight: 500;
-	color: #555;
-	margin-bottom: 8px;
-	text-transform: uppercase;
-	letter-spacing: 0.5px;
+	font-weight: 600;
+	line-height: 1.3;
+	color: var(--wpbs-text);
 }
 
-.wpbs-booking-form input[type="text"],
-.wpbs-booking-form input[type="email"],
-.wpbs-booking-form input[type="tel"],
-.wpbs-booking-form input[type="number"],
-.wpbs-booking-form select,
-.wpbs-booking-form textarea {
+.wpbs-booking-form-wrapper .wpbs-booking-form input[type="text"],
+.wpbs-booking-form-wrapper .wpbs-booking-form input[type="email"],
+.wpbs-booking-form-wrapper .wpbs-booking-form input[type="tel"],
+.wpbs-booking-form-wrapper .wpbs-booking-form input[type="number"],
+.wpbs-booking-form-wrapper .wpbs-booking-form select,
+.wpbs-booking-form-wrapper .wpbs-booking-form textarea {
+	display: block;
 	width: 100%;
 	box-sizing: border-box;
-	min-height: 48px;
-	padding: 12px 16px;
-	border: 1px solid #ddd;
-	border-radius: 4px;
-	font-size: 1rem;
-	line-height: 1.4;
+	margin: 0;
+	padding: 12px 14px;
+	background: var(--wpbs-surface);
+	color: var(--wpbs-text);
+	border: 1px solid var(--wpbs-border-strong);
+	border-radius: var(--wpbs-radius-sm);
+	box-shadow: none;
 	font-family: inherit;
-	color: inherit;
-	transition: border-color 0.3s ease;
-	background: #fff;
-	vertical-align: middle;
+	font-size: 1rem; /* 16px: stops iOS zooming into the field. */
+	line-height: 1.4;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-/* Fixed height keeps inputs and dropdowns visually identical. */
-.wpbs-booking-form input[type="text"],
-.wpbs-booking-form input[type="email"],
-.wpbs-booking-form input[type="tel"],
-.wpbs-booking-form input[type="number"],
-.wpbs-booking-form select {
+.wpbs-booking-form-wrapper .wpbs-booking-form input[type="text"],
+.wpbs-booking-form-wrapper .wpbs-booking-form input[type="email"],
+.wpbs-booking-form-wrapper .wpbs-booking-form input[type="tel"],
+.wpbs-booking-form-wrapper .wpbs-booking-form input[type="number"],
+.wpbs-booking-form-wrapper .wpbs-booking-form select {
 	height: 48px;
-	min-height: 48px;
 }
 
-.wpbs-booking-form select {
-	-webkit-appearance: menulist;
-	appearance: menulist;
+.wpbs-booking-form-wrapper .wpbs-booking-form select {
+	padding-right: 40px;
 	cursor: pointer;
+	-webkit-appearance: none;
+	appearance: none;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23666' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 14px center;
 }
 
-.wpbs-booking-form textarea {
+.wpbs-booking-form-wrapper .wpbs-booking-form textarea {
 	height: auto;
-	min-height: 96px;
+	min-height: 104px;
+	resize: vertical;
 }
 
-.wpbs-booking-form input:focus,
-.wpbs-booking-form select:focus,
-.wpbs-booking-form textarea:focus {
+.wpbs-booking-form-wrapper .wpbs-booking-form input:focus,
+.wpbs-booking-form-wrapper .wpbs-booking-form select:focus,
+.wpbs-booking-form-wrapper .wpbs-booking-form textarea:focus {
 	outline: none;
 	border-color: var(--wpbs-primary);
-	box-shadow: 0 0 0 3px color-mix(in srgb, var(--wpbs-primary) 10%, transparent);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--wpbs-primary) 16%, transparent);
 }
 
-.wpbs-date-input {
-	cursor: pointer;
-}
+.wpbs-date-input { cursor: pointer; }
 
 .wpbs-price-summary {
-	margin: 20px 0;
-	padding: 20px;
-	background: #f8f8f8;
-	border-radius: 4px;
+	margin: 4px 0;
+	padding: 16px 18px;
+	background: var(--wpbs-surface-alt);
 	border-left: 4px solid var(--wpbs-primary);
+	border-radius: var(--wpbs-radius-sm);
 }
 
 .wpbs-price-row {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
+	gap: 12px;
 }
 
 .wpbs-price-label {
-	font-size: 1.1rem;
-	font-weight: 500;
-	color: #333;
+	font-size: 1rem;
+	font-weight: 600;
+	color: var(--wpbs-text);
 }
 
 .wpbs-price-value {
-	font-size: 1.5rem;
-	font-weight: 600;
+	font-size: 1.4rem;
+	font-weight: 700;
 	color: var(--wpbs-primary);
+	white-space: nowrap;
 }
 
-.wpbs-submit-button {
-	padding: 16px 32px;
+/* Buttons: one look for submit, "book another" and the TWINT link. */
+.wpbs-booking-form-wrapper .wpbs-submit-button,
+.wpbs-booking-confirmation .wpbs-book-another,
+.wpbs-booking-manage-wrapper .wpbs-cancel-booking,
+.wpbs-twint-btn {
+	display: inline-block;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 14px 28px;
+	border: 0;
+	border-radius: var(--wpbs-button-radius);
+	box-shadow: none;
+	font-family: inherit;
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.3;
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.wpbs-booking-form-wrapper .wpbs-submit-button,
+.wpbs-booking-confirmation .wpbs-book-another {
 	background: var(--wpbs-button-bg);
 	color: var(--wpbs-button-color);
-	border: none;
-	border-radius: var(--wpbs-button-radius);
-	font-size: 1rem;
-	font-weight: 500;
-	cursor: pointer;
-	transition: background-color 0.3s ease, transform 0.2s ease;
-	text-transform: uppercase;
-	letter-spacing: 1px;
-	margin-top: 10px;
 }
 
-.wpbs-submit-button:hover {
+.wpbs-booking-form-wrapper .wpbs-submit-button {
+	display: block;
+	width: 100%;
+	margin-top: 4px;
+}
+
+.wpbs-booking-form-wrapper .wpbs-submit-button:hover,
+.wpbs-booking-confirmation .wpbs-book-another:hover {
 	background: var(--wpbs-button-bg-hover);
-	transform: translateY(-2px);
-	box-shadow: 0 4px 12px color-mix(in srgb, var(--wpbs-button-bg) 30%, transparent);
+	color: var(--wpbs-button-color);
 }
 
-.wpbs-submit-button:active {
-	transform: translateY(0);
+.wpbs-booking-form-wrapper .wpbs-submit-button:focus-visible,
+.wpbs-booking-confirmation .wpbs-book-another:focus-visible,
+.wpbs-booking-manage-wrapper .wpbs-cancel-booking:focus-visible,
+.wpbs-twint-btn:focus-visible {
+	outline: 3px solid color-mix(in srgb, var(--wpbs-primary) 35%, transparent);
+	outline-offset: 2px;
 }
 
-.wpbs-submit-button:disabled {
-	background: #ccc;
+.wpbs-booking-form-wrapper .wpbs-submit-button:disabled {
+	background: #c9c9c9;
+	color: #ffffff;
 	cursor: not-allowed;
-	transform: none;
 }
 
+.wpbs-booking-manage-wrapper .wpbs-cancel-booking {
+	background: var(--wpbs-bad-fg);
+	color: #ffffff;
+}
+
+.wpbs-booking-manage-wrapper .wpbs-cancel-booking:hover { background: #8f2324; }
+
+.wpbs-twint-btn {
+	margin-top: 14px;
+	background: #000000;
+	color: #ffffff !important;
+}
+
+.wpbs-twint-btn:hover { background: #222222; }
+
+/* Messages and the post-submit confirmation share the status colours. */
 .wpbs-form-messages {
-	margin: 20px 0;
-	padding: 12px 16px;
-	border-radius: 4px;
 	display: none;
+	margin: 4px 0;
+	padding: 12px 16px;
+	border-radius: var(--wpbs-radius-sm);
+	font-size: 0.95rem;
 }
 
 .wpbs-form-messages.wpbs-success {
-	background: #d4edda;
-	color: #155724;
-	border: 1px solid #c3e6cb;
 	display: block;
+	background: var(--wpbs-ok-bg);
+	color: var(--wpbs-ok-fg);
 }
 
 .wpbs-form-messages.wpbs-error {
-	background: #f8d7da;
-	color: #721c24;
-	border: 1px solid #f5c6cb;
 	display: block;
+	background: var(--wpbs-bad-bg);
+	color: var(--wpbs-bad-fg);
 }
 
-/* Post-submit confirmation panel (replaces the form on success) */
 .wpbs-booking-confirmation {
+	margin: 4px 0;
+	padding: 32px 20px;
 	text-align: center;
-	background: #d4edda;
-	color: #155724;
-	border: 1px solid #c3e6cb;
-	border-radius: 8px;
-	padding: 32px 24px;
-	margin: 10px 0;
+	background: var(--wpbs-ok-bg);
+	color: var(--wpbs-ok-fg);
+	border-radius: var(--wpbs-radius);
 }
+
 .wpbs-confirmation-icon {
 	width: 56px;
 	height: 56px;
 	margin: 0 auto 14px;
 	border-radius: 50%;
-	background: #28a745;
-	color: #fff;
+	background: var(--wpbs-ok-fg);
+	color: #ffffff;
 	font-size: 30px;
+	font-weight: 700;
 	line-height: 56px;
-	font-weight: 700;
 }
+
 .wpbs-confirmation-title {
-	font-size: 20px;
-	font-weight: 700;
 	margin: 0 0 8px;
+	font-size: 1.25rem;
+	font-weight: 700;
 }
+
 .wpbs-confirmation-note {
-	margin: 0 auto 20px;
 	max-width: 420px;
-	color: #1e4620;
+	margin: 0 auto 20px;
 	opacity: 0.9;
 }
-.wpbs-book-another {
-	display: inline-block;
-	padding: 10px 22px;
-	background: var(--wpbs-button-bg);
-	color: var(--wpbs-button-color);
-	border: none;
-	border-radius: var(--wpbs-button-radius);
-	font-size: 15px;
-	cursor: pointer;
-}
-.wpbs-book-another:hover { background: var(--wpbs-button-bg-hover); }
 
-/* Booking Management Page */
-.wpbs-booking-manage-wrapper {
-	max-width: 600px;
-	margin: 40px auto;
-	padding: 40px;
-	background: #ffffff;
-	border-radius: 8px;
-	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+/* =========================================================================
+   Manage page
+   ========================================================================= */
+.wpbs-manage-banner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px 12px;
+	margin-bottom: var(--wpbs-gap);
+	padding: 14px 18px;
+	border-radius: var(--wpbs-radius-sm);
 }
 
-.wpbs-booking-manage-wrapper h2 {
-	font-size: 2rem;
-	font-weight: 300;
-	color: #333;
-	margin-bottom: 30px;
-	text-align: center;
-}
+.wpbs-manage-banner-text { font-weight: 600; }
+.wpbs-manage-ref { font-size: 0.85rem; opacity: 0.85; }
+.wpbs-manage-banner-confirmed { background: var(--wpbs-ok-bg); color: var(--wpbs-ok-fg); }
+.wpbs-manage-banner-pending { background: var(--wpbs-warn-bg); color: var(--wpbs-warn-fg); }
+.wpbs-manage-banner-cancelled { background: var(--wpbs-bad-bg); color: var(--wpbs-bad-fg); }
 
 .wpbs-booking-details {
-	background: #f8f8f8;
-	padding: 24px;
-	border-radius: 4px;
-	margin-bottom: 24px;
+	margin-bottom: var(--wpbs-gap);
+	padding: 18px 20px;
+	background: var(--wpbs-surface-alt);
+	border-radius: var(--wpbs-radius-sm);
 }
 
 .wpbs-booking-details p {
-	margin: 12px 0;
+	margin: 0;
+	padding: 9px 0;
+	border-bottom: 1px solid var(--wpbs-border);
 	font-size: 1rem;
-	color: #555;
-	line-height: 1.6;
+	line-height: 1.5;
+	color: var(--wpbs-muted);
 }
 
+.wpbs-booking-details p:last-child { border-bottom: 0; }
+
 .wpbs-booking-details strong {
-	color: #333;
+	display: inline-block;
+	min-width: 110px;
+	color: var(--wpbs-text);
 	font-weight: 600;
 }
 
-.wpbs-status {
+.wpbs-nights { color: var(--wpbs-muted); font-weight: 400; }
+.wpbs-outstanding { margin-left: 6px; color: var(--wpbs-warn-fg); font-size: 0.9rem; }
+
+.wpbs-status,
+.wpbs-pay {
 	display: inline-block;
-	padding: 4px 12px;
-	border-radius: 12px;
-	font-size: 0.85rem;
-	font-weight: 500;
-	text-transform: uppercase;
-	letter-spacing: 0.5px;
+	padding: 3px 10px;
+	border-radius: 999px;
+	font-size: 0.8rem;
+	font-weight: 600;
+	line-height: 1.4;
 }
 
-.wpbs-status-pending {
-	background: #fff3cd;
-	color: #856404;
-}
-
-.wpbs-status-confirmed {
-	background: #d4edda;
-	color: #155724;
-}
-
-.wpbs-status-cancelled {
-	background: #f8d7da;
-	color: #721c24;
-}
+.wpbs-status-pending, .wpbs-pay-partial { background: var(--wpbs-warn-bg); color: var(--wpbs-warn-fg); }
+.wpbs-status-confirmed, .wpbs-pay-paid { background: var(--wpbs-ok-bg); color: var(--wpbs-ok-fg); }
+.wpbs-status-cancelled, .wpbs-pay-unpaid { background: var(--wpbs-bad-bg); color: var(--wpbs-bad-fg); }
+.wpbs-pay-refunded { background: var(--wpbs-neutral-bg); color: var(--wpbs-neutral-fg); }
 
 .wpbs-booking-actions {
-	margin-top: 24px;
+	margin-top: var(--wpbs-gap);
 	text-align: center;
 }
 
-.wpbs-cancel-booking {
-	padding: 12px 24px;
-	background: #dc3545;
-	color: #ffffff;
-	border: none;
-	border-radius: 4px;
+/* TWINT / Swiss QR-bill payment panel. */
+.wpbs-qr-pay {
+	margin: var(--wpbs-gap) 0;
+	padding: 20px;
+	background: var(--wpbs-surface-alt);
+	border-radius: var(--wpbs-radius-sm);
+	text-align: center;
+}
+
+.wpbs-qr-pay h3 { margin: 0 0 6px; color: var(--wpbs-heading-color); }
+
+.wpbs-qr-pay > p {
+	max-width: 420px;
+	margin: 0 auto 14px;
+	color: var(--wpbs-muted);
+}
+
+.wpbs-qr {
+	display: inline-block;
+	padding: 8px;
+	background: #ffffff;
+	border-radius: var(--wpbs-radius-sm);
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.wpbs-qr canvas {
+	display: block;
+	width: 240px;
+	height: 240px;
+	max-width: 100%;
+}
+
+.wpbs-qr-info {
+	max-width: 360px;
+	margin: 16px auto 0;
+	padding: 0;
+	list-style: none;
+	text-align: left;
+	font-size: 0.95rem;
+	overflow-wrap: anywhere;
+}
+
+.wpbs-qr-info li { padding: 6px 0; border-bottom: 1px solid var(--wpbs-border); }
+.wpbs-qr-info li:last-child { border-bottom: 0; }
+
+/* =========================================================================
+   Availability calendar (FullCalendar adds `.fc` onto `.wpbs-calendar-shortcode`,
+   so no selector nests another `.fc` between the root and its parts).
+   ========================================================================= */
+.wpbs-calendar-shortcode-wrapper,
+.wpbs-widget-calendar-wrapper { max-width: 760px; }
+
+/* Several months side by side need the room. */
+.wpbs-calendar-shortcode-wrapper.wpbs-calendar-wide { max-width: 1040px; }
+
+.wpbs-calendar-shortcode,
+.wpbs-widget-calendar {
+	margin: 0;
+	padding: 0;
+	font-size: 0.95rem;
+	color: var(--wpbs-text);
+}
+
+.wpbs-calendar-jump {
+	display: block;
+	width: 100%;
+	max-width: 280px;
+	margin: 0 auto var(--wpbs-gap);
+	padding: 8px 12px;
+	background: var(--wpbs-surface);
+	border: 1px solid var(--wpbs-border-strong);
+	border-radius: var(--wpbs-radius-sm);
+	font: inherit;
+}
+
+/* Legend: sits inside the card, below the calendar; beside it when asked. */
+.wpbs-calendar-legend {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px 20px;
+	margin-top: var(--wpbs-gap);
+	padding-top: var(--wpbs-gap);
+	border-top: 1px solid var(--wpbs-border);
 	font-size: 0.9rem;
-	font-weight: 500;
-	cursor: pointer;
-	transition: background-color 0.3s ease;
+	color: var(--wpbs-muted);
+}
+
+.wpbs-legend-item { display: flex; align-items: center; gap: 8px; }
+
+.wpbs-legend-available,
+.wpbs-legend-booked {
+	display: inline-block;
+	width: 16px;
+	height: 16px;
+	border-radius: 4px;
+	box-sizing: border-box;
+}
+
+.wpbs-legend-available { background: var(--wpbs-surface); border: 1px solid var(--wpbs-border-strong); }
+.wpbs-legend-booked { background: color-mix(in srgb, var(--wpbs-booked) 30%, #ffffff); border: 1px solid var(--wpbs-booked); }
+
+@media (min-width: 782px) {
+	.wpbs-legend-side {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		column-gap: 28px;
+		align-items: start;
+	}
+
+	.wpbs-legend-side .wpbs-calendar-title { grid-column: 1 / -1; }
+
+	.wpbs-legend-side .wpbs-calendar-legend {
+		flex-direction: column;
+		justify-content: flex-start;
+		margin-top: 0;
+		padding: 0 0 0 28px;
+		border-top: 0;
+		border-left: 1px solid var(--wpbs-border);
+	}
+}
+
+/* Toolbar: previous | title | next. */
+.wpbs-calendar-shortcode .fc-toolbar.fc-header-toolbar { margin-bottom: var(--wpbs-gap); gap: 8px; }
+
+.wpbs-calendar-shortcode .fc-toolbar-title {
+	font-size: 1.1rem;
+	font-weight: 600;
+	color: var(--wpbs-heading-color);
+}
+
+.wpbs-widget-calendar .fc-button,
+.wpbs-calendar-shortcode .fc-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	padding: 0;
+	background: var(--wpbs-primary);
+	border: 0;
+	border-radius: 50%;
+	color: #ffffff;
+	box-shadow: none !important;
+}
+
+.wpbs-widget-calendar .fc-button:hover,
+.wpbs-widget-calendar .fc-button:focus,
+.wpbs-calendar-shortcode .fc-button:hover,
+.wpbs-calendar-shortcode .fc-button:focus {
+	background: var(--wpbs-primary-dark);
+}
+
+/* Grid: hairlines only, one outline (the card), no nested boxes. */
+.wpbs-calendar-shortcode .fc-scrollgrid,
+.wpbs-calendar-shortcode .fc-multimonth,
+.wpbs-calendar-shortcode .fc-multimonth-daygrid { border: 0; }
+
+.wpbs-calendar-shortcode td,
+.wpbs-calendar-shortcode th { border-color: var(--wpbs-border); }
+
+.wpbs-calendar-shortcode .fc-multimonth-month { padding: 0 8px 8px; }
+
+.wpbs-calendar-shortcode .fc-multimonth-title {
+	padding: 6px 0 10px;
+	font-size: 1rem;
+	font-weight: 600;
+	color: var(--wpbs-heading-color);
+}
+
+.wpbs-calendar-shortcode .fc-col-header-cell { background: var(--wpbs-surface-alt); }
+
+.wpbs-calendar-shortcode .fc-col-header-cell-cushion {
+	padding: 8px 0;
+	font-size: 0.72rem;
+	font-weight: 600;
+	letter-spacing: 0.05em;
 	text-transform: uppercase;
-	letter-spacing: 0.5px;
+	color: var(--wpbs-muted) !important;
 }
 
-.wpbs-cancel-booking:hover {
-	background: #c82333;
+/* Links inside the calendar never inherit theme underlines or colours. */
+.wpbs-widget-calendar a,
+.wpbs-calendar-shortcode a,
+.wpbs-calendar-shortcode-wrapper a {
+	text-decoration: none !important;
+	box-shadow: none !important;
+	color: var(--wpbs-text);
 }
 
-/* Responsive Design */
-@media (max-width: 768px) {
-	.wpbs-booking-form-wrapper,
-	.wpbs-booking-manage-wrapper {
-		margin: 20px;
-		padding: 24px;
-	}
+.wpbs-calendar-shortcode .fc-daygrid-day-frame { min-height: 44px; padding: 2px; }
+.wpbs-calendar-shortcode .fc-daygrid-day-number { padding: 6px 8px; font-size: 0.85rem; }
 
-	.wpbs-form-title {
-		font-size: 2rem;
-	}
+.wpbs-calendar-shortcode .fc-daygrid-day:not(.wpbs-unavailable-date):not(.wpbs-past-date) { cursor: pointer; }
 
-	.wpbs-form-row {
-		grid-template-columns: 1fr;
-	}
+.wpbs-calendar-shortcode .fc-daygrid-day:not(.wpbs-unavailable-date):not(.wpbs-past-date):not(.wpbs-selected-edge):hover {
+	background: color-mix(in srgb, var(--wpbs-primary) 7%, transparent);
 }
 
-/* Flatpickr Customization */
+.wpbs-widget-calendar .fc-day-today,
+.wpbs-calendar-shortcode .fc-day-today {
+	background: color-mix(in srgb, var(--wpbs-primary) 6%, transparent) !important;
+}
+
+.wpbs-calendar-shortcode .fc-day-today .fc-daygrid-day-number {
+	font-weight: 700;
+	color: var(--wpbs-primary) !important;
+}
+
+/* Past days. */
+.wpbs-calendar-shortcode .wpbs-past-date { background-color: #fafafa; cursor: not-allowed; }
+.wpbs-calendar-shortcode .wpbs-past-date .fc-daygrid-day-number { color: #c2c2c2 !important; }
+
+/* Booked days: tint plus a struck-through number, so colour is not the only cue. */
+.wpbs-unavailable-date {
+	background-color: color-mix(in srgb, var(--wpbs-booked) 14%, transparent) !important;
+	cursor: not-allowed !important;
+}
+
+.wpbs-unavailable-date:hover { background-color: color-mix(in srgb, var(--wpbs-booked) 20%, transparent) !important; }
+
+.wpbs-calendar-shortcode .wpbs-unavailable-date .fc-daygrid-day-number {
+	color: var(--wpbs-muted) !important;
+	text-decoration: line-through !important;
+}
+
+/* The chosen stay. */
+.wpbs-calendar-shortcode .wpbs-selected-range { background-color: color-mix(in srgb, var(--wpbs-primary) 14%, transparent) !important; }
+.wpbs-calendar-shortcode .wpbs-selected-edge { background-color: var(--wpbs-primary) !important; }
+
+.wpbs-calendar-shortcode .wpbs-selected-edge .fc-daygrid-day-number {
+	color: #ffffff !important;
+	font-weight: 700;
+	text-decoration: none !important;
+}
+
+.wpbs-widget-calendar .fc-event,
+.wpbs-calendar-shortcode .fc-event { border-radius: 3px; cursor: default; }
+
+@media (max-width: 599px) {
+	.wpbs-calendar-shortcode { font-size: 0.85rem; }
+	.wpbs-calendar-shortcode .fc-daygrid-day-frame { min-height: 40px; }
+	.wpbs-calendar-shortcode .fc-daygrid-day-number { padding: 4px 5px; font-size: 0.8rem; }
+	.wpbs-calendar-shortcode .fc-col-header-cell-cushion { font-size: 0.62rem; padding: 6px 0; }
+	.wpbs-calendar-shortcode .fc-toolbar-title { font-size: 1rem; }
+	.wpbs-calendar-shortcode .fc-multimonth-month { padding: 0 0 8px; }
+}
+
+/* =========================================================================
+   Date picker (flatpickr)
+   ========================================================================= */
 .wpbs-flatpickr.flatpickr-calendar {
 	font-family: inherit;
-	border-radius: 8px;
+	border-radius: var(--wpbs-radius);
 	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 }
 
@@ -372,427 +675,5 @@
 .wpbs-flatpickr .flatpickr-day.inRange {
 	background: color-mix(in srgb, var(--wpbs-primary) 10%, transparent);
 	border-color: color-mix(in srgb, var(--wpbs-primary) 10%, transparent);
-}
-
-/* Calendar Widget Styles */
-.wpbs-widget-calendar-wrapper,
-.wpbs-calendar-shortcode-wrapper {
-	margin: 20px 0;
-}
-
-.wpbs-widget-calendar,
-.wpbs-calendar-shortcode {
-	background: #fff;
-	padding: 15px;
-	border-radius: 8px;
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-	margin-bottom: 15px;
-}
-
-.wpbs-calendar-title {
-	font-family: var(--wpbs-heading-font);
-	font-size: 1.5rem;
-	font-weight: 300;
-	color: var(--wpbs-heading-color);
-	margin-bottom: 15px;
-	text-align: center;
-}
-
-.wpbs-calendar-legend {
-	display: flex;
-	justify-content: center;
-	gap: 20px;
-	font-size: 0.9rem;
-	margin-top: 10px;
-}
-
-.wpbs-legend-side {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: flex-start;
-	gap: 20px;
-}
-
-.wpbs-legend-side .wpbs-calendar-shortcode {
-	flex: 1 1 480px;
-	min-width: 0;
-}
-
-.wpbs-legend-side .wpbs-calendar-title {
-	flex-basis: 100%;
-}
-
-.wpbs-legend-side .wpbs-calendar-legend {
-	flex: 0 0 auto;
-	flex-direction: column;
-	margin-top: 0;
-}
-
-.wpbs-legend-item {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-}
-
-.wpbs-legend-available,
-.wpbs-legend-booked {
-	display: inline-block;
-	width: 16px;
-	height: 16px;
-	border-radius: 3px;
-}
-
-.wpbs-legend-available {
-	background: #4caf50;
-}
-
-.wpbs-legend-booked {
-	background: var(--wpbs-booked);
-}
-
-.wpbs-unavailable-date {
-	background-color: color-mix(in srgb, var(--wpbs-booked) 10%, transparent) !important;
-	cursor: not-allowed !important;
-}
-
-.wpbs-unavailable-date:hover {
-	background-color: color-mix(in srgb, var(--wpbs-booked) 20%, transparent) !important;
-}
-
-/* Interactive date selection on the availability calendar */
-.wpbs-calendar-shortcode .fc-daygrid-day:not(.wpbs-unavailable-date):not(.wpbs-past-date) {
-	cursor: pointer;
-}
-.wpbs-calendar-shortcode .wpbs-past-date {
-	color: #bbb;
-	cursor: not-allowed;
-	background-color: #fafafa;
-}
-.wpbs-calendar-shortcode .wpbs-past-date .fc-daygrid-day-number {
-	color: #c4c4c4 !important;
-	opacity: 0.7;
-}
-.wpbs-calendar-shortcode .wpbs-unavailable-date {
-	cursor: not-allowed;
-}
-.wpbs-calendar-shortcode .wpbs-selected-range {
-	background-color: color-mix(in srgb, var(--wpbs-primary) 12%, transparent) !important;
-}
-.wpbs-calendar-shortcode .wpbs-selected-edge {
-	background-color: var(--wpbs-primary) !important;
-}
-.wpbs-calendar-shortcode .wpbs-selected-edge .fc-daygrid-day-number {
-	color: #fff !important;
-	font-weight: 700;
-}
-
-/* Availability calendar — clean, fresh, responsive.
-   Note: FullCalendar adds the `.fc` class onto the same element as
-   `.wpbs-calendar-shortcode`, so selectors must NOT nest a `.fc` between
-   the root and the inner pieces. */
-.wpbs-widget-calendar,
-.wpbs-calendar-shortcode {
-	font-size: 0.95rem;
-}
-
-/* Strip theme link underlines from day numbers and weekday headers (<a>). */
-.wpbs-widget-calendar a,
-.wpbs-calendar-shortcode a,
-.wpbs-calendar-shortcode .fc-col-header-cell-cushion,
-.wpbs-calendar-shortcode .fc-daygrid-day-number {
-	text-decoration: none !important;
-	box-shadow: none !important;
-	color: #333;
-}
-
-/* Lighter grid lines */
-.wpbs-calendar-shortcode .fc-scrollgrid,
-.wpbs-calendar-shortcode td,
-.wpbs-calendar-shortcode th {
-	border-color: #ececec;
-}
-.wpbs-calendar-shortcode .fc-scrollgrid {
-	border-radius: 6px;
-	overflow: hidden;
-}
-
-/* Weekday header row */
-.wpbs-calendar-shortcode .fc-col-header-cell {
-	background: #faf6f6;
-}
-.wpbs-calendar-shortcode .fc-col-header-cell-cushion {
-	padding: 8px 0;
-	font-weight: 600;
-	font-size: 0.72rem;
-	letter-spacing: 0.05em;
-	text-transform: uppercase;
-	color: var(--wpbs-primary) !important;
-}
-
-/* Compact, even day cells */
-.wpbs-calendar-shortcode .fc-daygrid-day-frame {
-	min-height: 44px;
-	padding: 2px;
-}
-.wpbs-calendar-shortcode .fc-daygrid-day-number {
-	padding: 6px 8px;
-	font-size: 0.85rem;
-}
-.wpbs-calendar-shortcode .fc-daygrid-day:not(.wpbs-unavailable-date):not(.wpbs-past-date):not(.wpbs-selected-edge):hover {
-	background: color-mix(in srgb, var(--wpbs-primary) 6%, transparent);
-}
-.wpbs-calendar-shortcode .wpbs-past-date .fc-daygrid-day-number {
-	color: #c4c4c4 !important;
-}
-
-/* Toolbar */
-.wpbs-calendar-shortcode .fc-toolbar.fc-header-toolbar {
-	margin-bottom: 12px;
-}
-.wpbs-calendar-shortcode .fc-toolbar-title {
-	font-size: 1.15rem;
-	font-weight: 600;
-	color: #333;
-}
-
-.wpbs-widget-calendar .fc-button,
-.wpbs-calendar-shortcode .fc-button {
-	background: var(--wpbs-primary);
-	border-color: var(--wpbs-primary);
-	color: #fff;
-	padding: 5px 12px;
-	border-radius: 6px;
-	font-size: 0.85rem;
-	box-shadow: none !important;
-}
-.wpbs-widget-calendar .fc-button:hover,
-.wpbs-widget-calendar .fc-button:focus,
-.wpbs-calendar-shortcode .fc-button:hover,
-.wpbs-calendar-shortcode .fc-button:focus {
-	background: var(--wpbs-primary-dark);
-	border-color: var(--wpbs-primary-dark);
-}
-
-.wpbs-widget-calendar .fc-day-today,
-.wpbs-calendar-shortcode .fc-day-today {
-	background: color-mix(in srgb, var(--wpbs-primary) 5%, transparent) !important;
-}
-.wpbs-calendar-shortcode .fc-day-today .fc-daygrid-day-number {
-	font-weight: 700;
-	color: var(--wpbs-primary) !important;
-}
-
-.wpbs-widget-calendar .fc-event,
-.wpbs-calendar-shortcode .fc-event {
-	border-radius: 3px;
-	cursor: default;
-}
-
-@media (max-width: 600px) {
-	.wpbs-widget-calendar,
-	.wpbs-calendar-shortcode { padding: 10px; font-size: 0.85rem; }
-	.wpbs-calendar-shortcode .fc-daygrid-day-frame { min-height: 36px; }
-	.wpbs-calendar-shortcode .fc-daygrid-day-number { padding: 4px 5px; font-size: 0.8rem; }
-	.wpbs-calendar-shortcode .fc-col-header-cell-cushion { font-size: 0.62rem; padding: 6px 0; }
-	.wpbs-calendar-shortcode .fc-toolbar-title { font-size: 1rem; }
-	.wpbs-calendar-shortcode .fc-button { padding: 4px 9px; font-size: 0.8rem; }
-}
-
-
-/* =========================================================================
-   Theme compatibility (Astra / Astra Pro and other opinionated themes).
-   Re-assert the booking UI with wrapper-scoped specificity so theme globals
-   such as `.ast-container button`, `.entry-content input/select` resets, or
-   forced link underlines cannot override or break the components. These rules
-   are visually identical to the defaults above — only the specificity is
-   raised so the plugin always wins the cascade.
-   ========================================================================= */
-
-/* Primary submit button */
-.wpbs-booking-form-wrapper .wpbs-submit-button,
-.wpbs-booking-form .wpbs-submit-button {
-	display: block;
-	width: 100%;
-	background: var(--wpbs-button-bg);
-	color: var(--wpbs-button-color);
-	border: none;
-	border-radius: var(--wpbs-button-radius);
-	padding: 16px 32px;
-	font-size: 1rem;
-	line-height: 1.4;
-	text-transform: uppercase;
-	text-decoration: none;
-	box-shadow: none;
-}
-.wpbs-booking-form-wrapper .wpbs-submit-button:hover,
-.wpbs-booking-form .wpbs-submit-button:hover {
-	background: var(--wpbs-button-bg-hover);
-	color: var(--wpbs-button-color);
-}
-.wpbs-booking-form-wrapper .wpbs-submit-button:disabled {
-	background: #cccccc;
-	color: #ffffff;
-}
-
-/* Cancel button on the manage page */
-.wpbs-booking-manage-wrapper .wpbs-cancel-booking {
-	width: auto;
-	background: #dc3545;
-	color: #ffffff;
-	border: none;
-	border-radius: 4px;
-	padding: 12px 24px;
-	text-decoration: none;
-	box-shadow: none;
-}
-.wpbs-booking-manage-wrapper .wpbs-cancel-booking:hover {
-	background: #c82333;
-	color: #ffffff;
-}
-
-/* "Book another stay" on the confirmation panel */
-.wpbs-booking-confirmation .wpbs-book-another {
-	background: var(--wpbs-button-bg);
-	color: var(--wpbs-button-color);
-	border: none;
-	border-radius: var(--wpbs-button-radius);
-	padding: 10px 22px;
-	text-decoration: none;
-}
-.wpbs-booking-confirmation .wpbs-book-another:hover {
-	background: var(--wpbs-button-bg-hover);
-	color: var(--wpbs-button-color);
-}
-
-/* Form controls keep a consistent box even under theme input/select resets */
-.wpbs-booking-form-wrapper .wpbs-booking-form input[type="text"],
-.wpbs-booking-form-wrapper .wpbs-booking-form input[type="email"],
-.wpbs-booking-form-wrapper .wpbs-booking-form input[type="tel"],
-.wpbs-booking-form-wrapper .wpbs-booking-form input[type="number"],
-.wpbs-booking-form-wrapper .wpbs-booking-form select {
-	height: 48px;
-	min-height: 48px;
-	background: #ffffff;
-	border: 1px solid #dddddd;
-	border-radius: 4px;
-	color: inherit;
-	font-size: 1rem;
-	box-sizing: border-box;
-}
-.wpbs-booking-form-wrapper .wpbs-booking-form textarea {
-	height: auto;
-	min-height: 96px;
-	background: #ffffff;
-	border: 1px solid #dddddd;
-	box-sizing: border-box;
-}
-
-/* Calendar links never inherit theme underlines/colors */
-.wpbs-calendar-shortcode-wrapper a,
-.wpbs-calendar-shortcode a {
-	text-decoration: none !important;
-	box-shadow: none !important;
-}
-
-/* TWINT / Swiss QR-bill payment panel (manage page) */
-.wpbs-qr-pay {
-	margin: 24px 0;
-	padding: 20px;
-	border: 1px solid #e0e0e0;
-	border-radius: 8px;
-	background: #fafafa;
-	text-align: center;
-}
-.wpbs-qr-pay h3 {
-	margin: 0 0 6px;
-	color: #333;
-}
-.wpbs-qr-pay > p {
-	margin: 0 auto 14px;
-	max-width: 420px;
-	color: #555;
-}
-.wpbs-qr {
-	display: inline-block;
-	background: #fff;
-	padding: 8px;
-	border-radius: 6px;
-	box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-}
-.wpbs-qr canvas {
-	display: block;
-	width: 240px;
-	height: 240px;
-	max-width: 100%;
-}
-.wpbs-qr-info {
-	list-style: none;
-	margin: 16px auto 0;
-	padding: 0;
-	max-width: 360px;
-	text-align: left;
-	font-size: 0.95rem;
-}
-.wpbs-qr-info li {
-	padding: 6px 0;
-	border-bottom: 1px solid #ececec;
-}
-.wpbs-qr-info li:last-child { border-bottom: none; }
-
-/* TWINT pay-link button (checkout + manage page) */
-.wpbs-twint-btn {
-	display: inline-block;
-	margin-top: 14px;
-	padding: 12px 26px;
-	background: #000000;
-	color: #ffffff !important;
-	text-decoration: none;
-	border-radius: 4px;
-	font-weight: 600;
-	letter-spacing: 0.3px;
-}
-.wpbs-twint-btn:hover { background: #222222; }
-
-/* Manage Booking — status banner + payment badge (refined) */
-.wpbs-manage-banner {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
-	flex-wrap: wrap;
-	padding: 14px 18px;
-	border-radius: 8px;
-	margin-bottom: 22px;
-	font-size: 1rem;
-}
-.wpbs-manage-banner-text { font-weight: 600; }
-.wpbs-manage-ref { font-size: 0.85rem; opacity: 0.85; }
-.wpbs-manage-banner-confirmed { background: #e6f4ea; color: #1e7e34; }
-.wpbs-manage-banner-pending   { background: #fff3e0; color: #b26a00; }
-.wpbs-manage-banner-cancelled { background: #fce8e6; color: #b32d2e; }
-
-.wpbs-nights { color: #888; font-weight: 400; }
-
-.wpbs-pay {
-	display: inline-block;
-	padding: 2px 10px;
-	border-radius: 10px;
-	font-size: 0.8rem;
-	font-weight: 600;
-}
-.wpbs-pay-unpaid   { background: #fce8e6; color: #b32d2e; }
-.wpbs-pay-partial  { background: #fff3e0; color: #b26a00; }
-.wpbs-pay-paid     { background: #e6f4ea; color: #1e7e34; }
-.wpbs-pay-refunded { background: #eef0f2; color: #555d66; }
-.wpbs-outstanding { color: #b26a00; font-size: 0.9rem; margin-left: 6px; }
-
-.wpbs-calendar-jump {
-	display: block;
-	margin: 0 0 12px;
-	padding: 6px 10px;
-	max-width: 100%;
-	border: 1px solid #d0d0d0;
-	border-radius: 4px;
-	background: #fff;
-	font: inherit;
+	box-shadow: -5px 0 0 color-mix(in srgb, var(--wpbs-primary) 10%, transparent), 5px 0 0 color-mix(in srgb, var(--wpbs-primary) 10%, transparent);
 }

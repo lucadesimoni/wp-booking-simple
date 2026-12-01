@@ -65,7 +65,7 @@ class WP_Booking_Simple_Elementor_Form_Widget extends \Elementor\Widget_Base {
 	 * @return array
 	 */
 	public function get_keywords() {
-		return array( 'booking', 'reservation', 'form', 'chalet', 'calendar' );
+		return array( 'booking', 'reservation', 'form', 'holiday home', 'calendar' );
 	}
 
 	/**
@@ -335,7 +335,7 @@ class WP_Booking_Simple_Elementor_Calendar_Widget extends \Elementor\Widget_Base
 	 * @return array
 	 */
 	public function get_keywords() {
-		return array( 'booking', 'calendar', 'availability', 'chalet' );
+		return array( 'booking', 'calendar', 'availability', 'holiday home' );
 	}
 
 	/**

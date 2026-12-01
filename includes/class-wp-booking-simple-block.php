@@ -129,7 +129,7 @@ class WP_Booking_Simple_Block {
 			'description'     => __( 'Show a monthly availability calendar.', 'wp-booking-simple' ),
 			'category'        => 'wp-booking-simple',
 			'icon'            => 'calendar-alt',
-			'keywords'        => array( 'booking', 'calendar', 'availability', 'chalet' ),
+			'keywords'        => array( 'booking', 'calendar', 'availability', 'holiday home' ),
 			'render_callback' => $this->guarded( 'render_calendar_block' ),
 			'attributes'      => array(
 				'anchor'      => array( 'type' => 'string' ),
@@ -148,7 +148,7 @@ class WP_Booking_Simple_Block {
 			'description'     => __( 'Show the booking form with live price and availability.', 'wp-booking-simple' ),
 			'category'        => 'wp-booking-simple',
 			'icon'            => 'calendar',
-			'keywords'        => array( 'booking', 'reservation', 'form', 'chalet' ),
+			'keywords'        => array( 'booking', 'reservation', 'form', 'holiday home' ),
 			'render_callback' => $this->guarded( 'render_form_block' ),
 			'attributes'      => array(
 				'anchor'        => array( 'type' => 'string' ),

@@ -323,9 +323,6 @@ msgstr "Stornierte Buchungen: %d"
 msgid "Cash (Bar)"
 msgstr "Bargeld"
 
-msgid "Chalet Maximum Capacity"
-msgstr "Maximale Kapazität des Chalets"
-
 msgid "Change history"
 msgstr "Änderungsverlauf"
 
@@ -425,8 +422,8 @@ msgstr "Standard-Erwachsene"
 msgid "Default Kids"
 msgstr "Standard-Kinder"
 
-msgid "Default guests cannot exceed the chalet capacity."
-msgstr "Die Standardanzahl der Gäste darf die Kapazität des Chalets nicht überschreiten."
+msgid "Default guests cannot exceed the maximum capacity."
+msgstr "Die Standardanzahl Gäste darf die maximale Kapazität nicht überschreiten."
 
 msgid "Delete"
 msgstr "Löschen"
@@ -646,6 +643,9 @@ msgstr "Maximalaufenthalt (Nächte)"
 
 msgid "Maximum advance days cannot be less than minimum advance days."
 msgstr "Die maximale Vorlaufzeit darf nicht kleiner sein als die minimale Vorlaufzeit."
+
+msgid "Maximum capacity (guests)"
+msgstr "Maximale Kapazität (Gäste)"
 
 msgid "Maximum nights cannot be less than minimum nights."
 msgstr "Die maximale Nächtezahl darf nicht kleiner sein als die minimale Nächtezahl."
@@ -1040,9 +1040,6 @@ msgstr "Der Verfügbarkeitskalender mit Button zur Buchungsseite – für die St
 msgid "The booking form will appear here on the frontend."
 msgstr "Das Buchungsformular erscheint hier auf der Website."
 
-msgid "The chalet can accommodate a maximum of %d guests. Please reduce the number of guests."
-msgstr "Das Chalet bietet Platz für maximal %d Gäste. Bitte reduzieren Sie die Anzahl der Gäste."
-
 msgid "The clickable text for the {payment_twint} email link. Defaults to \"Pay with TWINT\"."
 msgstr "Der anklickbare Text für den {payment_twint}-E-Mail-Link. Standard ist „Mit TWINT bezahlen“."
 
@@ -1059,6 +1056,9 @@ msgstr "Die Seite konnte nicht umgewandelt werden."
 
 msgid "The page where guests look up, change or cancel their booking."
 msgstr "Die Seite, auf der Gäste ihre Buchung aufrufen, ändern oder stornieren."
+
+msgid "The property can accommodate a maximum of %d guests. Please reduce the number of guests."
+msgstr "Die Unterkunft bietet Platz für maximal %d Gäste. Bitte reduzieren Sie die Anzahl der Gäste."
 
 msgid "The reminder could not be sent. Check your email settings."
 msgstr "Die Erinnerung konnte nicht gesendet werden. Prüfen Sie Ihre E-Mail-Einstellungen."
@@ -1239,6 +1239,9 @@ msgstr "Kalender"
 
 msgid "e.g. Example Bank"
 msgstr "z. B. Musterbank"
+
+msgid "e.g. Example Street 1, 8000 Zurich"
+msgstr "z. B. Beispielstrasse 1, 8000 Zürich"
 
 msgid "e.g. Pay with TWINT"
 msgstr "z. B. Mit TWINT bezahlen"
