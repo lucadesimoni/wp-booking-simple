@@ -79,7 +79,6 @@ require_once WP_BOOKING_SIMPLE_PLUGIN_DIR . 'includes/class-wp-booking-simple-bl
 require_once WP_BOOKING_SIMPLE_PLUGIN_DIR . 'includes/class-wp-booking-simple-elementor.php';
 require_once WP_BOOKING_SIMPLE_PLUGIN_DIR . 'includes/class-wp-booking-simple-patterns.php';
 require_once WP_BOOKING_SIMPLE_PLUGIN_DIR . 'includes/class-wp-booking-simple-abilities.php';
-require_once WP_BOOKING_SIMPLE_PLUGIN_DIR . 'includes/class-wp-booking-simple-migrate.php';
 
 if ( ! function_exists( 'wp_booking_simple' ) ) {
 	/**

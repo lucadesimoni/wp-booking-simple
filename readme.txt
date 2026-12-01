@@ -127,10 +127,6 @@ For a single property, yes. While WP Booking System is not active, this plugin a
 
 On WordPress 6.9 and later, yes. The plugin registers abilities (category "WP Booking Simple") to read and change settings and email templates, list bookings and update a booking's status, owner, notes and payment. They require the manage_options capability, use the plugin's own sanitising, record changes in the booking history, and never expose the SMTP password.
 
-= What is "Migrate to blocks"? =
-
-An optional helper (WP Booking Simple > Migrate to blocks, or `wp booking-simple migrate-elementor`) that converts pages built with Elementor into block-editor pages. The original page is never changed: the result is saved as a new draft and elements without a block equivalent are listed. It has nothing to do with bookings and only matters if you are moving away from Elementor.
-
 = Is the plugin available in German? =
 
 Yes. A complete German translation ships with the plugin in both registers. Set Settings > General > Site Language to "Deutsch" (du), "Deutsch (Sie)" (Sie), "Deutsch (Schweiz)" (Sie) or "Deutsch (Schweiz, Du)" (du) and the admin screens, the booking form, the calendar and the emails appear in German. To adjust any wording, edit the .po file under /lang and recompile the .mo with tools/i18n/po2mo.php.
@@ -161,6 +157,7 @@ your site:
   styles were moved into the stylesheet.
 * Tweak: no site-specific placeholders; wording says "maximum capacity" and
   "property" instead of "chalet".
+* Remove: the "Migrate to blocks" Elementor converter. Elementor widgets stay.
 * Tweak: readme rewritten.
 
 = 1.28.0 =

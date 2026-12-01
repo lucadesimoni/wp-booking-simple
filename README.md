@@ -134,15 +134,6 @@ They need the `manage_options` capability, go through the plugin's own
 sanitising, record changes in the booking history, and never expose the SMTP
 password.
 
-## Migrate to blocks (optional)
-
-**WP Booking Simple → Migrate to blocks** (and
-`wp booking-simple migrate-elementor`) converts pages built with Elementor into
-block-editor pages. The original page is never touched: the result is saved as a
-new draft, and elements without a block equivalent are listed instead of being
-guessed. It is a one-off helper for sites moving away from Elementor and has
-nothing to do with bookings; it only appears in the admin menu.
-
 ## How it works
 
 1. A guest picks dates on the calendar and submits the form.
