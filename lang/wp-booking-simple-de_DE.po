@@ -32,16 +32,8 @@ msgid_plural "%d nights"
 msgstr[0] "%d Nacht"
 msgstr[1] "%d Nächte"
 
-msgid "%s (blocks)"
-msgstr "%s (Blöcke)"
-
 msgid "%s outstanding"
 msgstr "%s offen"
-
-msgid "(%d icon not carried over)"
-msgid_plural "(%d icons not carried over)"
-msgstr[0] "(%d Symbol nicht übernommen)"
-msgstr[1] "(%d Symbole nicht übernommen)"
 
 msgid "A confirmation email with a link to manage your booking is on its way. If you don't see it shortly, please check your spam folder."
 msgstr "Eine Bestätigungs-E-Mail mit einem Link zur Verwaltung deiner Buchung ist unterwegs. Falls du sie nicht in Kürze siehst, prüfe bitte deinen Spam-Ordner."
@@ -323,9 +315,6 @@ msgstr "Stornierte Buchungen: %d"
 msgid "Cash (Bar)"
 msgstr "Bargeld"
 
-msgid "Chalet Maximum Capacity"
-msgstr "Maximale Kapazität des Chalets"
-
 msgid "Change history"
 msgstr "Änderungsverlauf"
 
@@ -386,17 +375,8 @@ msgstr "Bestätigt"
 msgid "Content"
 msgstr "Inhalt"
 
-msgid "Convert anyway"
-msgstr "Trotzdem umwandeln"
-
-msgid "Converts pages built with Elementor into block editor pages (Gutenberg, Spectra, Astra). The original page is never changed: the converted page is saved as a new draft that you review and publish yourself. Elements without a block equivalent are listed and left out."
-msgstr "Wandelt mit Elementor erstellte Seiten in Block-Editor-Seiten um (Gutenberg, Spectra, Astra). Die Originalseite wird nie verändert: Die umgewandelte Seite wird als neuer Entwurf gespeichert, den du selbst prüfst und veröffentlichst. Elemente ohne Block-Entsprechung werden aufgelistet und weggelassen."
-
 msgid "Country code"
 msgstr "Ländercode"
-
-msgid "Create block draft"
-msgstr "Block-Entwurf erstellen"
 
 msgid "Currency"
 msgstr "Währung"
@@ -425,8 +405,8 @@ msgstr "Standard-Erwachsene"
 msgid "Default Kids"
 msgstr "Standard-Kinder"
 
-msgid "Default guests cannot exceed the chalet capacity."
-msgstr "Die Standardanzahl der Gäste darf die Kapazität des Chalets nicht überschreiten."
+msgid "Default guests cannot exceed the maximum capacity."
+msgstr "Die Standardanzahl Gäste darf die maximale Kapazität nicht überschreiten."
 
 msgid "Delete"
 msgstr "Löschen"
@@ -437,17 +417,11 @@ msgstr "Zeigt einen Monatskalender mit der Buchungsverfügbarkeit an und ermögl
 msgid "Divider"
 msgstr "Trennlinie"
 
-msgid "Draft created."
-msgstr "Entwurf erstellt."
-
 msgid "Drag to reorder"
 msgstr "Zum Umsortieren ziehen"
 
 msgid "Earliest a guest may check in, in days from today. 0 = today allowed."
 msgstr "Frühestmögliche Anreise eines Gastes, in Tagen ab heute. 0 = heute erlaubt."
-
-msgid "Edit the draft"
-msgstr "Entwurf bearbeiten"
 
 msgid "Email"
 msgstr "E-Mail"
@@ -623,9 +597,6 @@ msgstr "Feld „Nachname“"
 msgid "Last name"
 msgstr "Nachname"
 
-msgid "Left out"
-msgstr "Weggelassen"
-
 msgid "List bookings"
 msgstr "Buchungen auflisten"
 
@@ -647,14 +618,14 @@ msgstr "Maximalaufenthalt (Nächte)"
 msgid "Maximum advance days cannot be less than minimum advance days."
 msgstr "Die maximale Vorlaufzeit darf nicht kleiner sein als die minimale Vorlaufzeit."
 
+msgid "Maximum capacity (guests)"
+msgstr "Maximale Kapazität (Gäste)"
+
 msgid "Maximum nights cannot be less than minimum nights."
 msgstr "Die maximale Nächtezahl darf nicht kleiner sein als die minimale Nächtezahl."
 
 msgid "Maximum number of guests (adults + kids) that can be accommodated."
 msgstr "Maximale Anzahl der Gäste (Erwachsene + Kinder), die untergebracht werden können."
-
-msgid "Migrate to blocks"
-msgstr "Zu Blöcken migrieren"
 
 msgid "Minimum Advance Notice (days)"
 msgstr "Mindestvorlaufzeit (Tage)"
@@ -704,9 +675,6 @@ msgstr "Keine Änderungen zum Speichern."
 msgid "No data yet."
 msgstr "Noch keine Daten."
 
-msgid "No pages built with Elementor were found."
-msgstr "Es wurden keine mit Elementor erstellten Seiten gefunden."
-
 msgid "No payments recorded yet."
 msgstr "Noch keine Zahlungen erfasst."
 
@@ -748,12 +716,6 @@ msgstr "Eigentümernamen (einer pro Zeile):"
 
 msgid "Owner usage"
 msgstr "Nutzung nach Eigentümer"
-
-msgid "Page"
-msgstr "Seite"
-
-msgid "Page not found."
-msgstr "Seite nicht gefunden."
 
 msgid "Paid"
 msgstr "Bezahlt"
@@ -1040,9 +1002,6 @@ msgstr "Der Verfügbarkeitskalender mit Button zur Buchungsseite – für die St
 msgid "The booking form will appear here on the frontend."
 msgstr "Das Buchungsformular erscheint hier auf der Website."
 
-msgid "The chalet can accommodate a maximum of %d guests. Please reduce the number of guests."
-msgstr "Das Chalet bietet Platz für maximal %d Gäste. Bitte reduziere die Anzahl der Gäste."
-
 msgid "The clickable text for the {payment_twint} email link. Defaults to \"Pay with TWINT\"."
 msgstr "Der anklickbare Text für den {payment_twint}-E-Mail-Link. Standard ist „Mit TWINT bezahlen“."
 
@@ -1054,11 +1013,11 @@ msgid_plural "The maximum stay is %d nights."
 msgstr[0] "Der Maximalaufenthalt beträgt %d Nacht."
 msgstr[1] "Der Maximalaufenthalt beträgt %d Nächte."
 
-msgid "The page could not be converted."
-msgstr "Die Seite konnte nicht umgewandelt werden."
-
 msgid "The page where guests look up, change or cancel their booking."
 msgstr "Die Seite, auf der Gäste ihre Buchung aufrufen, ändern oder stornieren."
+
+msgid "The property can accommodate a maximum of %d guests. Please reduce the number of guests."
+msgstr "Die Unterkunft bietet Platz für maximal %d Gäste. Bitte reduziere die Anzahl der Gäste."
 
 msgid "The reminder could not be sent. Check your email settings."
 msgstr "Die Erinnerung konnte nicht gesendet werden. Prüfe deine E-Mail-Einstellungen."
@@ -1083,9 +1042,6 @@ msgstr "Dieses Datum liegt in der Vergangenheit"
 
 msgid "This is a test email from WP Booking Simple. If you received it, your booking notifications are being delivered correctly (%s)."
 msgstr "Dies ist eine Test-E-Mail von WP Booking Simple. Wenn du sie erhalten hast, werden deine Buchungsbenachrichtigungen korrekt zugestellt (%s)."
-
-msgid "This page uses elements that have no block equivalent."
-msgstr "Diese Seite verwendet Elemente ohne Block-Entsprechung."
 
 msgid "Those dates overlap another booking."
 msgstr "Diese Daten überschneiden sich mit einer anderen Buchung."
@@ -1239,6 +1195,9 @@ msgstr "Kalender"
 
 msgid "e.g. Example Bank"
 msgstr "z. B. Musterbank"
+
+msgid "e.g. Example Street 1, 8000 Zurich"
+msgstr "z. B. Beispielstrasse 1, 8000 Zürich"
 
 msgid "e.g. Pay with TWINT"
 msgstr "z. B. Mit TWINT bezahlen"

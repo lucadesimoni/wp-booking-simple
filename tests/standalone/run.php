@@ -317,11 +317,11 @@ $vars = array(
 	'{guest_name}'  => 'Anna Rossi',
 	'{check_in}'    => '01 Jul 2026',
 	'{total_price}' => '375.00 CHF',
-	'{site_name}'   => 'Chalet De Simoni',
+	'{site_name}'   => 'Chalet Muster',
 );
 $tpl = "Dear {guest_name}, your stay from {check_in} costs {total_price}. — {site_name}";
 $out = WP_Booking_Simple_Email::replace_merge_tags( $tpl, $vars );
-check_equals( 'Dear Anna Rossi, your stay from 01 Jul 2026 costs 375.00 CHF. — Chalet De Simoni', $out, 'all merge tags substituted' );
+check_equals( 'Dear Anna Rossi, your stay from 01 Jul 2026 costs 375.00 CHF. — Chalet Muster', $out, 'all merge tags substituted' );
 check( false === strpos( $out, '{' ), 'no unreplaced tags remain' );
 check_equals( '', WP_Booking_Simple_Email::replace_merge_tags( '', $vars ), 'empty template yields empty string' );
 check_equals( 'No tags here', WP_Booking_Simple_Email::replace_merge_tags( 'No tags here', $vars ), 'plain text passes through unchanged' );
@@ -338,8 +338,8 @@ check( false !== strpos( $email_obj->default_confirmation_subject(), '{site_name
 echo "\nEmail: ICS calendar attachment\n";
 $ics_booking = (object) array(
 	'id'         => 213,
-	'first_name' => 'Luca',
-	'last_name'  => 'De Simoni',
+	'first_name' => 'Maria',
+	'last_name'  => 'Muster',
 	'check_in'   => '2026-08-03',
 	'check_out'  => '2026-08-08',
 	'adults'     => 4,
@@ -355,8 +355,8 @@ check( false !== strpos( $ics, 'END:VCALENDAR' ), 'ICS terminates with VCALENDAR
 check( substr_count( $ics, "\r\n" ) >= 14, 'ICS uses CRLF line endings throughout' );
 
 echo "\nHelpers: owner list parsing\n";
-$owners = WP_Booking_Simple_Helpers::parse_owners( "Alberto\nLuca, Anna\n\nLuca" );
-check_equals( array( 'Alberto', 'Luca', 'Anna' ), $owners, 'owners split on newlines/commas, trimmed and de-duplicated' );
+$owners = WP_Booking_Simple_Helpers::parse_owners( "Marco\nMaria, Anna\n\nMaria" );
+check_equals( array( 'Marco', 'Maria', 'Anna' ), $owners, 'owners split on newlines/commas, trimmed and de-duplicated' );
 check_equals( array(), WP_Booking_Simple_Helpers::parse_owners( '   ' ), 'blank owners list yields empty array' );
 
 echo "\nEmail: visual block builder rendering\n";
@@ -372,7 +372,7 @@ $block_booking = (object) array(
 	'kids'       => 0,
 	'total_price'=> 375.0,
 	'status'     => 'confirmed',
-	'owner'      => 'Alberto',
+	'owner'      => 'Marco',
 	'visitors_welcome' => 1,
 	'notes'      => '',
 	'booking_token' => str_repeat( 'a', 64 ),
@@ -389,7 +389,7 @@ $blocks = array(
 );
 $out = $render->invoke( $email_obj, $blocks, $block_booking );
 check( false !== strpos( $out, '<h2' ) && false !== strpos( $out, 'Hallo Anna' ), 'heading block renders with merged {first_name}' );
-check( false !== strpos( $out, 'Owner is Alberto.' ), 'text block renders with merged {owner}' );
+check( false !== strpos( $out, 'Owner is Marco.' ), 'text block renders with merged {owner}' );
 check( false !== strpos( $out, 'booking-details' ), 'details block injects the booking-details box' );
 check( false !== strpos( $out, '<a href="http' ) && false !== strpos( $out, '>Manage<' ), 'button block renders an anchor with {manage_url}' );
 check( false !== strpos( $out, '<hr' ), 'divider block renders an <hr>' );
@@ -399,18 +399,18 @@ echo "\nHelpers: booking change diff\n";
 $old_booking = (object) array(
 	'first_name' => 'Anna', 'last_name' => 'Rossi', 'email' => 'a@x.com', 'phone' => '',
 	'check_in' => '2026-08-03', 'check_out' => '2026-08-08', 'adults' => 2, 'kids' => 0,
-	'owner' => 'Alberto', 'visitors_welcome' => 0, 'total_price' => 500.0, 'status' => 'pending',
+	'owner' => 'Marco', 'visitors_welcome' => 0, 'total_price' => 500.0, 'status' => 'pending',
 	'payment_status' => 'unpaid', 'payment_method' => '', 'amount_paid' => 0.0, 'notes' => '',
 );
 $new_vals = array(
 	'first_name' => 'Anna', 'last_name' => 'Rossi', 'email' => 'a@x.com', 'phone' => '',
 	'check_in' => '2026-08-03', 'check_out' => '2026-08-10', 'adults' => 2, 'kids' => 0,
-	'owner' => 'Luca', 'visitors_welcome' => 1, 'total_price' => 500.00, 'status' => 'confirmed',
+	'owner' => 'Maria', 'visitors_welcome' => 1, 'total_price' => 500.00, 'status' => 'confirmed',
 	'payment_status' => 'paid', 'payment_method' => 'twint', 'amount_paid' => 500.0, 'notes' => '',
 );
 $diff = WP_Booking_Simple_Helpers::compute_changes( $old_booking, $new_vals );
 check_equals( array( 'check_out', 'owner', 'visitors_welcome', 'status', 'payment_status', 'payment_method', 'amount_paid' ), array_keys( $diff ), 'compute_changes detects exactly the changed fields' );
-check_equals( array( 'from' => 'Alberto', 'to' => 'Luca' ), $diff['owner'], 'owner change captures from/to' );
+check_equals( array( 'from' => 'Marco', 'to' => 'Maria' ), $diff['owner'], 'owner change captures from/to' );
 check( ! isset( $diff['total_price'] ), 'numeric 500.0 vs 500.00 is not a change' );
 check( ! isset( $diff['first_name'] ), 'unchanged fields are excluded' );
 
@@ -425,7 +425,7 @@ check( ! WP_Booking_Simple_Helpers::is_valid_ch_iban( 'CH12' ), 'too-short IBAN 
 echo "\nHelpers: Swiss QR-bill payload\n";
 $qr = WP_Booking_Simple_Helpers::build_swiss_qr_payload( array(
 	'iban'    => 'CH93 0076 2011 6238 5295 7',
-	'name'    => 'Chalet Desimoni',
+	'name'    => 'Chalet Muster',
 	'address' => 'Musterstrasse 1',
 	'city'    => '8000 Zuerich',
 	'amount'  => 250,
@@ -462,9 +462,9 @@ check_equals( 2, count( WP_Booking_Simple_Helpers::filter_by_date_range( $range_
 
 echo "\nStats: dashboard aggregation\n";
 $sample = array(
-	(object) array( 'first_name' => 'Anna', 'last_name' => 'Rossi', 'email' => 'a@x.com', 'check_in' => '2026-08-03', 'check_out' => '2026-08-08', 'adults' => 2, 'kids' => 1, 'owner' => 'Alberto', 'visitors_welcome' => 1, 'total_price' => 600.0, 'amount_paid' => 600.0, 'payment_method' => 'bank', 'status' => 'confirmed' ),
-	(object) array( 'first_name' => 'Anna', 'last_name' => 'Rossi', 'email' => 'a@x.com', 'check_in' => '2026-09-01', 'check_out' => '2026-09-03', 'adults' => 2, 'kids' => 0, 'owner' => 'Luca', 'visitors_welcome' => 0, 'total_price' => 200.0, 'amount_paid' => 100.0, 'payment_method' => 'twint', 'status' => 'pending' ),
-	(object) array( 'first_name' => 'Bob', 'last_name' => 'Neri', 'email' => 'b@x.com', 'check_in' => '2026-09-10', 'check_out' => '2026-09-12', 'adults' => 4, 'kids' => 0, 'owner' => 'Alberto', 'visitors_welcome' => 0, 'total_price' => 400.0, 'amount_paid' => 0.0, 'payment_method' => '', 'status' => 'confirmed' ),
+	(object) array( 'first_name' => 'Anna', 'last_name' => 'Rossi', 'email' => 'a@x.com', 'check_in' => '2026-08-03', 'check_out' => '2026-08-08', 'adults' => 2, 'kids' => 1, 'owner' => 'Marco', 'visitors_welcome' => 1, 'total_price' => 600.0, 'amount_paid' => 600.0, 'payment_method' => 'bank', 'status' => 'confirmed' ),
+	(object) array( 'first_name' => 'Anna', 'last_name' => 'Rossi', 'email' => 'a@x.com', 'check_in' => '2026-09-01', 'check_out' => '2026-09-03', 'adults' => 2, 'kids' => 0, 'owner' => 'Maria', 'visitors_welcome' => 0, 'total_price' => 200.0, 'amount_paid' => 100.0, 'payment_method' => 'twint', 'status' => 'pending' ),
+	(object) array( 'first_name' => 'Bob', 'last_name' => 'Neri', 'email' => 'b@x.com', 'check_in' => '2026-09-10', 'check_out' => '2026-09-12', 'adults' => 4, 'kids' => 0, 'owner' => 'Marco', 'visitors_welcome' => 0, 'total_price' => 400.0, 'amount_paid' => 0.0, 'payment_method' => '', 'status' => 'confirmed' ),
 	(object) array( 'first_name' => 'Cara', 'last_name' => 'X', 'email' => 'c@x.com', 'check_in' => '2026-09-20', 'check_out' => '2026-09-25', 'adults' => 1, 'kids' => 0, 'owner' => '', 'visitors_welcome' => 0, 'total_price' => 250.0, 'amount_paid' => 0.0, 'payment_method' => '', 'status' => 'cancelled' ),
 );
 $s = WP_Booking_Simple_Stats::summarize( $sample );
@@ -477,8 +477,8 @@ check_equals( 700.0, $s['totals']['collected'], 'collected summed (600+100)' );
 check_equals( 500.0, $s['totals']['outstanding'], 'outstanding = revenue - collected' );
 check_equals( 'a@x.com', $s['by_guest'][0]['email'], 'top guest by bookings is the repeat guest' );
 check_equals( 2, $s['by_guest'][0]['bookings'], 'repeat guest has 2 bookings merged by email' );
-check_equals( 'Alberto', $s['by_owner'][0]['owner'], 'Alberto leads owner usage by nights (5+2=7)' );
-check_equals( 7, $s['by_owner'][0]['nights'], 'Alberto owner nights total' );
+check_equals( 'Marco', $s['by_owner'][0]['owner'], 'Marco leads owner usage by nights (5+2=7)' );
+check_equals( 7, $s['by_owner'][0]['nights'], 'Marco owner nights total' );
 check_equals( 1, $s['totals']['visitors'], 'one booking welcomes visitors' );
 
 echo "\nHelpers: status & payment maps\n";
@@ -513,7 +513,7 @@ check( true === $ff['notes'], 'notes shown by default' );
 check( true === $ff['visitors'], 'visitors shown by default' );
 check( false === $ff['owner'], 'owner hidden while no owners are configured' );
 
-$GLOBALS['_wpbsl_test']['options']['wpbsl_owners'] = "Alberto\nLuca";
+$GLOBALS['_wpbsl_test']['options']['wpbsl_owners'] = "Marco\nMaria";
 check( true === WP_Booking_Simple_Helpers::shows_field( 'owner' ), 'owner shown once names exist' );
 
 // Switching fields off.
@@ -539,7 +539,7 @@ check_equals( 375, WP_Booking_Simple_Helpers::calculate_price( '2026-03-01', '20
 $GLOBALS['_wpbsl_test']['options'] = $saved_options;
 
 echo "\nHelpers: owners parsing edge cases\n";
-check_equals( array( 'Alberto', 'Luca' ), WP_Booking_Simple_Helpers::parse_owners( "  Alberto \n\n Luca \n" ), 'owners trimmed and blank lines dropped' );
+check_equals( array( 'Marco', 'Maria' ), WP_Booking_Simple_Helpers::parse_owners( "  Marco \n\n Maria \n" ), 'owners trimmed and blank lines dropped' );
 check_equals( array(), WP_Booking_Simple_Helpers::parse_owners( "\n \n" ), 'all-blank owners list yields empty array' );
 
 echo "\nHelpers: capacity & range edge cases\n";
@@ -642,7 +642,7 @@ check( ! preg_match( '/<script(?![^>]*application\/ld\+json)/i', $all_php ), 'no
 check( ! preg_match( '/(?<![\w>:$])date\(/', $all_php ), 'no date() (gmdate()/wp_date() instead)' );
 // absint()/intval() need no unslashing (WPCS treats them as unslash-safe).
 check( ! preg_match( '/(sanitize_\w+|esc_url_raw)\(\s*\$_(POST|GET|REQUEST)\[/', $all_php ), 'request data is unslashed before sanitising' );
-check( ! preg_match( '/famiglia-desimoni|Raiffeisen|Alberto|De Simoni\b(?! ?\*)/i', preg_replace( '/^\s*\*\s*(Author|@author).*$/m', '', $all_php ) ), 'no family/site-specific strings outside the author credit' );
+check( ! preg_match( '/famiglia-desimoni|Raiffeisen|Alberto|Eggliweg|Engelberg|Sieben Quellen|De Simoni\b(?! ?\*)/i', preg_replace( '/^\s*\*\s*(Author|@author).*$/m', '', $all_php ) ), 'no family/site-specific strings outside the author credit' );
 check( false === strpos( $all_php, "get_option( 'wpbsl_smtp_password'" ) || false !== strpos( $all_php, 'decrypt_secret( get_option( \'wpbsl_smtp_password\'' ), 'SMTP password is only read through decrypt_secret()' );
 $main_hdr = $php_src['main'];
 foreach ( array( 'Plugin Name', 'Version', 'Requires at least', 'Requires PHP', 'Author', 'License', 'License URI', 'Text Domain', 'Domain Path' ) as $h ) {
@@ -686,72 +686,6 @@ $handles_src = file_get_contents( $plugin_dir . '/includes/class-wp-booking-simp
 check( ! preg_match( "/wp_(register|enqueue)_(script|style)\(\s*'(flatpickr|fullcalendar)'/", $handles_src ), 'bundled libraries use prefixed handles (no clash with other plugins)' );
 $css_src = file_get_contents( $plugin_dir . '/assets/css/frontend.css' );
 check( ! preg_match( '/(^|[,}]\s*)\.flatpickr-/m', $css_src ), 'date-picker styles only apply to our own pickers' );
-
-echo "\nMigration: Elementor to blocks\n";
-$tree = array(
-	array( 'elType' => 'section', 'elements' => array(
-		array( 'elType' => 'column', 'settings' => array( '_column_size' => 60 ), 'elements' => array(
-			array( 'elType' => 'widget', 'widgetType' => 'heading', 'settings' => array( 'title' => 'Chalet', 'header_size' => 'h1' ) ),
-			array( 'elType' => 'widget', 'widgetType' => 'text-editor', 'settings' => array( 'editor' => '<p>Hello</p>' ) ),
-			array( 'elType' => 'widget', 'widgetType' => 'wpbs-booking-form', 'settings' => array( 'wpbsl_title' => 'Book -- now' ) ),
-		) ),
-		array( 'elType' => 'column', 'settings' => array( '_column_size' => 40 ), 'elements' => array(
-			array( 'elType' => 'widget', 'widgetType' => 'wpbs-booking-calendar', 'settings' => array() ),
-			array( 'elType' => 'widget', 'widgetType' => 'google_maps', 'settings' => array() ),
-			array( 'elType' => 'widget', 'widgetType' => 'google_maps', 'settings' => array() ),
-		) ),
-	) ),
-	array( 'elType' => 'container', 'settings' => array(), 'elements' => array(
-		array( 'elType' => 'widget', 'widgetType' => 'button', 'settings' => array( 'text' => 'Go', 'link' => array( 'url' => 'https://example.test/' ) ) ),
-		array( 'elType' => 'widget', 'widgetType' => 'spacer', 'settings' => array( 'space' => array( 'size' => 30 ) ) ),
-	) ),
-);
-$conv = WP_Booking_Simple_Migrate::convert( $tree );
-$c    = $conv['content'];
-check( false !== strpos( $c, '<!-- wp:wp-booking-simple/form {"title":"Book ' . chr( 92 ) . 'u002d' . chr( 92 ) . 'u002d now"} /-->' ), 'booking form widget becomes the form block (attributes comment-safe)' );
-check( false !== strpos( $c, '<!-- wp:wp-booking-simple/calendar /-->' ), 'calendar widget becomes the calendar block' );
-check( false !== strpos( $c, '<!-- wp:heading {"level":1} -->' ) && false !== strpos( $c, '<h1 class="wp-block-heading">Chalet</h1>' ), 'heading keeps its level' );
-check( false !== strpos( $c, '<!-- wp:column {"width":"60%"} -->' ) && false !== strpos( $c, 'flex-basis:40%' ), 'section columns keep their widths' );
-check( false !== strpos( $c, 'href="https://example.test/">Go</a>' ) && false !== strpos( $c, 'wp:spacer {"height":"30px"}' ), 'button and spacer convert' );
-check_equals( array( 'google_maps' => 2 ), $conv['unsupported'], 'unsupported widgets are listed, not dropped silently' );
-check_equals( substr_count( $c, '<!-- wp:' ), substr_count( $c, '<!-- /wp:' ) + substr_count( $c, ' /-->' ), 'every block opened is closed' );
-check_equals( '', WP_Booking_Simple_Migrate::convert( array() )['content'], 'an empty page converts to nothing' );
-
-$tree2 = array( array( 'elType' => 'container', 'elements' => array(
-	array( 'elType' => 'widget', 'widgetType' => 'image-box', 'settings' => array( 'image' => array( 'id' => '94', 'url' => 'https://example.test/a.jpg' ), 'title_text' => 'Sommer', 'description_text' => 'Brunni', 'link' => array( 'url' => 'https://example.test/s' ) ) ),
-	array( 'elType' => 'widget', 'widgetType' => 'icon-box', 'settings' => array( 'title_text' => 'Heizung', 'description_text' => '' ) ),
-	array( 'elType' => 'widget', 'widgetType' => 'icon-list', 'settings' => array( 'icon_list' => array( array( 'text' => 'Checkliste', 'link' => array( 'url' => 'https://example.test/c.pdf' ) ), array( 'text' => 'Ohne Link' ) ) ) ),
-	array( 'elType' => 'widget', 'widgetType' => 'image-carousel', 'settings' => array( 'carousel' => array( array( 'id' => '1', 'url' => 'https://example.test/1.jpg' ), array( 'id' => '', 'url' => '' ) ) ) ),
-	array( 'elType' => 'widget', 'widgetType' => 'icon', 'settings' => array() ),
-	array( 'elType' => 'widget', 'widgetType' => 'icon', 'settings' => array( 'link' => array( 'url' => 'https://example.test/wp-content/uploads/Nutzungs-reglement.pdf' ) ) ),
-	array( 'elType' => 'widget', 'widgetType' => 'wp-widget-wpbs_calendar', 'settings' => array() ),
-) ) );
-$c2 = WP_Booking_Simple_Migrate::convert( $tree2 );
-check( false !== strpos( $c2['content'], '<h3 class="wp-block-heading"><a href="https://example.test/s">Sommer</a></h3>' ) && false !== strpos( $c2['content'], 'wp:image {"id":94' ) && false !== strpos( $c2['content'], '<a href="https://example.test/s"><img src="https://example.test/a.jpg"' ), 'image box becomes linked image + linked heading + text' );
-check( false !== strpos( $c2['content'], '<li><a href="https://example.test/c.pdf">Checkliste</a></li>' ) && false !== strpos( $c2['content'], '<li>Ohne Link</li>' ), 'icon list becomes a list (links kept)' );
-check( 1 === substr_count( $c2['content'], '<!-- wp:image' ) - substr_count( $c2['content'], '<!-- wp:image {"id":94' ) && false !== strpos( $c2['content'], 'wp:gallery' ), 'image carousel becomes a gallery (empty slides skipped)' );
-check_equals( array( 'wp-widget-wpbs_calendar' => 1 ), $c2['unsupported'], 'a classic WordPress widget is reported, not guessed' );
-check_equals( array( 'icon' => 3 ), $c2['notes'], 'icons are noted' );
-check( false !== strpos( $c2['content'], '<a href="https://example.test/wp-content/uploads/Nutzungs-reglement.pdf">Nutzungs reglement</a>' ), 'an icon with a link keeps the link' );
-
-$c3 = WP_Booking_Simple_Migrate::convert( array( array( 'elType' => 'section', 'settings' => array( 'background_image' => array( 'id' => 845, 'url' => 'https://example.test/hero.jpg' ), 'background_overlay_opacity' => array( 'size' => 0.4 ) ), 'elements' => array( array( 'elType' => 'column', 'elements' => array(
-	array( 'elType' => 'widget', 'widgetType' => 'heading', 'settings' => array( 'title' => 'Hero' ) ),
-	array( 'elType' => 'widget', 'widgetType' => 'google_maps', 'settings' => array() ),
-) ) ) ) ) );
-check( false !== strpos( $c3['content'], '<!-- wp:cover {"url":"https://example.test/hero.jpg","id":845,"dimRatio":40' ) && false !== strpos( $c3['content'], 'has-background-dim-40' ), 'a section background image becomes a Cover block' );
-check_equals( array( 'google_maps' => 1 ), $c3['unsupported'], 'a single-column section counts unsupported widgets once' );
-
-$c4 = WP_Booking_Simple_Migrate::convert( array( array( 'elType' => 'section', 'settings' => array( 'background_image' => array( 'id' => 845, 'url' => 'https://example.test/hero.jpg' ), 'background_overlay_opacity' => array( 'size' => 0.4 ) ), 'elements' => array( array( 'elType' => 'column', 'elements' => array(
-	array( 'elType' => 'widget', 'widgetType' => 'heading', 'settings' => array( 'title' => 'Hero' ) ),
-	array( 'elType' => 'widget', 'widgetType' => 'divider', 'settings' => array() ),
-	array( 'elType' => 'widget', 'widgetType' => 'button', 'settings' => array( 'text' => 'Buchen', 'link' => array( 'url' => 'https://example.test/?a=1&b=2' ) ) ),
-) ) ) ), array( 'elType' => 'container', 'elements' => array( array( 'elType' => 'widget', 'widgetType' => 'heading', 'settings' => array( 'title' => 'Plain' ) ) ) ) ), true );
-check( false !== strpos( $c4['content'], '<!-- wp:cover {"url":"https://example.test/hero.jpg"' ), 'Spectra mode: a hero banner stays a core Cover block (verified to render on Astra)' );
-check( false !== strpos( $c4['content'], '<!-- wp:spectra/separator /-->' ) && false !== strpos( $c4['content'], '<!-- wp:spectra/buttons -->' ) && false !== strpos( $c4['content'], '"linkURL":"https://example.test/?a=1' . chr( 92 ) . 'u0026b=2"' ), 'Spectra: separator and buttons (link kept, comment-safe)' );
-check( 1 === substr_count( $c4['content'], '<!-- /wp:spectra/container -->' ) && false === strpos( $c4['content'], 'wp:group' ), 'Spectra: the cover holds plain blocks, the other section is one container, no core group remains' );
-check( false !== strpos( $c4['content'], '<h1 class="wp-block-heading">Hero</h1>' ) || false !== strpos( $c4['content'], '<h2 class="wp-block-heading">Hero</h2>' ), 'Spectra: headings stay core blocks' );
-$c5 = WP_Booking_Simple_Migrate::convert( array( array( 'elType' => 'widget', 'widgetType' => 'divider', 'settings' => array() ) ), false );
-check( false !== strpos( $c5['content'], 'wp:separator' ) && false === strpos( $c5['content'], 'spectra' ), 'without Spectra the converter keeps core blocks' );
 
 echo "\nBlock patterns\n";
 $patterns = WP_Booking_Simple_Patterns::get_patterns();

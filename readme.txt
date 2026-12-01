@@ -4,11 +4,11 @@ Tags: booking, calendar, reservation, booking-system
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 1.28.0
+Stable tag: 1.29.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-A simple and modern booking system for WordPress with calendar management, email notifications, and price calculations.
+A simple, modern booking system for a single property: availability calendar, live-priced form, TWINT / QR-bill payments and well-designed emails.
 
 == Description ==
 
@@ -30,10 +30,14 @@ WP Booking Simple is a clean and modern booking solution for WordPress. It provi
 * Drag-and-drop email builder: arrange content blocks (text, heading, booking details, button, image, divider)
 * Native Elementor widgets and Gutenberg blocks (also work in Spectra) under a "WP Booking Simple" category, plus shortcodes
 * Removable booking-form fields: switch off last name, phone, kids, notes, the Owner dropdown or "Visitors welcome?" to ask guests only what you need
-* Calendar (.ics) invite attached to confirmation emails so guests can add the stay to their calendar
+* Calendar (.ics) file attached to emails: address, link to the booking, a reminder the day before arrival, and a cancellation file that removes the entry again
+* Emails that look right in Outlook and Gmail: your logo and brand colour, weekday dates, number of nights
+* Calendar with one to three months side by side, a legend beside it and a month dropdown
+* Answers the `[wpbs ...]` shortcode of WP Booking System while that plugin is not active, so existing pages keep working
+* Manageable by AI tools such as WPVibe through the WordPress Abilities API (settings, email templates, bookings)
 * Unique links for guests to manage or cancel their bookings
 * Configurable booking rules: minimum/maximum stay, advance notice, booking window, default guests, required fields, and auto-confirm
-* German translation included (de_DE and de_CH)
+* German in both registers: informal (du) and formal (Sie), plus Swiss and Austrian variants
 * Built to coexist with opinionated themes (Astra / Astra Pro and others): the booking UI keeps its styling and the calendar stays selectable
 * Modern, responsive design — including a mobile-friendly admin — that fits seamlessly into your website
 
@@ -43,7 +47,7 @@ Perfect for vacation rentals, hotels, or any accommodation booking needs.
 
 1. Upload the plugin ZIP through Plugins > Add New > Upload Plugin, or extract it to `/wp-content/plugins/`
 2. Activate the plugin through the 'Plugins' menu in WordPress. On activation it automatically creates a "Book Now" page and a "Manage Booking" page, so everything works immediately.
-3. Go to WP Booking Simple > Settings to configure pricing, email settings, and chalet capacity
+3. Go to WP Booking Simple > Settings to configure pricing, email settings and the maximum capacity
 4. To embed elsewhere, use the shortcode `[wp_booking_form_simple]` (form), `[wp_booking_calendar_simple]` (availability calendar) or `[wp_booking_manage_simple]` (management page), or add the "Booking Form" / "Booking Calendar" blocks when editing a page
 5. Guests receive a confirmation email containing a unique magic link to the "Manage Booking" page where they can view or cancel their reservation
 
@@ -59,7 +63,7 @@ Perfect for vacation rentals, hotels, or any accommodation booking needs.
 
 Activation creates a "Book Now" page for you. To place the form elsewhere, use the shortcode `[wp_booking_form_simple]` or the "Booking Form" block on any page or post.
 
-= Can I embed the form on an existing page (e.g. my Chalet page)? =
+= Can I embed the form on an existing page? =
 
 Yes. You have three options: (1) drag the native "Booking Form" / "Booking Calendar" widgets onto the page in Elementor (look under the "WP Booking Simple" category); (2) add the "Booking Form" / "Booking Calendar" blocks in the WordPress block editor or Spectra (also under a "WP Booking Simple" category); or (3) use the shortcodes `[wp_booking_form_simple]` and `[wp_booking_calendar_simple]` anywhere, including a page builder's shortcode element (Divi, WPBakery, etc.). The required styles and scripts load automatically wherever the form or calendar is rendered. You can pass a custom heading, e.g. `[wp_booking_form_simple title="Reserve Your Stay"]`.
 
@@ -115,9 +119,17 @@ Open WP Booking Simple > Dashboard for insights across all non-cancelled booking
 
 Yes. The All Bookings and Dashboard screens have an "Export CSV" button that downloads every booking with its payment details (amount paid, outstanding balance, status and method); on the Dashboard the export respects the active date range. To chase an unpaid balance, open a booking via "View / Edit" and click "Send payment reminder" — it emails the guest using the Payment Reminder template (editable under Settings > Email Templates), which supports an {amount_due} merge tag for the outstanding balance.
 
+= Can it replace WP Booking System? =
+
+For a single property, yes. While WP Booking System is not active, this plugin answers its `[wpbs ...]` shortcode: `display` (months shown), `start` (first weekday), `legend`, `legend_position`, `title`, `dropdown`, `history` and `form_position` are honoured, and the booking form is shown above or below the calendar. Other attributes are ignored. Existing bookings are not imported. Set the stay rules (for example a maximum of 14 nights) under Settings, then deactivate the old plugin.
+
+= Can WPVibe or another AI tool manage the plugin? =
+
+On WordPress 6.9 and later, yes. The plugin registers abilities (category "WP Booking Simple") to read and change settings and email templates, list bookings and update a booking's status, owner, notes and payment. They require the manage_options capability, use the plugin's own sanitising, record changes in the booking history, and never expose the SMTP password.
+
 = Is the plugin available in German? =
 
-Yes. A complete German translation ships with the plugin (German/Germany and German/Switzerland). Set Settings > General > Site Language to "Deutsch" or "Deutsch (Schweiz)" and the admin screens, the booking form and the emails appear in German. To adjust any wording, edit the .po file under /lang and recompile the .mo with tools/i18n/po2mo.php.
+Yes. A complete German translation ships with the plugin in both registers. Set Settings > General > Site Language to "Deutsch" (du), "Deutsch (Sie)" (Sie), "Deutsch (Schweiz)" (Sie) or "Deutsch (Schweiz, Du)" (du) and the admin screens, the booking form, the calendar and the emails appear in German. To adjust any wording, edit the .po file under /lang and recompile the .mo with tools/i18n/po2mo.php.
 
 == External services ==
 
@@ -134,6 +146,19 @@ your site:
   configure under Settings > Email. The SMTP password is stored encrypted.
 
 == Changelog ==
+
+= 1.29.0 =
+* 2026-12-01
+* Tweak: one consistent design across calendar, form and manage page (shared card,
+  headings, controls and status colours), refined for phones; first/last name and
+  email/phone share a row; the calendar legend sits inside the card.
+* Tweak: admin screens follow the WordPress admin colour scheme, share one card
+  and badge style, and the settings pages collapse properly on phones. Inline
+  styles were moved into the stylesheet.
+* Tweak: no site-specific placeholders; wording says "maximum capacity" and
+  "property" instead of "chalet".
+* Remove: the "Migrate to blocks" Elementor converter. Elementor widgets stay.
+* Tweak: readme rewritten.
 
 = 1.28.0 =
 * 2026-11-30

@@ -33,6 +33,10 @@ DOMAIN = "wp-booking-simple"
 from informal import INFORMAL  # noqa: E402
 
 NEW_TRANSLATIONS = {
+    "Maximum capacity (guests)": "Maximale Kapazität (Gäste)",
+    "Default guests cannot exceed the maximum capacity.": "Die Standardanzahl Gäste darf die maximale Kapazität nicht überschreiten.",
+    "The property can accommodate a maximum of %d guests. Please reduce the number of guests.": "Die Unterkunft bietet Platz für maximal %d Gäste. Bitte reduzieren Sie die Anzahl der Gäste.",
+    "e.g. Example Street 1, 8000 Zurich": "z. B. Beispielstrasse 1, 8000 Zürich",
     "Bookings, settings and email templates of WP Booking Simple.": "Buchungen, Einstellungen und E-Mail-Vorlagen von WP Booking Simple.",
     "Changes a booking: status (pending, confirmed, cancelled), owner, notes, payment_status, payment_method, amount_paid. Cancelling emails the guest and the change is recorded in the booking history.": "Ändert eine Buchung: Status (pending, confirmed, cancelled), Besitzer, Notizen, Zahlungsstatus, Zahlungsart, bezahlter Betrag. Beim Stornieren erhält der Gast eine E-Mail, die Änderung wird im Buchungsverlauf festgehalten.",
     "Changes one or more settings or email templates. Pass only the options to change, keyed by option name (see get-settings). Unknown options are rejected.": "Ändert eine oder mehrere Einstellungen oder E-Mail-Vorlagen. Nur die zu ändernden Optionen übergeben, mit dem Optionsnamen als Schlüssel (siehe get-settings). Unbekannte Optionen werden abgelehnt.",

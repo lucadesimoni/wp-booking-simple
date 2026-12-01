@@ -1,195 +1,230 @@
 /**
- * Admin Styles for WP Booking Simple
+ * Admin styles for WP Booking Simple.
+ *
+ * Built on the WordPress admin look: it follows the user's admin colour scheme
+ * (--wp-admin-theme-color), uses the same cards, badges and spacing on every
+ * screen, and collapses cleanly on phones. No one-off inline styles.
  */
 
-.wpbs-admin-wrap {
-	margin: 20px 20px 0 0;
+:root {
+	--wpbs-a-accent: var(--wp-admin-theme-color, #2271b1);
+	--wpbs-a-accent-dark: var(--wp-admin-theme-color-darker-10, #135e96);
+	--wpbs-a-border: #dcdcde;
+	--wpbs-a-muted: #646970;
+	--wpbs-a-surface: #ffffff;
+	--wpbs-a-soft: #f6f7f7;
+	--wpbs-a-radius: 8px;
+	--wpbs-a-ok-bg: #e6f4ea;
+	--wpbs-a-ok-fg: #1e7e34;
+	--wpbs-a-warn-bg: #fff3e0;
+	--wpbs-a-warn-fg: #9a5b00;
+	--wpbs-a-bad-bg: #fce8e6;
+	--wpbs-a-bad-fg: #b32d2e;
+	--wpbs-a-neutral-bg: #eef0f2;
+	--wpbs-a-neutral-fg: #555d66;
 }
 
-.wpbs-admin-wrap h1 {
-	font-size: 2rem;
-	font-weight: 300;
-	margin-bottom: 20px;
+.wpbs-admin-wrap { margin: 16px 20px 0 0; }
+
+/* Shared card surface: calendar, stat tiles, dashboard panels, tab panels. */
+#wpbs-calendar,
+.wpbs-stat-card,
+.wpbs-dash-panel,
+.wpbs-settings .wpbs-tab-panel {
+	background: var(--wpbs-a-surface);
+	border: 1px solid var(--wpbs-a-border);
+	border-radius: var(--wpbs-a-radius);
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
 }
+
+/* Intro text under a heading: readable line length, same everywhere. */
+.wpbs-intro { max-width: 760px; margin: 4px 0 12px; }
+
+/* =========================================================================
+   Status and payment badges (same look as the front end)
+   ========================================================================= */
+.wpbs-status,
+.wpbs-pay {
+	display: inline-block;
+	padding: 2px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.6;
+	white-space: nowrap;
+}
+
+.wpbs-status-pending, .wpbs-pay-partial { background: var(--wpbs-a-warn-bg); color: var(--wpbs-a-warn-fg); }
+.wpbs-status-confirmed, .wpbs-pay-paid { background: var(--wpbs-a-ok-bg); color: var(--wpbs-a-ok-fg); }
+.wpbs-status-cancelled, .wpbs-pay-unpaid { background: var(--wpbs-a-bad-bg); color: var(--wpbs-a-bad-fg); }
+.wpbs-pay-refunded { background: var(--wpbs-a-neutral-bg); color: var(--wpbs-a-neutral-fg); }
+
+/* =========================================================================
+   Calendar overview
+   ========================================================================= */
+.wpbs-stat-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	gap: 12px;
+	margin: 16px 0;
+	max-width: 1100px;
+}
+
+.wpbs-stat-card { padding: 14px 18px; }
+
+.wpbs-stat-number {
+	display: block;
+	font-size: 26px;
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+.wpbs-stat-label {
+	display: block;
+	color: var(--wpbs-a-muted);
+	font-size: 12px;
+	text-transform: uppercase;
+	letter-spacing: 0.02em;
+}
+
+.wpbs-calendar-legend {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+	margin: 0 0 12px;
+	font-size: 13px;
+}
+
+.wpbs-calendar-legend > span { display: inline-flex; align-items: center; }
+
+.wpbs-legend-dot {
+	display: inline-block;
+	width: 12px;
+	height: 12px;
+	margin-right: 6px;
+	border-radius: 50%;
+}
+
+.wpbs-dot-pending { background: #ff9800; }
+.wpbs-dot-confirmed { background: #4caf50; }
+.wpbs-dot-cancelled { background: #f44336; }
 
 #wpbs-calendar {
-	max-width: 1200px;
-	margin: 20px 0;
-	background: #fff;
-	padding: 20px;
-	border-radius: 8px;
-	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-	min-height: 600px;
+	max-width: 1100px;
+	min-height: 520px;
+	margin: 12px 0 20px;
+	padding: 16px;
 }
 
-/* FullCalendar Customization */
-.fc {
-	font-family: inherit;
-}
+/* FullCalendar inside the admin: native buttons in the admin accent colour. */
+#wpbs-calendar.fc,
+#wpbs-calendar .fc { font-family: inherit; }
 
-#wpbs-calendar .fc {
-	width: 100%;
-	display: block;
-}
+#wpbs-calendar .fc-header-toolbar { margin-bottom: 1em; gap: 8px; }
 
-#wpbs-calendar.fc-calendar {
-	visibility: visible;
-}
-
-.fc-header-toolbar {
-	margin-bottom: 1.5em;
-}
-
-.fc-button {
-	background: #8B0000;
-	border-color: #8B0000;
-	color: #fff;
-	padding: 8px 16px;
+#wpbs-calendar .fc-button {
+	padding: 6px 12px;
+	background: var(--wpbs-a-accent);
+	border-color: var(--wpbs-a-accent);
 	border-radius: 4px;
-	text-transform: uppercase;
-	letter-spacing: 0.5px;
+	color: #ffffff;
 	font-weight: 500;
+	text-transform: none;
+	letter-spacing: 0;
 }
 
-.fc-button:hover {
-	background: #6B0000;
-	border-color: #6B0000;
+#wpbs-calendar .fc-button:hover,
+#wpbs-calendar .fc-button-active {
+	background: var(--wpbs-a-accent-dark);
+	border-color: var(--wpbs-a-accent-dark);
 }
 
-.fc-button:focus {
-	box-shadow: 0 0 0 3px rgba(139, 0, 0, 0.3);
-}
+#wpbs-calendar .fc-button:focus { box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--wpbs-a-accent); }
+#wpbs-calendar .fc-event { padding: 2px 6px; border-radius: 4px; cursor: pointer; }
+#wpbs-calendar .fc-day-today { background: color-mix(in srgb, var(--wpbs-a-accent) 6%, transparent) !important; }
 
-.fc-button-active {
-	background: #6B0000;
-	border-color: #6B0000;
-}
+/* =========================================================================
+   Bookings list
+   ========================================================================= */
+.wpbs-admin-wrap .wp-list-table { margin-top: 16px; }
+.wpbs-admin-wrap .wp-list-table th { font-weight: 600; }
+.wpbs-admin-wrap .wp-list-table td { vertical-align: middle; }
+.wpbs-table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
-.fc-event {
-	border-radius: 4px;
-	padding: 4px 8px;
-	cursor: pointer;
-}
-
-.fc-day-today {
-	background: rgba(139, 0, 0, 0.05) !important;
-}
-
-/* Booking List Table */
-.wpbs-admin-wrap .wp-list-table {
-	margin-top: 20px;
-}
-
-.wpbs-admin-wrap .wp-list-table th {
-	font-weight: 600;
-	text-transform: uppercase;
-	letter-spacing: 0.5px;
-	font-size: 0.85rem;
-}
-
-.wpbs-admin-wrap .wp-list-table td {
-	vertical-align: middle;
-}
-
-.wpbs-status {
-	display: inline-block;
-	padding: 4px 12px;
-	border-radius: 12px;
-	font-size: 0.85rem;
-	font-weight: 500;
-	text-transform: uppercase;
-	letter-spacing: 0.5px;
-}
-
-.wpbs-status-pending {
-	background: #fff3cd;
-	color: #856404;
-}
-
-.wpbs-status-confirmed {
-	background: #d4edda;
-	color: #155724;
-}
-
-.wpbs-status-cancelled {
-	background: #f8d7da;
-	color: #721c24;
-}
-
-.wpbs-admin-wrap a {
-	color: #8B0000;
-	text-decoration: none;
-}
-
-.wpbs-admin-wrap a:hover {
-	color: #6B0000;
-	text-decoration: underline;
-}
-
-/* Settings Page */
+/* =========================================================================
+   Settings
+   ========================================================================= */
 .wpbs-settings-tabs { margin: 12px 0 0; }
 .wpbs-settings .wpbs-tab-panel { display: none; }
 .wpbs-settings .wpbs-tab-panel.is-active { display: block; }
+
 .wpbs-settings .wpbs-tab-panel {
-	background: #fff;
-	border: 1px solid #c3c4c7;
-	border-top: none;
-	padding: 4px 20px 16px;
 	margin-bottom: 16px;
+	padding: 4px 20px 16px;
+	border-top-left-radius: 0;
+	border-top-right-radius: 0;
 }
+
 .wpbs-settings .wpbs-tab-panel > h2.title:first-of-type { margin-top: 16px; }
+
 /* The Save button sits outside the panels so it shows on every tab. */
 .wpbs-settings .submit { margin-top: 0; }
 
-.wpbs-admin-wrap .form-table th {
-	font-weight: 600;
-	padding: 20px 10px 20px 0;
-	width: 200px;
+.wpbs-admin-wrap .form-table th { width: 200px; padding: 18px 10px 18px 0; font-weight: 600; }
+.wpbs-admin-wrap .form-table td { padding: 12px 10px; }
+.wpbs-admin-wrap .regular-text { width: 100%; max-width: 360px; }
+
+.wpbs-field-note { margin-top: 8px; }
+
+.wpbs-inline-note { margin-left: 8px; }
+.wpbs-inline-msg { margin-left: 10px; font-weight: 600; }
+
+.wpbs-email-heading { padding-bottom: 0 !important; }
+.wpbs-email-heading h3 { margin: 0; }
+
+.wpbs-starter {
+	max-width: 760px;
+	padding: 12px 16px;
+	background: var(--wpbs-a-soft);
+	border: 1px solid var(--wpbs-a-border);
+	border-radius: 6px;
 }
 
-.wpbs-admin-wrap .form-table td {
-	padding: 15px 10px;
-}
+/* =========================================================================
+   Email template block builder
+   ========================================================================= */
+.wpbs-builder-palette { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.wpbs-builder-list { max-width: 720px; }
 
-.wpbs-admin-wrap .regular-text {
-	width: 300px;
-}
-
-
-/* Email template block builder */
-.wpbs-builder-palette {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px;
-	margin-bottom: 12px;
-}
-.wpbs-builder-list {
-	max-width: 720px;
-}
 .wpbs-builder-empty {
 	padding: 16px;
+	background: var(--wpbs-a-surface);
 	border: 1px dashed #c3c4c7;
-	border-radius: 4px;
+	border-radius: 6px;
 	text-align: center;
-	background: #fff;
 }
+
 .wpbs-block {
-	border: 1px solid #c3c4c7;
-	border-radius: 4px;
-	background: #fff;
 	margin-bottom: 10px;
 	padding: 0 12px 12px;
+	background: var(--wpbs-a-surface);
+	border: 1px solid #c3c4c7;
+	border-radius: 6px;
 }
+
 .wpbs-block.is-dragging { opacity: 0.5; }
-.wpbs-block.is-over { border-color: #2271b1; box-shadow: 0 -2px 0 #2271b1 inset; }
+.wpbs-block.is-over { border-color: var(--wpbs-a-accent); box-shadow: 0 -2px 0 var(--wpbs-a-accent) inset; }
+
 .wpbs-block-head {
 	display: flex;
 	align-items: center;
 	gap: 8px;
 	padding: 8px 0;
-	border-bottom: 1px solid #f0f0f1;
 	margin-bottom: 10px;
+	border-bottom: 1px solid #f0f0f1;
 }
+
 .wpbs-block-handle {
 	cursor: grab;
 	color: #787c82;
@@ -197,146 +232,136 @@
 	line-height: 1;
 	user-select: none;
 }
-.wpbs-block-title {
-	font-weight: 600;
-	flex: 1;
-}
-.wpbs-block-remove { color: #b32d2e; text-decoration: none; }
+
+.wpbs-block-title { flex: 1; font-weight: 600; }
+.wpbs-block-remove { color: var(--wpbs-a-bad-fg); text-decoration: none; }
 .wpbs-block-body > * { margin-bottom: 8px; }
 .wpbs-block-body input,
-.wpbs-block-body textarea { display: block; }
+.wpbs-block-body textarea { display: block; width: 100%; max-width: 100%; box-sizing: border-box; }
 .wpbs-tag-select { margin-top: 4px; }
 
-/* Calendar overview: summary cards + legend */
-.wpbs-stat-cards {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 12px;
-	margin: 16px 0;
-}
-.wpbs-stat-card {
-	background: #fff;
-	border: 1px solid #dcdcde;
-	border-radius: 6px;
-	padding: 14px 18px;
-	min-width: 120px;
-	box-shadow: 0 1px 1px rgba(0,0,0,.04);
-}
-.wpbs-stat-number {
-	display: block;
-	font-size: 26px;
-	font-weight: 600;
-	line-height: 1.2;
-}
-.wpbs-stat-label {
-	display: block;
-	color: #646970;
-	font-size: 12px;
-	text-transform: uppercase;
-	letter-spacing: .02em;
-}
-.wpbs-calendar-legend {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 16px;
-	margin: 0 0 12px;
-	font-size: 13px;
-}
-.wpbs-calendar-legend > span { display: inline-flex; align-items: center; }
-.wpbs-legend-dot {
-	display: inline-block;
-	width: 12px;
-	height: 12px;
-	border-radius: 50%;
-	margin-right: 6px;
-}
-#wpbs-calendar {
-	background: #fff;
-	padding: 16px;
-	border: 1px solid #dcdcde;
-	border-radius: 6px;
-	max-width: 1100px;
-}
+/* =========================================================================
+   Booking edit modal
+   ========================================================================= */
+.wpbs-modal { position: fixed; inset: 0; z-index: 100000; }
+.wpbs-modal-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.5); }
 
-/* Payment badges */
-.wpbs-pay { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600; }
-.wpbs-pay-unpaid  { background:#fce8e6; color:#b32d2e; }
-.wpbs-pay-partial { background:#fff3e0; color:#b26a00; }
-.wpbs-pay-paid    { background:#e6f4ea; color:#1e7e34; }
-.wpbs-pay-refunded { background:#eef0f2; color:#555d66; }
-
-/* Booking edit modal */
-.wpbs-modal { position:fixed; inset:0; z-index:100000; }
-.wpbs-modal-backdrop { position:absolute; inset:0; background:rgba(0,0,0,.5); }
 .wpbs-modal-dialog {
-	position:relative; background:#fff; max-width:760px; width:calc(100% - 40px);
-	margin:40px auto; border-radius:8px; box-shadow:0 10px 40px rgba(0,0,0,.3);
-	max-height:calc(100vh - 80px); overflow:auto;
-}
-.wpbs-modal-head { display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid #e0e0e0; }
-.wpbs-modal-head h2 { margin:0; font-size:18px; }
-.wpbs-modal-close { background:none; border:none; font-size:26px; line-height:1; cursor:pointer; color:#666; }
-.wpbs-modal-body { padding:20px; }
-.wpbs-edit-grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px 18px; }
-.wpbs-edit-grid label, .wpbs-notes-field { display:flex; flex-direction:column; font-weight:600; font-size:12px; color:#333; }
-.wpbs-edit-grid input, .wpbs-edit-grid select, .wpbs-notes-field textarea { margin-top:4px; font-weight:400; }
-.wpbs-notes-field { margin-top:14px; }
-.wpbs-price-row { display:flex; gap:8px; }
-.wpbs-price-row input { flex:1; }
-.wpbs-pay-fieldset { margin-top:16px; border:1px solid #e0e0e0; border-radius:6px; padding:12px 16px; }
-.wpbs-pay-fieldset legend { font-weight:600; padding:0 6px; }
-.wpbs-modal-actions { margin-top:18px; display:flex; align-items:center; gap:12px; }
-.wpbs-edit-msg { font-weight:600; }
-.wpbs-history { margin-top:24px; border-top:1px solid #e0e0e0; padding-top:14px; }
-.wpbs-history h3 { margin:0 0 10px; }
-.wpbs-history-rev { border-left:3px solid #2271b1; padding:6px 0 6px 12px; margin-bottom:12px; }
-.wpbs-history-meta { color:#646970; font-size:12px; margin-bottom:4px; }
-.wpbs-history-rev ul { margin:0; }
-.wpbs-history-rev li { margin:2px 0; }
-.wpbs-h-from { color:#b32d2e; text-decoration:line-through; }
-.wpbs-h-to { color:#1e7e34; font-weight:600; }
-
-/* Dashboard */
-.wpbs-dash-filter { display:flex; align-items:flex-end; gap:12px; margin:12px 0 4px; flex-wrap:wrap; }
-.wpbs-dash-filter label { display:flex; flex-direction:column; font-weight:600; font-size:12px; }
-.wpbs-dash-filter input { margin-top:4px; font-weight:400; }
-.wpbs-dash-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:18px; margin-top:18px; }
-.wpbs-dash-panel { background:#fff; border:1px solid #dcdcde; border-radius:6px; padding:16px 18px; overflow-x:auto; }
-.wpbs-dash-panel table { width:100%; }
-.wpbs-dash-panel td, .wpbs-dash-panel th { white-space:nowrap; }
-.wpbs-dash-panel h2 { margin-top:0; font-size:15px; }
-.wpbs-bar-row { display:flex; align-items:center; gap:10px; margin:6px 0; font-size:13px; }
-.wpbs-bar-label { width:90px; flex-shrink:0; }
-.wpbs-bar-track { flex:1; background:#f0f0f1; border-radius:4px; height:14px; overflow:hidden; }
-.wpbs-bar-fill { display:block; height:100%; background:#2271b1; }
-.wpbs-bar-value { width:140px; flex-shrink:0; text-align:right; color:#646970; }
-.wpbs-dash-list { margin:0; }
-.wpbs-dash-list li { margin:4px 0; }
-/* Bookings table: scroll horizontally instead of overflowing on small screens. */
-.wpbs-table-responsive { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
-
-/* ---- Responsive admin ---- */
-@media (max-width:782px){
-	.wpbs-admin-wrap .wp-list-table.fixed { table-layout:auto; }
-	.wpbs-table-responsive table.wp-list-table { min-width:820px; }
-	.wpbs-stat-card { flex:1 1 140px; }
-	.wpbs-stat-number { font-size:22px; }
-	.wpbs-dash-grid { grid-template-columns:1fr; }
-	.wpbs-dash-filter { gap:8px; }
-	.wpbs-dash-filter label { flex:1 1 130px; }
-	.wpbs-modal-dialog { margin:10px auto; width:calc(100% - 20px); max-height:calc(100vh - 20px); }
-	.wpbs-modal-actions { flex-wrap:wrap; }
-	.wpbs-bar-label { width:72px; }
-	.wpbs-bar-value { width:auto; flex:1; }
+	position: relative;
+	width: calc(100% - 40px);
+	max-width: 760px;
+	max-height: calc(100vh - 80px);
+	margin: 40px auto;
+	overflow: auto;
+	background: var(--wpbs-a-surface);
+	border-radius: var(--wpbs-a-radius);
+	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
 }
 
-@media (max-width:600px){
-	.wpbs-edit-grid { grid-template-columns:1fr; }
-	.wpbs-pay-fieldset .wpbs-edit-grid { grid-template-columns:1fr; }
-	.wpbs-stat-card { flex:1 1 100%; }
-	.wpbs-modal-head h2 { font-size:16px; }
-	.wpbs-price-row { flex-direction:column; align-items:stretch; }
-	.wpbs-price-row .button { width:100%; }
-	.wpbs-modal-actions .button { width:100%; text-align:center; }
+.wpbs-modal-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 14px 20px;
+	border-bottom: 1px solid var(--wpbs-a-border);
+}
+
+.wpbs-modal-head h2 { margin: 0; font-size: 18px; }
+.wpbs-modal-close { background: none; border: 0; color: #666; font-size: 26px; line-height: 1; cursor: pointer; }
+.wpbs-modal-body { padding: 20px; }
+
+.wpbs-edit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
+
+.wpbs-edit-grid label,
+.wpbs-notes-field { display: flex; flex-direction: column; color: #1d2327; font-size: 12px; font-weight: 600; }
+
+.wpbs-edit-grid input,
+.wpbs-edit-grid select,
+.wpbs-notes-field textarea { width: 100%; max-width: 100%; margin-top: 4px; font-weight: 400; box-sizing: border-box; }
+
+.wpbs-notes-field { margin-top: 14px; }
+.wpbs-price-row { display: flex; gap: 8px; }
+.wpbs-price-row input { flex: 1; }
+
+.wpbs-pay-fieldset { margin-top: 16px; padding: 12px 16px; border: 1px solid var(--wpbs-a-border); border-radius: 6px; }
+.wpbs-pay-fieldset legend { padding: 0 6px; font-weight: 600; }
+
+.wpbs-modal-actions { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+.wpbs-edit-msg { font-weight: 600; }
+
+.wpbs-history { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--wpbs-a-border); }
+.wpbs-history h3 { margin: 0 0 10px; }
+.wpbs-history-rev { margin-bottom: 12px; padding: 6px 0 6px 12px; border-left: 3px solid var(--wpbs-a-accent); }
+.wpbs-history-meta { margin-bottom: 4px; color: var(--wpbs-a-muted); font-size: 12px; }
+.wpbs-history-rev ul { margin: 0; }
+.wpbs-history-rev li { margin: 2px 0; }
+.wpbs-h-from { color: var(--wpbs-a-bad-fg); text-decoration: line-through; }
+.wpbs-h-to { color: var(--wpbs-a-ok-fg); font-weight: 600; }
+
+/* =========================================================================
+   Dashboard
+   ========================================================================= */
+.wpbs-dash-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin: 12px 0 4px; }
+.wpbs-dash-filter label { display: flex; flex-direction: column; font-size: 12px; font-weight: 600; }
+.wpbs-dash-filter input { margin-top: 4px; font-weight: 400; }
+
+.wpbs-dash-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+	gap: 18px;
+	margin-top: 18px;
+}
+
+.wpbs-dash-panel { padding: 16px 18px; overflow-x: auto; }
+.wpbs-dash-panel table { width: 100%; }
+.wpbs-dash-panel td,
+.wpbs-dash-panel th { white-space: nowrap; }
+.wpbs-dash-panel h2 { margin-top: 0; font-size: 15px; }
+.wpbs-dash-subhead { margin-top: 24px !important; }
+
+.wpbs-bar-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 13px; }
+.wpbs-bar-label { flex-shrink: 0; width: 90px; }
+.wpbs-bar-track { flex: 1; height: 14px; overflow: hidden; background: #f0f0f1; border-radius: 4px; }
+.wpbs-bar-fill { display: block; height: 100%; background: var(--wpbs-a-accent); }
+.wpbs-bar-value { flex-shrink: 0; width: 140px; color: var(--wpbs-a-muted); text-align: right; }
+.wpbs-dash-list { margin: 0; }
+.wpbs-dash-list li { margin: 4px 0; }
+
+/* =========================================================================
+   Responsive
+   ========================================================================= */
+@media (max-width: 782px) {
+	.wpbs-admin-wrap { margin-right: 10px; }
+	.wpbs-admin-wrap .wp-list-table.fixed { table-layout: auto; }
+	.wpbs-table-responsive table.wp-list-table { min-width: 820px; }
+
+	/* WordPress stacks settings rows on phones: let labels and fields use the full width. */
+	.wpbs-admin-wrap .form-table th,
+	.wpbs-admin-wrap .form-table td { width: auto; padding-left: 0; padding-right: 0; }
+	.wpbs-admin-wrap .form-table th { padding-bottom: 4px; }
+	.wpbs-admin-wrap .regular-text,
+	.wpbs-admin-wrap .form-table textarea,
+	.wpbs-admin-wrap .form-table select { width: 100%; max-width: 100%; }
+	.wpbs-settings .wpbs-tab-panel { padding: 4px 14px 14px; }
+
+	#wpbs-calendar { padding: 10px; min-height: 0; }
+	#wpbs-calendar .fc-header-toolbar { flex-wrap: wrap; justify-content: center; }
+	.wpbs-stat-number { font-size: 22px; }
+	.wpbs-dash-grid { grid-template-columns: 1fr; }
+	.wpbs-dash-filter { gap: 8px; }
+	.wpbs-dash-filter label { flex: 1 1 130px; }
+	.wpbs-modal-dialog { width: calc(100% - 20px); max-height: calc(100vh - 20px); margin: 10px auto; }
+	.wpbs-modal-actions { flex-wrap: wrap; }
+	.wpbs-bar-label { width: 72px; }
+	.wpbs-bar-value { flex: 1; width: auto; }
+}
+
+@media (max-width: 600px) {
+	.wpbs-stat-cards { grid-template-columns: 1fr 1fr; }
+	.wpbs-edit-grid,
+	.wpbs-pay-fieldset .wpbs-edit-grid { grid-template-columns: 1fr; }
+	.wpbs-modal-head h2 { font-size: 16px; }
+	.wpbs-price-row { flex-direction: column; align-items: stretch; }
+	.wpbs-price-row .button,
+	.wpbs-modal-actions .button { width: 100%; text-align: center; }
 }

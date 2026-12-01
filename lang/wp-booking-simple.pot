@@ -32,16 +32,8 @@ msgid_plural "%d nights"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%s (blocks)"
-msgstr ""
-
 msgid "%s outstanding"
 msgstr ""
-
-msgid "(%d icon not carried over)"
-msgid_plural "(%d icons not carried over)"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "A confirmation email with a link to manage your booking is on its way. If you don't see it shortly, please check your spam folder."
 msgstr ""
@@ -323,9 +315,6 @@ msgstr ""
 msgid "Cash (Bar)"
 msgstr ""
 
-msgid "Chalet Maximum Capacity"
-msgstr ""
-
 msgid "Change history"
 msgstr ""
 
@@ -386,16 +375,7 @@ msgstr ""
 msgid "Content"
 msgstr ""
 
-msgid "Convert anyway"
-msgstr ""
-
-msgid "Converts pages built with Elementor into block editor pages (Gutenberg, Spectra, Astra). The original page is never changed: the converted page is saved as a new draft that you review and publish yourself. Elements without a block equivalent are listed and left out."
-msgstr ""
-
 msgid "Country code"
-msgstr ""
-
-msgid "Create block draft"
 msgstr ""
 
 msgid "Currency"
@@ -425,7 +405,7 @@ msgstr ""
 msgid "Default Kids"
 msgstr ""
 
-msgid "Default guests cannot exceed the chalet capacity."
+msgid "Default guests cannot exceed the maximum capacity."
 msgstr ""
 
 msgid "Delete"
@@ -437,16 +417,10 @@ msgstr ""
 msgid "Divider"
 msgstr ""
 
-msgid "Draft created."
-msgstr ""
-
 msgid "Drag to reorder"
 msgstr ""
 
 msgid "Earliest a guest may check in, in days from today. 0 = today allowed."
-msgstr ""
-
-msgid "Edit the draft"
 msgstr ""
 
 msgid "Email"
@@ -623,9 +597,6 @@ msgstr ""
 msgid "Last name"
 msgstr ""
 
-msgid "Left out"
-msgstr ""
-
 msgid "List bookings"
 msgstr ""
 
@@ -647,13 +618,13 @@ msgstr ""
 msgid "Maximum advance days cannot be less than minimum advance days."
 msgstr ""
 
+msgid "Maximum capacity (guests)"
+msgstr ""
+
 msgid "Maximum nights cannot be less than minimum nights."
 msgstr ""
 
 msgid "Maximum number of guests (adults + kids) that can be accommodated."
-msgstr ""
-
-msgid "Migrate to blocks"
 msgstr ""
 
 msgid "Minimum Advance Notice (days)"
@@ -704,9 +675,6 @@ msgstr ""
 msgid "No data yet."
 msgstr ""
 
-msgid "No pages built with Elementor were found."
-msgstr ""
-
 msgid "No payments recorded yet."
 msgstr ""
 
@@ -747,12 +715,6 @@ msgid "Owner names (one per line):"
 msgstr ""
 
 msgid "Owner usage"
-msgstr ""
-
-msgid "Page"
-msgstr ""
-
-msgid "Page not found."
 msgstr ""
 
 msgid "Paid"
@@ -1040,9 +1002,6 @@ msgstr ""
 msgid "The booking form will appear here on the frontend."
 msgstr ""
 
-msgid "The chalet can accommodate a maximum of %d guests. Please reduce the number of guests."
-msgstr ""
-
 msgid "The clickable text for the {payment_twint} email link. Defaults to \"Pay with TWINT\"."
 msgstr ""
 
@@ -1054,10 +1013,10 @@ msgid_plural "The maximum stay is %d nights."
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "The page could not be converted."
+msgid "The page where guests look up, change or cancel their booking."
 msgstr ""
 
-msgid "The page where guests look up, change or cancel their booking."
+msgid "The property can accommodate a maximum of %d guests. Please reduce the number of guests."
 msgstr ""
 
 msgid "The reminder could not be sent. Check your email settings."
@@ -1082,9 +1041,6 @@ msgid "This date has already passed"
 msgstr ""
 
 msgid "This is a test email from WP Booking Simple. If you received it, your booking notifications are being delivered correctly (%s)."
-msgstr ""
-
-msgid "This page uses elements that have no block equivalent."
 msgstr ""
 
 msgid "Those dates overlap another booking."
@@ -1238,6 +1194,9 @@ msgid "calendar"
 msgstr ""
 
 msgid "e.g. Example Bank"
+msgstr ""
+
+msgid "e.g. Example Street 1, 8000 Zurich"
 msgstr ""
 
 msgid "e.g. Pay with TWINT"

@@ -65,7 +65,7 @@ class WP_Booking_Simple_Elementor_Form_Widget extends \Elementor\Widget_Base {
 	 * @return array
 	 */
 	public function get_keywords() {
-		return array( 'booking', 'reservation', 'form', 'chalet', 'calendar' );
+		return array( 'booking', 'reservation', 'form', 'holiday home', 'calendar' );
 	}
 
 	/**
@@ -335,7 +335,7 @@ class WP_Booking_Simple_Elementor_Calendar_Widget extends \Elementor\Widget_Base
 	 * @return array
 	 */
 	public function get_keywords() {
-		return array( 'booking', 'calendar', 'availability', 'chalet' );
+		return array( 'booking', 'calendar', 'availability', 'holiday home' );
 	}
 
 	/**
@@ -378,8 +378,8 @@ class WP_Booking_Simple_Elementor_Calendar_Widget extends \Elementor\Widget_Base
 				'label'     => __( 'Accent color', 'wp-booking-simple' ),
 				'type'      => \Elementor\Controls_Manager::COLOR,
 				'selectors' => array(
-					'{{WRAPPER}} .wpbs-calendar-shortcode .fc-button'                            => 'background-color: {{VALUE}}; border-color: {{VALUE}};',
-					'{{WRAPPER}} .wpbs-calendar-shortcode .fc-button:hover'                      => 'background-color: {{VALUE}}; border-color: {{VALUE}};',
+					'{{WRAPPER}} .wpbs-calendar-shortcode .fc-button'                            => 'color: {{VALUE}}; border-color: {{VALUE}};',
+					'{{WRAPPER}} .wpbs-calendar-shortcode .fc-button:hover'                      => 'color: {{VALUE}}; border-color: {{VALUE}};',
 					'{{WRAPPER}} .wpbs-calendar-shortcode .fc-col-header-cell-cushion'           => 'color: {{VALUE}} !important;',
 					'{{WRAPPER}} .wpbs-calendar-shortcode .fc-day-today .fc-daygrid-day-number'  => 'color: {{VALUE}} !important;',
 					'{{WRAPPER}} .wpbs-calendar-shortcode .wpbs-selected-edge'                   => 'background-color: {{VALUE}} !important;',

@@ -349,7 +349,8 @@
 			locale: (cfg.locale || 'en'),
 			validRange: validRange,
 			firstDay: isNaN(firstDay) ? 1 : firstDay,
-			headerToolbar: { left: 'prev,next', center: 'title', right: '' },
+			titleFormat: { month: window.innerWidth < 600 ? 'short' : 'long', year: 'numeric' },
+			headerToolbar: { left: 'prev', center: 'title', right: 'next' },
 			height: 'auto',
 			events: function(fetchInfo, successCallback, failureCallback) {
 				$.ajax({

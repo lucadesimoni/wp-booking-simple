@@ -247,7 +247,7 @@ class WP_Booking_Simple_Frontend {
 		<div class="wpbs-booking-form-wrapper">
 			<h2 class="wpbs-form-title"><?php echo esc_html( $atts['title'] ); ?></h2>
 			<form id="wpbs-booking-form" class="wpbs-booking-form">
-				<div class="wpbs-form-row">
+				<div class="wpbs-form-row wpbs-form-row-pair">
 					<div class="wpbs-form-group">
 						<label for="wpbs-check-in"><?php esc_html_e( 'Check-in', 'wp-booking-simple' ); ?></label>
 						<input type="text" id="wpbs-check-in" name="check_in" class="wpbs-date-input" placeholder="<?php esc_attr_e( 'Select a date', 'wp-booking-simple' ); ?>" required readonly />
@@ -258,7 +258,7 @@ class WP_Booking_Simple_Frontend {
 					</div>
 				</div>
 
-				<div class="wpbs-form-row">
+				<div class="wpbs-form-row wpbs-form-row-pair">
 					<div class="wpbs-form-group<?php echo $show_kids ? '' : ' wpbs-form-group-full'; ?>">
 						<label for="wpbs-adults"><?php esc_html_e( 'Adults', 'wp-booking-simple' ); ?></label>
 						<input type="number" id="wpbs-adults" name="adults" min="1" value="<?php echo esc_attr( $default_adults ); ?>" required />
@@ -272,36 +272,30 @@ class WP_Booking_Simple_Frontend {
 				</div>
 
 				<div class="wpbs-form-row">
-					<div class="wpbs-form-group wpbs-form-group-full">
+					<div class="wpbs-form-group<?php echo $show_last_name ? '' : ' wpbs-form-group-full'; ?>">
 						<label for="wpbs-first-name"><?php esc_html_e( 'First Name', 'wp-booking-simple' ); ?></label>
-						<input type="text" id="wpbs-first-name" name="first_name" required />
+						<input type="text" id="wpbs-first-name" name="first_name" autocomplete="given-name" required />
 					</div>
-				</div>
-
-				<?php if ( $show_last_name ) : ?>
-				<div class="wpbs-form-row">
-					<div class="wpbs-form-group wpbs-form-group-full">
+					<?php if ( $show_last_name ) : ?>
+					<div class="wpbs-form-group">
 						<label for="wpbs-last-name"><?php esc_html_e( 'Last Name', 'wp-booking-simple' ); ?></label>
-						<input type="text" id="wpbs-last-name" name="last_name" required />
+						<input type="text" id="wpbs-last-name" name="last_name" autocomplete="family-name" required />
 					</div>
+					<?php endif; ?>
 				</div>
-				<?php endif; ?>
 
 				<div class="wpbs-form-row">
-					<div class="wpbs-form-group wpbs-form-group-full">
+					<div class="wpbs-form-group<?php echo $show_phone ? '' : ' wpbs-form-group-full'; ?>">
 						<label for="wpbs-email"><?php esc_html_e( 'Email', 'wp-booking-simple' ); ?></label>
-						<input type="email" id="wpbs-email" name="email" required />
+						<input type="email" id="wpbs-email" name="email" autocomplete="email" required />
 					</div>
-				</div>
-
-				<?php if ( $show_phone ) : ?>
-				<div class="wpbs-form-row">
-					<div class="wpbs-form-group wpbs-form-group-full">
+					<?php if ( $show_phone ) : ?>
+					<div class="wpbs-form-group">
 						<label for="wpbs-phone"><?php esc_html_e( 'Phone', 'wp-booking-simple' ); ?></label>
-						<input type="tel" id="wpbs-phone" name="phone" <?php echo $require_phone ? 'required' : ''; ?> />
+						<input type="tel" id="wpbs-phone" name="phone" autocomplete="tel" <?php echo $require_phone ? 'required' : ''; ?> />
 					</div>
+					<?php endif; ?>
 				</div>
-				<?php endif; ?>
 
 				<?php if ( $show_owner ) : ?>
 				<div class="wpbs-form-row">
@@ -506,7 +500,7 @@ class WP_Booking_Simple_Frontend {
 		$dropdown        = in_array( strtolower( (string) $atts['dropdown'] ), array( 'yes', '1', 'true' ), true );
 		$history         = (int) $atts['history'];
 		$legend_side     = 'side' === $atts['legend_position'];
-		$wrapper_classes = 'wpbs-calendar-shortcode-wrapper' . ( $show_legend && $legend_side ? ' wpbs-legend-side' : '' );
+		$wrapper_classes = 'wpbs-calendar-shortcode-wrapper' . ( $show_legend && $legend_side ? ' wpbs-legend-side' : '' ) . ( $months > 1 ? ' wpbs-calendar-wide' : '' );
 
 		$cal_id = wp_unique_id( 'wpbs-calendar-' );
 

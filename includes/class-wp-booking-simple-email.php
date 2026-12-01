@@ -181,7 +181,7 @@ class WP_Booking_Simple_Email {
 		$message = $this->wrap_email( __( 'Booking Confirmation', 'wp-booking-simple' ), $body );
 
 		$attachments = $this->build_ics_attachment( $booking );
-		$result      = wp_mail( $to, $subject, $message, $this->mail_headers(), $attachments );
+		$result      = $this->deliver( $to, $subject, $message, $attachments );
 		$this->cleanup_attachments( $attachments );
 
 		// Send admin notification.
@@ -209,8 +209,38 @@ class WP_Booking_Simple_Email {
 		$message = $this->wrap_email( __( 'New Booking Received', 'wp-booking-simple' ), $body );
 
 		$attachments = $this->build_ics_attachment( $booking );
-		$result      = wp_mail( $to, $subject, $message, $this->mail_headers(), $attachments );
+		$result      = $this->deliver( $to, $subject, $message, $attachments );
 		$this->cleanup_attachments( $attachments );
+
+		return $result;
+	}
+
+	/**
+	 * Send an HTML email with a plain-text alternative.
+	 *
+	 * Mail clients that cannot (or prefer not to) show HTML get a readable
+	 * text version, and spam filters rate a multipart message better.
+	 *
+	 * @param string   $to          Recipient.
+	 * @param string   $subject     Subject.
+	 * @param string   $message     HTML body.
+	 * @param string[] $attachments Attachment paths.
+	 * @return bool
+	 */
+	private function deliver( $to, $subject, $message, $attachments = array() ) {
+		$alt = static function ( $phpmailer ) use ( $message ) {
+			$text = preg_replace( '#<(style|head|title)[^>]*>.*?</\1>#is', '', $message );
+			$text = preg_replace( '#</t[dh]>#i', ' ', $text );
+			$text = preg_replace( '#</(p|div|tr|h[1-6]|li|table)>|<br\s*/?>#i', "\n", $text );
+			$text = preg_replace( '#<a\s[^>]*href="([^"]+)"[^>]*>(.*?)</a>#is', '$2 ($1)', $text );
+			$text = html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES, 'UTF-8' );
+			$text = preg_replace( "/[ \t]+/", ' ', $text );
+			$phpmailer->AltBody = trim( preg_replace( "/\n\s*\n+/", "\n\n", $text ) );
+		};
+
+		add_action( 'phpmailer_init', $alt );
+		$result = wp_mail( $to, $subject, $message, $this->mail_headers(), $attachments );
+		remove_action( 'phpmailer_init', $alt );
 
 		return $result;
 	}
@@ -960,7 +990,7 @@ class WP_Booking_Simple_Email {
 		$message = $this->wrap_email( __( 'Booking Cancelled', 'wp-booking-simple' ), $body );
 
 		$attachments = $this->build_ics_attachment( $booking, true );
-		$result      = wp_mail( $to, $subject, $message, $this->mail_headers(), $attachments );
+		$result      = $this->deliver( $to, $subject, $message, $attachments );
 		$this->cleanup_attachments( $attachments );
 
 		return $result;
@@ -978,7 +1008,7 @@ class WP_Booking_Simple_Email {
 		$body    = $this->compose_body( 'reminder', $this->default_reminder_body(), $booking );
 		$message = $this->wrap_email( __( 'Payment Reminder', 'wp-booking-simple' ), $body );
 
-		return wp_mail( $to, $subject, $message, $this->mail_headers() );
+		return $this->deliver( $to, $subject, $message );
 	}
 
 }

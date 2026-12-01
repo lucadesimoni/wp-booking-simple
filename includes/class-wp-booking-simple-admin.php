@@ -347,7 +347,7 @@ class WP_Booking_Simple_Admin {
 			</div>
 
 			<?php if ( $next_in ) : ?>
-				<p class="description" style="margin:4px 0 12px;">
+				<p class="description wpbs-intro">
 					<?php
 					/* translators: %s: formatted date of the next check-in */
 					printf( esc_html__( 'Next check-in: %s', 'wp-booking-simple' ), '<strong>' . esc_html( date_i18n( get_option( 'date_format' ), strtotime( $next_in ) ) ) . '</strong>' );
@@ -356,9 +356,9 @@ class WP_Booking_Simple_Admin {
 			<?php endif; ?>
 
 			<div class="wpbs-calendar-legend">
-				<span><span class="wpbs-legend-dot" style="background:#ff9800;"></span><?php esc_html_e( 'Pending', 'wp-booking-simple' ); ?></span>
-				<span><span class="wpbs-legend-dot" style="background:#4caf50;"></span><?php esc_html_e( 'Confirmed', 'wp-booking-simple' ); ?></span>
-				<span><span class="wpbs-legend-dot" style="background:#f44336;"></span><?php esc_html_e( 'Cancelled', 'wp-booking-simple' ); ?></span>
+				<span><span class="wpbs-legend-dot wpbs-dot-pending"></span><?php esc_html_e( 'Pending', 'wp-booking-simple' ); ?></span>
+				<span><span class="wpbs-legend-dot wpbs-dot-confirmed"></span><?php esc_html_e( 'Confirmed', 'wp-booking-simple' ); ?></span>
+				<span><span class="wpbs-legend-dot wpbs-dot-cancelled"></span><?php esc_html_e( 'Cancelled', 'wp-booking-simple' ); ?></span>
 				<span class="description"><?php esc_html_e( 'Click an entry for details.', 'wp-booking-simple' ); ?></span>
 			</div>
 
@@ -684,7 +684,7 @@ class WP_Booking_Simple_Admin {
 						<?php endforeach; ?>
 					<?php endif; ?>
 
-					<h2 style="margin-top:24px;"><?php esc_html_e( 'Payments by method', 'wp-booking-simple' ); ?></h2>
+					<h2 class="wpbs-dash-subhead"><?php esc_html_e( 'Payments by method', 'wp-booking-simple' ); ?></h2>
 					<?php if ( empty( $stats['by_method'] ) ) : ?>
 						<p class="description"><?php esc_html_e( 'No payments recorded yet.', 'wp-booking-simple' ); ?></p>
 					<?php else : ?>
@@ -716,7 +716,7 @@ class WP_Booking_Simple_Admin {
 						<?php endforeach; ?>
 					<?php endif; ?>
 
-					<h2 style="margin-top:24px;"><?php esc_html_e( 'Other', 'wp-booking-simple' ); ?></h2>
+					<h2 class="wpbs-dash-subhead"><?php esc_html_e( 'Other', 'wp-booking-simple' ); ?></h2>
 					<ul class="wpbs-dash-list">
 						<li><?php echo esc_html( sprintf( /* translators: %d count */ __( 'Adults: %d', 'wp-booking-simple' ), $t['adults'] ) ); ?></li>
 						<li><?php echo esc_html( sprintf( /* translators: %d count */ __( 'Kids: %d', 'wp-booking-simple' ), $t['kids'] ) ); ?></li>
@@ -904,7 +904,7 @@ class WP_Booking_Simple_Admin {
 			} elseif ( $max_advance_days > 0 && $max_advance_days < $min_advance_days ) {
 				echo '<div class="notice notice-error"><p>' . esc_html__( 'Maximum advance days cannot be less than minimum advance days.', 'wp-booking-simple' ) . '</p></div>';
 			} elseif ( $default_adults + $default_kids > $chalet_capacity ) {
-				echo '<div class="notice notice-error"><p>' . esc_html__( 'Default guests cannot exceed the chalet capacity.', 'wp-booking-simple' ) . '</p></div>';
+				echo '<div class="notice notice-error"><p>' . esc_html__( 'Default guests cannot exceed the maximum capacity.', 'wp-booking-simple' ) . '</p></div>';
 			} elseif ( $smtp_enabled && '' === $smtp_host ) {
 				echo '<div class="notice notice-error"><p>' . esc_html__( 'Please enter an SMTP host (e.g. smtp.gmail.com) to enable SMTP delivery.', 'wp-booking-simple' ) . '</p></div>';
 			} elseif ( $qr_enabled && ! WP_Booking_Simple_Helpers::is_valid_ch_iban( $qr_iban ) ) {
@@ -1037,7 +1037,7 @@ class WP_Booking_Simple_Admin {
 						<label for="wpbsl_event_location"><?php esc_html_e( 'Address in calendar entries', 'wp-booking-simple' ); ?></label>
 					</th>
 					<td>
-						<input type="text" id="wpbsl_event_location" name="wpbsl_event_location" value="<?php echo esc_attr( get_option( 'wpbsl_event_location', '' ) ); ?>" class="regular-text" placeholder="Eggliweg 3, 6390 Engelberg" />
+						<input type="text" id="wpbsl_event_location" name="wpbsl_event_location" value="<?php echo esc_attr( get_option( 'wpbsl_event_location', '' ) ); ?>" class="regular-text" placeholder="<?php esc_attr_e( 'e.g. Example Street 1, 8000 Zurich', 'wp-booking-simple' ); ?>" />
 						<p class="description"><?php esc_html_e( 'Shown as the location of the calendar file (.ics) attached to booking emails.', 'wp-booking-simple' ); ?></p>
 					</td>
 				</tr>
@@ -1052,7 +1052,7 @@ class WP_Booking_Simple_Admin {
 				</tr>
 				<tr>
 					<th scope="row">
-						<label for="wpbsl_chalet_capacity"><?php esc_html_e( 'Chalet Maximum Capacity', 'wp-booking-simple' ); ?></label>
+						<label for="wpbsl_chalet_capacity"><?php esc_html_e( 'Maximum capacity (guests)', 'wp-booking-simple' ); ?></label>
 					</th>
 					<td>
 						<input type="number" id="wpbsl_chalet_capacity" name="wpbsl_chalet_capacity" value="<?php echo esc_attr( get_option( 'wpbsl_chalet_capacity', 10 ) ); ?>" min="1" class="regular-text" />
@@ -1062,7 +1062,7 @@ class WP_Booking_Simple_Admin {
 			</table>
 
 			<h2 class="title"><?php esc_html_e( 'TWINT / QR-bill Payments', 'wp-booking-simple' ); ?></h2>
-			<p class="description" style="max-width:640px;">
+			<p class="description wpbs-intro">
 				<?php esc_html_e( 'Show a Swiss QR-bill on the guest\'s booking-management page so they can pay the outstanding balance by scanning it with TWINT or any Swiss banking app. This is free — it only needs your IBAN, with no merchant account or transaction fees.', 'wp-booking-simple' ); ?>
 			</p>
 			<table class="form-table">
@@ -1224,7 +1224,7 @@ class WP_Booking_Simple_Admin {
 							<input type="checkbox" name="wpbsl_show_owner" value="1" <?php checked( 1, (int) get_option( 'wpbsl_show_owner', 1 ) ); ?> />
 							<?php esc_html_e( 'Show an "Owner" dropdown on the booking form.', 'wp-booking-simple' ); ?>
 						</label>
-						<p style="margin-top:8px;">
+						<p class="wpbs-field-note">
 							<label for="wpbsl_owners"><?php esc_html_e( 'Owner names (one per line):', 'wp-booking-simple' ); ?></label><br />
 							<textarea id="wpbsl_owners" name="wpbsl_owners" rows="4" class="large-text code" placeholder="Anna&#10;Marco"><?php echo esc_textarea( get_option( 'wpbsl_owners', '' ) ); ?></textarea>
 						</p>
@@ -1257,7 +1257,7 @@ class WP_Booking_Simple_Admin {
 
 			<div class="wpbs-tab-panel<?php echo 'email' === $active ? ' is-active' : ''; ?>" data-tab="email">
 			<h2 class="title"><?php esc_html_e( 'Email Delivery (SMTP)', 'wp-booking-simple' ); ?></h2>
-			<p class="description" style="max-width:640px;">
+			<p class="description wpbs-intro">
 				<?php esc_html_e( 'Booking confirmation and notification emails are sent automatically through WordPress. By default WordPress uses your server\'s mail, which is often unreliable. Enable SMTP below to send through a real mailbox such as Gmail / Google Workspace for dependable delivery.', 'wp-booking-simple' ); ?>
 			</p>
 			<table class="form-table">
@@ -1320,7 +1320,7 @@ class WP_Booking_Simple_Admin {
 					<td>
 						<input type="email" id="wpbsl_test_email_to" value="<?php echo esc_attr( get_option( 'admin_email' ) ); ?>" class="regular-text" />
 						<button type="button" class="button button-secondary" id="wpbs-send-test-email" data-nonce="<?php echo esc_attr( wp_create_nonce( 'wp-booking-simple-admin' ) ); ?>"><?php esc_html_e( 'Send Test Email', 'wp-booking-simple' ); ?></button>
-						<span id="wpbs-test-email-result" style="margin-left:10px;font-weight:600;"></span>
+						<span id="wpbs-test-email-result" class="wpbs-inline-msg"></span>
 					</td>
 				</tr>
 			</table>
@@ -1335,10 +1335,10 @@ class WP_Booking_Simple_Admin {
 			};
 			?>
 			<div class="wpbs-tab-panel<?php echo 'templates' === $active ? ' is-active' : ''; ?>" data-tab="templates">
-			<p class="description" style="max-width:640px;">
+			<p class="description wpbs-intro">
 				<?php esc_html_e( 'Customise the wording of the automatic emails. Clear a field and save to restore its default. You can use these merge tags, which are replaced with each booking\'s details:', 'wp-booking-simple' ); ?>
 			</p>
-			<p class="description" style="max-width:760px;">
+			<p class="description wpbs-intro wpbs-merge-tags">
 				<code>{site_name}</code> <code>{guest_name}</code> <code>{first_name}</code> <code>{last_name}</code> <code>{guest_email}</code> <code>{guest_phone}</code> <code>{check_in}</code> <code>{check_out}</code> <code>{adults}</code> <code>{kids}</code> <code>{guests}</code> <code>{total_price}</code> <code>{status}</code> <code>{owner}</code> <code>{visitors_welcome}</code> <code>{payment_status}</code> <code>{payment_method}</code> <code>{amount_paid}</code> <code>{amount_due}</code> <code>{notes}</code> <code>{booking_details}</code> <code>{payment_info}</code> <code>{payment_account}</code> <code>{payment_bank}</code> <code>{payment_iban}</code> <code>{payment_twint}</code> <code>{manage_link}</code> <code>{manage_url}</code> <code>{admin_link}</code>
 			</p>
 			<?php
@@ -1433,14 +1433,14 @@ Herzliche Grüsse
 				);
 			}
 			?>
-			<p style="background:#f6f7f7;border:1px solid #dcdcde;border-radius:4px;padding:12px 16px;max-width:760px;">
+			<p class="wpbs-starter">
 				<button type="button" class="button button-secondary" id="wpbs-insert-de" data-templates="<?php echo esc_attr( base64_encode( wp_json_encode( $de_starters ) ) ); ?>"><?php esc_html_e( 'Insert German starter templates', 'wp-booking-simple' ); ?></button>
-				<span class="description" style="margin-left:8px;"><?php esc_html_e( 'Fills the guest confirmation, cancellation and payment-reminder emails with ready-made German text (used as the fallback body — you can still edit it). Then click Save Settings.', 'wp-booking-simple' ); ?></span>
-				<span id="wpbs-insert-de-msg" style="margin-left:8px;font-weight:600;"></span>
+				<span class="description wpbs-inline-note"><?php esc_html_e( 'Fills the guest confirmation, cancellation and payment-reminder emails with ready-made German text (used as the fallback body — you can still edit it). Then click Save Settings.', 'wp-booking-simple' ); ?></span>
+				<span id="wpbs-insert-de-msg" class="wpbs-inline-msg"></span>
 			</p>
 			<table class="form-table">
 				<tr>
-					<th scope="row" colspan="2" style="padding-bottom:0;"><h3 style="margin:0;"><?php esc_html_e( 'Guest Confirmation', 'wp-booking-simple' ); ?></h3></th>
+					<th scope="row" colspan="2" class="wpbs-email-heading"><h3><?php esc_html_e( 'Guest Confirmation', 'wp-booking-simple' ); ?></h3></th>
 				</tr>
 				<tr>
 					<th scope="row"><label for="wpbsl_email_confirmation_subject"><?php esc_html_e( 'Subject', 'wp-booking-simple' ); ?></label></th>
@@ -1462,7 +1462,7 @@ Herzliche Grüsse
 				</tr>
 
 				<tr>
-					<th scope="row" colspan="2" style="padding-bottom:0;"><h3 style="margin:0;"><?php esc_html_e( 'Guest Cancellation', 'wp-booking-simple' ); ?></h3></th>
+					<th scope="row" colspan="2" class="wpbs-email-heading"><h3><?php esc_html_e( 'Guest Cancellation', 'wp-booking-simple' ); ?></h3></th>
 				</tr>
 				<tr>
 					<th scope="row"><label for="wpbsl_email_cancellation_subject"><?php esc_html_e( 'Subject', 'wp-booking-simple' ); ?></label></th>
@@ -1484,7 +1484,7 @@ Herzliche Grüsse
 				</tr>
 
 				<tr>
-					<th scope="row" colspan="2" style="padding-bottom:0;"><h3 style="margin:0;"><?php esc_html_e( 'Payment Reminder', 'wp-booking-simple' ); ?></h3></th>
+					<th scope="row" colspan="2" class="wpbs-email-heading"><h3><?php esc_html_e( 'Payment Reminder', 'wp-booking-simple' ); ?></h3></th>
 				</tr>
 				<tr>
 					<th scope="row"><label for="wpbsl_email_reminder_subject"><?php esc_html_e( 'Subject', 'wp-booking-simple' ); ?></label></th>
@@ -1506,7 +1506,7 @@ Herzliche Grüsse
 				</tr>
 
 				<tr>
-					<th scope="row" colspan="2" style="padding-bottom:0;"><h3 style="margin:0;"><?php esc_html_e( 'Admin Notification', 'wp-booking-simple' ); ?></h3></th>
+					<th scope="row" colspan="2" class="wpbs-email-heading"><h3><?php esc_html_e( 'Admin Notification', 'wp-booking-simple' ); ?></h3></th>
 				</tr>
 				<tr>
 					<th scope="row"><label for="wpbsl_email_admin_subject"><?php esc_html_e( 'Subject', 'wp-booking-simple' ); ?></label></th>

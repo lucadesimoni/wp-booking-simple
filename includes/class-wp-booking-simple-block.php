@@ -129,7 +129,7 @@ class WP_Booking_Simple_Block {
 			'description'     => __( 'Show a monthly availability calendar.', 'wp-booking-simple' ),
 			'category'        => 'wp-booking-simple',
 			'icon'            => 'calendar-alt',
-			'keywords'        => array( 'booking', 'calendar', 'availability', 'chalet' ),
+			'keywords'        => array( 'booking', 'calendar', 'availability', 'holiday home' ),
 			'render_callback' => $this->guarded( 'render_calendar_block' ),
 			'attributes'      => array(
 				'anchor'      => array( 'type' => 'string' ),
@@ -148,7 +148,7 @@ class WP_Booking_Simple_Block {
 			'description'     => __( 'Show the booking form with live price and availability.', 'wp-booking-simple' ),
 			'category'        => 'wp-booking-simple',
 			'icon'            => 'calendar',
-			'keywords'        => array( 'booking', 'reservation', 'form', 'chalet' ),
+			'keywords'        => array( 'booking', 'reservation', 'form', 'holiday home' ),
 			'render_callback' => $this->guarded( 'render_form_block' ),
 			'attributes'      => array(
 				'anchor'        => array( 'type' => 'string' ),
@@ -206,8 +206,8 @@ class WP_Booking_Simple_Block {
 
 		$rules = array();
 		if ( '' !== $accent ) {
-			$rules[] = '.wpbs-calendar-shortcode .fc-button{background-color:' . $accent . ';border-color:' . $accent . '}';
-			$rules[] = '.wpbs-calendar-shortcode .fc-button:hover{background-color:' . $accent . ';border-color:' . $accent . '}';
+			$rules[] = '.wpbs-calendar-shortcode .fc-button{color:' . $accent . ';border-color:' . $accent . '}';
+			$rules[] = '.wpbs-calendar-shortcode .fc-button:hover{color:' . $accent . ';border-color:' . $accent . '}';
 			$rules[] = '.wpbs-calendar-shortcode .fc-col-header-cell-cushion{color:' . $accent . ' !important}';
 			$rules[] = '.wpbs-calendar-shortcode .fc-day-today .fc-daygrid-day-number{color:' . $accent . ' !important}';
 			$rules[] = '.wpbs-calendar-shortcode .wpbs-selected-edge{background-color:' . $accent . ' !important}';

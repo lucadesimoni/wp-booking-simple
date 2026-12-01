@@ -100,7 +100,7 @@ class WP_Booking_Simple_Ajax {
 				array(
 					'message' => sprintf(
 						/* translators: %d: Maximum capacity */
-						__( 'The chalet can accommodate a maximum of %d guests. Please reduce the number of guests.', 'wp-booking-simple' ),
+						__( 'The property can accommodate a maximum of %d guests. Please reduce the number of guests.', 'wp-booking-simple' ),
 						$max_capacity
 					),
 				)
@@ -208,7 +208,7 @@ class WP_Booking_Simple_Ajax {
 				array(
 					'message' => sprintf(
 						/* translators: %d: Maximum capacity */
-						__( 'The chalet can accommodate a maximum of %d guests. Please reduce the number of guests.', 'wp-booking-simple' ),
+						__( 'The property can accommodate a maximum of %d guests. Please reduce the number of guests.', 'wp-booking-simple' ),
 						$max_capacity
 					),
 				)
