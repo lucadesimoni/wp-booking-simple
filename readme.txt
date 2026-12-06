@@ -149,6 +149,7 @@ your site:
 
 = 1.29.2 =
 * 2026-12-01
+* Tweak: plugin author is now Outthinkx Communities.
 * New: "Theme colors" also follows Astra's heading and body sizes, weight and
   text colour.
 * Fix: with the legend beside the calendar, the month dropdown no longer squeezes

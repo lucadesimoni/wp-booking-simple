@@ -4,7 +4,7 @@
  * Version: 1.29.2
  * Plugin URI: https://github.com/lucadesimoni/wp-booking-simple
  * Description: A simple and modern booking system for WordPress with calendar management, email notifications, and price calculations.
- * Author: Outthinkx Club
+ * Author: Outthinkx Communities
  * Author URI: https://github.com/lucadesimoni
  * Requires at least: 6.5
  * Tested up to: 7.1
@@ -16,7 +16,7 @@
  * Domain Path: /lang/
  *
  * @package WordPress
- * @author Outthinkx Club
+ * @author Outthinkx Communities
  * @since 1.0.0
  */
 
