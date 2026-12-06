@@ -142,6 +142,36 @@ class WP_Booking_Simple_Theme {
 	}
 
 	/**
+	 * One device's value of an Astra responsive typography size as a CSS
+	 * length (e.g. "30px"), or '' when unset.
+	 *
+	 * @param string $key    Astra option key, e.g. "font-size-h2".
+	 * @param string $device desktop|tablet|mobile.
+	 * @return string
+	 */
+	private static function astra_font_size( $key, $device = 'desktop' ) {
+		$size = self::astra_option( $key );
+		if ( ! is_array( $size ) || ! isset( $size[ $device ] ) || ! is_numeric( $size[ $device ] ) || 0 >= (float) $size[ $device ] ) {
+			return '';
+		}
+		$unit = isset( $size[ $device . '-unit' ] ) && in_array( $size[ $device . '-unit' ], array( 'px', 'em', 'rem', '%' ), true ) ? $size[ $device . '-unit' ] : 'px';
+
+		return ( 0 + $size[ $device ] ) . $unit;
+	}
+
+	/**
+	 * A plain Astra typography value (weight, line height), sanitised, or ''.
+	 *
+	 * @param string $key Astra option key.
+	 * @return string
+	 */
+	private static function astra_text_value( $key ) {
+		$value = self::astra_option( $key );
+
+		return ( is_string( $value ) || is_numeric( $value ) ) && preg_match( '/^[0-9a-z.]+$/i', (string) $value ) ? (string) $value : '';
+	}
+
+	/**
 	 * The heading font stack set in Astra, or '' when it inherits.
 	 *
 	 * @return string
@@ -176,6 +206,8 @@ class WP_Booking_Simple_Theme {
 			'--wpbs-button-bg-hover' => 'var(--wpbs-primary-dark)',
 			'--wpbs-heading-color'   => 'var(--ast-global-color-2, var(--wp--preset--color--contrast, inherit))',
 			'--wpbs-heading-font'    => 'var(--e-global-typography-primary-font-family, inherit)',
+			'--wpbs-text'            => 'var(--ast-global-color-3, inherit)',
+			'--wpbs-surface-alt'     => 'var(--ast-global-color-5, #f7f6f4)',
 		);
 
 		// Astra's Customizer button settings, when set.
@@ -185,6 +217,10 @@ class WP_Booking_Simple_Theme {
 			'--wpbs-button-color'    => self::sanitize_color( self::astra_option( 'button-color' ) ),
 			'--wpbs-button-radius'   => self::astra_button_radius(),
 			'--wpbs-heading-font'    => self::astra_heading_font(),
+			'--wpbs-font-size'       => self::astra_font_size( 'font-size-body' ),
+			'--wpbs-title-size'      => self::astra_font_size( 'font-size-h2' ),
+			'--wpbs-title-weight'    => self::astra_text_value( 'headings-font-weight' ),
+			'--wpbs-title-lh'        => self::astra_text_value( 'headings-line-height' ),
 		);
 		foreach ( $astra as $prop => $value ) {
 			if ( '' !== $value ) {
@@ -203,6 +239,29 @@ class WP_Booking_Simple_Theme {
 		foreach ( $vars as $prop => $value ) {
 			$css .= $prop . ':' . $value . ';';
 		}
-		return 'body{' . $css . '}';
+		$out = 'body{' . $css . '}';
+
+		// Astra's tablet and mobile sizes, at Astra's own breakpoints.
+		$responsive = array(
+			'tablet' => '(max-width:921px)',
+			'mobile' => '(max-width:544px)',
+		);
+		foreach ( $responsive as $device => $query ) {
+			$rules = '';
+			foreach ( array(
+				'--wpbs-font-size'  => 'font-size-body',
+				'--wpbs-title-size' => 'font-size-h2',
+			) as $prop => $key ) {
+				$size = self::astra_font_size( $key, $device );
+				if ( '' !== $size ) {
+					$rules .= $prop . ':' . $size . ';';
+				}
+			}
+			if ( '' !== $rules ) {
+				$out .= '@media ' . $query . '{body{' . $rules . '}}';
+			}
+		}
+
+		return $out;
 	}
 }
