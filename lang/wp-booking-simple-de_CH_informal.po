@@ -633,6 +633,9 @@ msgstr "Mindestvorlaufzeit (Tage)"
 msgid "Minimum Stay (nights)"
 msgstr "Mindestaufenthalt (Nächte)"
 
+msgid "Months shown:"
+msgstr "Angezeigte Monate:"
+
 msgid "N/A"
 msgstr "k. A."
 
@@ -930,6 +933,12 @@ msgstr "Zeigt einen Monatskalender mit der Verfügbarkeit."
 msgid "Show an \"Owner\" dropdown on the booking form."
 msgstr "Ein Dropdown „Eigentümer“ im Buchungsformular anzeigen."
 
+msgid "Show legend"
+msgstr "Legende anzeigen"
+
+msgid "Show month dropdown"
+msgstr "Monatsauswahl anzeigen"
+
 msgid "Show the booking form with live price and availability."
 msgstr "Zeigt das Buchungsformular mit Live-Preis und Verfügbarkeit."
 
@@ -1105,6 +1114,9 @@ msgstr "Buchung ändern"
 
 msgid "Update booking settings"
 msgstr "Buchungseinstellungen ändern"
+
+msgid "Use 1 in narrow sidebars."
+msgstr "In schmalen Seitenleisten 1 verwenden."
 
 msgid "Use a username and password to authenticate (required for Gmail)."
 msgstr "Benutzername und Passwort zur Authentifizierung verwenden (für Gmail erforderlich)."

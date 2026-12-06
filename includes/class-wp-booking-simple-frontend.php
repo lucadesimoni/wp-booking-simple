@@ -489,6 +489,7 @@ class WP_Booking_Simple_Frontend {
 				'first_day'       => 1,
 				'dropdown'        => 'no',
 				'history'         => -1,
+				'card'            => 'yes',
 			),
 			$atts,
 			'wp_booking_calendar_simple'
@@ -500,7 +501,7 @@ class WP_Booking_Simple_Frontend {
 		$dropdown        = in_array( strtolower( (string) $atts['dropdown'] ), array( 'yes', '1', 'true' ), true );
 		$history         = (int) $atts['history'];
 		$legend_side     = 'side' === $atts['legend_position'];
-		$wrapper_classes = 'wpbs-calendar-shortcode-wrapper' . ( $show_legend && $legend_side ? ' wpbs-legend-side' : '' ) . ( $months > 1 ? ' wpbs-calendar-wide' : '' );
+		$wrapper_classes = 'wpbs-calendar-shortcode-wrapper' . ( $show_legend && $legend_side ? ' wpbs-legend-side' : '' ) . ( $months > 1 ? ' wpbs-calendar-wide' : '' ) . ( in_array( strtolower( (string) $atts['card'] ), array( 'no', '0', 'false' ), true ) ? ' wpbs-calendar-plain' : '' );
 
 		$cal_id = wp_unique_id( 'wpbs-calendar-' );
 

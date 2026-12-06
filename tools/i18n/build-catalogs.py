@@ -33,6 +33,10 @@ DOMAIN = "wp-booking-simple"
 from informal import INFORMAL  # noqa: E402
 
 NEW_TRANSLATIONS = {
+    "Months shown:": "Angezeigte Monate:",
+    "Use 1 in narrow sidebars.": "In schmalen Seitenleisten 1 verwenden.",
+    "Show legend": "Legende anzeigen",
+    "Show month dropdown": "Monatsauswahl anzeigen",
     "Maximum capacity (guests)": "Maximale Kapazität (Gäste)",
     "Default guests cannot exceed the maximum capacity.": "Die Standardanzahl Gäste darf die maximale Kapazität nicht überschreiten.",
     "The property can accommodate a maximum of %d guests. Please reduce the number of guests.": "Die Unterkunft bietet Platz für maximal %d Gäste. Bitte reduzieren Sie die Anzahl der Gäste.",
