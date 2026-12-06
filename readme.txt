@@ -4,7 +4,7 @@ Tags: booking, calendar, reservation, booking-system
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 1.29.2
+Stable tag: 1.29.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -146,6 +146,11 @@ your site:
   configure under Settings > Email. The SMTP password is stored encrypted.
 
 == Changelog ==
+
+= 1.29.3 =
+* 2026-12-06
+* Tweak: the Booking Calendar widget no longer draws a second card inside the
+  sidebar, and its settings form gains months shown, legend and month dropdown.
 
 = 1.29.2 =
 * 2026-12-01

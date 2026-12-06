@@ -1,5 +1,8 @@
 *** WP Booking Simple Changelog ***
 
+2026.12.06 - version 1.29.3
+ * Tweak - Booking Calendar widget: inside a widget area the calendar no longer draws a second card (border, shadow, padding) within the sidebar's own, and the widget settings gain "Months shown" (1 or 2), "Show legend" and "Show month dropdown". New calendar attribute card="no" for the same plain look anywhere.
+
 2026.12.01 - version 1.29.2
  * Tweak - The plugin author is now Outthinkx Communities (plugin header).
  * New - "Theme colors" now also follows the theme's typography and text colour: with Astra, the form, calendar and manage-page titles use Astra's H2 size, weight and line height (tablet and mobile sizes at Astra's breakpoints), body text follows Astra's body size, and text and background tints use Astra's palette. Sizes inside the cards are relative (em), so they scale with the theme; inputs never drop below 16px.

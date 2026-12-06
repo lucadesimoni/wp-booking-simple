@@ -708,3 +708,14 @@
 	border-color: color-mix(in srgb, var(--wpbs-primary) 10%, transparent);
 	box-shadow: -5px 0 0 color-mix(in srgb, var(--wpbs-primary) 10%, transparent), 5px 0 0 color-mix(in srgb, var(--wpbs-primary) 10%, transparent);
 }
+
+/* Inside a widget area the sidebar already is the card: no second one. */
+.wpbs-calendar-shortcode-wrapper.wpbs-calendar-plain {
+	margin: 0;
+	padding: 0;
+	max-width: none;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+}

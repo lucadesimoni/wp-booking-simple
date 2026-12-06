@@ -633,6 +633,9 @@ msgstr ""
 msgid "Minimum Stay (nights)"
 msgstr ""
 
+msgid "Months shown:"
+msgstr ""
+
 msgid "N/A"
 msgstr ""
 
@@ -930,6 +933,12 @@ msgstr ""
 msgid "Show an \"Owner\" dropdown on the booking form."
 msgstr ""
 
+msgid "Show legend"
+msgstr ""
+
+msgid "Show month dropdown"
+msgstr ""
+
 msgid "Show the booking form with live price and availability."
 msgstr ""
 
@@ -1104,6 +1113,9 @@ msgid "Update a booking"
 msgstr ""
 
 msgid "Update booking settings"
+msgstr ""
+
+msgid "Use 1 in narrow sidebars."
 msgstr ""
 
 msgid "Use a username and password to authenticate (required for Gmail)."
