@@ -299,15 +299,15 @@ class WP_Booking_Simple_Frontend {
 
 				<?php if ( $show_owner ) : ?>
 				<div class="wpbs-form-row">
-					<div class="wpbs-form-group wpbs-form-group-full">
-						<label for="wpbs-owner"><?php esc_html_e( 'Owner', 'wp-booking-simple' ); ?></label>
-						<select id="wpbs-owner" name="owner">
-							<option value="">&mdash;</option>
-							<?php foreach ( $owners as $owner_name ) : ?>
-								<option value="<?php echo esc_attr( $owner_name ); ?>"><?php echo esc_html( $owner_name ); ?></option>
-							<?php endforeach; ?>
-						</select>
-					</div>
+					<fieldset class="wpbs-form-group wpbs-form-group-full wpbs-checkbox-group">
+						<legend><?php esc_html_e( 'Owner', 'wp-booking-simple' ); ?></legend>
+						<?php foreach ( $owners as $owner_index => $owner_name ) : ?>
+							<label class="wpbs-checkbox" for="wpbs-owner-<?php echo esc_attr( $owner_index ); ?>">
+								<input type="checkbox" id="wpbs-owner-<?php echo esc_attr( $owner_index ); ?>" name="owner[]" value="<?php echo esc_attr( $owner_name ); ?>" />
+								<span><?php echo esc_html( $owner_name ); ?></span>
+							</label>
+						<?php endforeach; ?>
+					</fieldset>
 				</div>
 				<?php endif; ?>
 
@@ -468,7 +468,7 @@ class WP_Booking_Simple_Frontend {
 			}
 		}
 
-		return array_values( array_unique( $dates ) );
+		return array_values( array_unique( array_merge( $dates, WP_Booking_Simple_Ical::blocked_dates() ) ) );
 	}
 
 	/**

@@ -655,4 +655,21 @@ class WP_Booking_Simple_Helpers {
 
 		return (bool) apply_filters( 'wp_booking_simple_informal_german', $informal );
 	}
+
+	/**
+	 * Reduce a submitted owner value to the configured names.
+	 *
+	 * Accepts an array (checkboxes) or a comma/newline separated string and
+	 * returns the allowed names in their configured order, joined by ", ".
+	 *
+	 * @param array|string $raw     Submitted value.
+	 * @param array        $allowed Configured owner names.
+	 * @return string
+	 */
+	public static function clean_owners( $raw, array $allowed ) {
+		$names = is_array( $raw ) ? $raw : preg_split( '/[,\n]+/', (string) $raw );
+		$names = array_map( 'trim', array_map( 'sanitize_text_field', (array) $names ) );
+
+		return implode( ', ', array_values( array_intersect( $allowed, $names ) ) );
+	}
 }

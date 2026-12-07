@@ -127,6 +127,10 @@ class WP_Booking_Simple {
 		// Initialize Elementor support (only does anything when Elementor is active).
 		new WP_Booking_Simple_Elementor();
 
+		// Scheduled guest emails (before arrival, before departure).
+		new WP_Booking_Simple_Scheduler();
+		new WP_Booking_Simple_Ical();
+
 		// Abilities API: lets AI tools such as WPVibe manage settings and bookings.
 		new WP_Booking_Simple_Abilities();
 
@@ -280,7 +284,7 @@ class WP_Booking_Simple {
 	 * Plugin deactivation.
 	 */
 	public function deactivate() {
-		// Clean up if needed.
+		WP_Booking_Simple_Scheduler::unschedule();
 	}
 
 	/**

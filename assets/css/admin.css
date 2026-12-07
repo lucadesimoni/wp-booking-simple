@@ -365,3 +365,7 @@
 	.wpbs-price-row .button,
 	.wpbs-modal-actions .button { width: 100%; text-align: center; }
 }
+
+/* Scheduled email settings: days / hour inputs sit on one line. */
+.wpbs-schedule-row { margin-top: 10px; }
+.wpbs-schedule-row .small-text { width: 64px; }

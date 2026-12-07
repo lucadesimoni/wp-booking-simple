@@ -412,6 +412,11 @@ class WP_Booking_Simple_Database {
 
 		$count = $wpdb->get_var( $sql );
 
+		// Events of imported calendars block dates like a booking does.
+		if ( 0 == $count && class_exists( 'WP_Booking_Simple_Ical' ) && WP_Booking_Simple_Ical::overlaps( $check_in, $check_out ) ) {
+			return false;
+		}
+
 		return $count == 0;
 	}
 

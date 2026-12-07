@@ -80,6 +80,10 @@ function add_action( $h, $cb, $p = 10, $a = 1 ) { $GLOBALS['_wpbsl_test']['actio
 function add_filter( $h, $cb, $p = 10, $a = 1 ) {}
 function add_shortcode( $t, $cb ) { $GLOBALS['_wpbsl_test']['shortcodes'][ $t ] = $cb; }
 function shortcode_exists( $t ) { return isset( $GLOBALS['_wpbsl_test']['shortcodes'][ $t ] ) && 'wpbs' !== $t; }
+if ( ! function_exists( 'sanitize_text_field' ) ) { function sanitize_text_field( $s ) { return trim( strip_tags( (string) $s ) ); } }
+if ( ! function_exists( 'wp_next_scheduled' ) ) { function wp_next_scheduled() { return 1; } }
+if ( ! function_exists( 'wp_schedule_event' ) ) { function wp_schedule_event() { return true; } }
+if ( ! function_exists( 'wp_clear_scheduled_hook' ) ) { function wp_clear_scheduled_hook() { return 0; } }
 if ( ! function_exists( 'wp_strip_all_tags' ) ) { function wp_strip_all_tags( $s ) { return strip_tags( $s ); } }
 if ( ! function_exists( 'apply_filters' ) ) { function apply_filters( $h, $v ) { return $v; } }
 if ( ! function_exists( 'sanitize_hex_color' ) ) { function sanitize_hex_color( $c ) { return preg_match( '/^#[0-9a-f]{3,6}$/i', $c ) ? $c : ''; } }
@@ -714,6 +718,48 @@ $frontend_src = file_get_contents( dirname( __DIR__, 2 ) . '/includes/class-wp-b
 check( false !== strpos( $frontend_src, "add_shortcode(\n\t\t\t'wpbs'" ), 'the [wpbs] compatibility shortcode is registered' );
 check( false !== strpos( $frontend_src, "shortcode_exists( 'wpbs' )" ), '[wpbs] compatibility is skipped while another plugin owns the tag' );
 check( false !== strpos( $frontend_src, 'data-months=' ) && false !== strpos( $frontend_src, 'wpbs-legend-side' ), 'calendar supports several months and a side legend' );
+
+
+echo "\nScheduler: arrival and departure emails\n";
+require_once dirname( __DIR__, 2 ) . '/includes/class-wp-booking-simple-scheduler.php';
+$due = array( 'WP_Booking_Simple_Scheduler', 'is_due' );
+// Arrival, 7 days before 2026-12-20 = 2026-12-13, from 09:00.
+check( ! $due( 'confirmed', '2026-12-20', '2026-11-01', 7, 9, '2026-12-12', 12 ), 'arrival: not before the target day' );
+check( ! $due( 'confirmed', '2026-12-20', '2026-11-01', 7, 9, '2026-12-13', 8 ), 'arrival: not before the configured hour' );
+check( $due( 'confirmed', '2026-12-20', '2026-11-01', 7, 9, '2026-12-13', 9 ), 'arrival: due on the target day from the hour' );
+check( $due( 'pending', '2026-12-20', '2026-11-01', 7, 9, '2026-12-15', 3 ), 'arrival: a missed send is caught up on a later day' );
+check( ! $due( 'confirmed', '2026-12-20', '2026-12-14 10:00:00', 7, 9, '2026-12-15', 12 ), 'arrival: no catch-up mail for a booking made after the target day' );
+check( ! $due( 'confirmed', '2026-12-20', '2026-11-01', 7, 9, '2026-12-20', 12 ), 'arrival: nothing on the arrival day itself' );
+check( ! $due( 'cancelled', '2026-12-20', '2026-11-01', 7, 9, '2026-12-13', 12 ), 'cancelled bookings never get scheduled mail' );
+// Departure, 1 day before check-out 2026-12-27 = 2026-12-26.
+check( $due( 'confirmed', '2026-12-27', '2026-11-01', 1, 9, '2026-12-26', 10 ), 'departure: due the day before check-out' );
+check( ! $due( 'confirmed', '2026-12-27', '2026-11-01', 1, 9, '2026-12-27', 10 ), 'departure: not on the check-out day when set to 1 day before' );
+check( $due( 'confirmed', '2026-12-27', '2026-11-01', 0, 9, '2026-12-27', 9 ), 'departure: zero days means the check-out day' );
+check( isset( WP_Booking_Simple_Scheduler::types()['arrival'], WP_Booking_Simple_Scheduler::types()['departure'] ), 'scheduler knows both email types' );
+
+
+echo "\niCal: import parsing and export\n";
+require_once dirname( __DIR__, 2 ) . '/includes/class-wp-booking-simple-ical.php';
+$ics = "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART;VALUE=DATE:20261224\r\nDTEND;VALUE=DATE:20261227\r\nSUMMARY:Family\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nDTSTART:20270105T150000Z\r\nDTEND:20270107T100000Z\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nDTSTART;VALUE=DATE:20270301\r\nSTATUS:CANCELLED\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nDTSTART;VALUE=DATE:20270401\r\nTRANSP:TRANSPARENT\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nDTSTART;VALUE=DATE:20270501\r\nDTEND;VALUE=DATE:20280101\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nSUMMARY:Folded\r\n  line\r\nDTSTART;VALUE=DATE:20270601\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+$ranges = WP_Booking_Simple_Ical::parse( $ics );
+check_equals( array( '2026-12-24', '2026-12-27' ), $ranges[0], 'all-day event keeps its [start, end) range' );
+check_equals( array( '2027-01-05', '2027-01-08' ), $ranges[1], 'a timed event ending after midnight occupies its last day' );
+check_equals( 3, count( $ranges ), 'cancelled, transparent and year-long events are skipped' );
+check_equals( array( '2027-06-01', '2027-06-02' ), $ranges[2], 'an event without end blocks one night; folded lines are unfolded' );
+$feed = WP_Booking_Simple_Ical::build_feed(
+	array(
+		(object) array( 'id' => 5, 'first_name' => 'Anna', 'last_name' => 'Rossi', 'check_in' => '2026-12-24', 'check_out' => '2026-12-27', 'status' => 'confirmed' ),
+		(object) array( 'id' => 6, 'first_name' => 'Marco', 'last_name' => 'Bianchi', 'check_in' => '2027-01-02', 'check_out' => '2027-01-03', 'status' => 'cancelled' ),
+	),
+	false,
+	'example.test',
+	'Test'
+);
+check( false !== strpos( $feed, 'UID:wpbs-5@example.test' ) && false === strpos( $feed, 'wpbs-6@' ), 'export lists live bookings, not cancelled ones' );
+check( false === strpos( $feed, 'Rossi' ), 'export hides guest names by default' );
+check( false !== strpos( WP_Booking_Simple_Ical::build_feed( array( (object) array( 'id' => 1, 'first_name' => 'Anna', 'last_name' => 'Rossi', 'check_in' => '2026-12-24', 'check_out' => '2026-12-27', 'status' => 'pending' ) ), true, 'h', 'S' ), 'SUMMARY:Anna Rossi' ), 'export can include guest names' );
+check_equals( 'Elettra, Lino', WP_Booking_Simple_Helpers::clean_owners( array( 'Lino', 'Elettra', 'Hacker' ), array( 'Elettra', 'Lino', 'Alberto' ) ), 'owners: only configured names, in configured order' );
+check_equals( 'Alberto', WP_Booking_Simple_Helpers::clean_owners( 'Alberto', array( 'Elettra', 'Alberto' ) ), 'owners: a single name string still works' );
 
 /* --------------------------------------------------------------------------
  * Summary.
