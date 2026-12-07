@@ -222,12 +222,15 @@ class WP_Booking_Simple_Admin {
 					'insertedDe'     => __( 'Inserted — remember to click Save Settings.', 'wp-booking-simple' ),
 					'requestFailed'  => __( 'Request failed. Please try again.', 'wp-booking-simple' ),
 					'deleteFailed'   => __( 'Failed to delete booking.', 'wp-booking-simple' ),
+					'pickFiles'      => __( 'Choose files to attach', 'wp-booking-simple' ),
+					'useFiles'       => __( 'Attach', 'wp-booking-simple' ),
 				),
 			)
 		);
 
 		// Email template block builder (settings screen only).
 		if ( false !== strpos( $hook, 'wp-booking-simple-settings' ) ) {
+			wp_enqueue_media(); // Media picker for email attachments.
 			wp_enqueue_script(
 				'wp-booking-simple-template-builder',
 				WP_BOOKING_SIMPLE_PLUGIN_URL . 'assets/js/admin-template-builder.js',
@@ -307,6 +310,29 @@ class WP_Booking_Simple_Admin {
 			'wpbsl_email_departure_body'       => $email->default_departure_body(),
 		);
 	}
+
+	/**
+	 * One "Attachments" settings row for an email template.
+	 *
+	 * @param string $slug Template slug.
+	 */
+	private function render_attachment_row( $slug ) {
+		$field = 'wpbsl_email_' . $slug . '_attachments';
+		?>
+				<tr>
+					<th scope="row"><label for="<?php echo esc_attr( $field ); ?>"><?php esc_html_e( 'Attachments', 'wp-booking-simple' ); ?></label></th>
+					<td>
+						<textarea id="<?php echo esc_attr( $field ); ?>" name="<?php echo esc_attr( $field ); ?>" rows="3" class="large-text code" placeholder="https://example.test/wp-content/uploads/payment-qr.png"><?php echo esc_textarea( get_option( $field, '' ) ); ?></textarea>
+						<p>
+							<button type="button" class="button wpbs-pick-files" data-target="<?php echo esc_attr( $field ); ?>"><?php esc_html_e( 'Add from media library', 'wp-booking-simple' ); ?></button>
+							<label class="wpbs-inline-note">
+								<input type="checkbox" name="<?php echo esc_attr( $field ); ?>_due_only" value="1" <?php checked( 1, (int) get_option( $field . '_due_only', 0 ) ); ?> />
+								<?php esc_html_e( 'Only attach while the booking still has an outstanding balance', 'wp-booking-simple' ); ?>
+							</label>
+						</p>
+						<p class="description"><?php esc_html_e( 'Files from the media library (images or PDF), one URL per line, up to five and 10 MB in total. Use it for a payment QR code, a house guide or a checklist.', 'wp-booking-simple' ); ?></p>
+					</td>
+				</tr>
 
 	/**
 	 * Render calendar page.
@@ -894,6 +920,23 @@ class WP_Booking_Simple_Admin {
 				$template_values[ $field_key ] = $value;
 			}
 
+			// Attachments per email type: media-library URLs and the "only while owed" switch.
+			$attachment_values = array();
+			foreach ( array( 'confirmation', 'cancellation', 'reminder', 'arrival', 'departure' ) as $att_slug ) {
+				$att_key = 'wpbsl_email_' . $att_slug . '_attachments';
+				$att_ok  = array();
+				if ( isset( $_POST[ $att_key ] ) ) {
+					foreach ( preg_split( '/[\r\n]+/', (string) wp_unslash( $_POST[ $att_key ] ) ) as $att_line ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each line is reduced to a URL below.
+						$att_line = trim( $att_line );
+						if ( preg_match( '#^https?://#i', $att_line ) ) {
+							$att_ok[] = esc_url_raw( $att_line );
+						}
+					}
+				}
+				$attachment_values[ $att_key ]               = implode( "\n", array_slice( array_unique( $att_ok ), 0, 5 ) );
+				$attachment_values[ $att_key . '_due_only' ] = isset( $_POST[ $att_key . '_due_only' ] ) ? 1 : 0;
+			}
+
 			// Calendar sync: imported feeds and export options.
 			$ical_feeds = '';
 			if ( isset( $_POST['wpbsl_ical_feeds'] ) ) {
@@ -987,6 +1030,9 @@ class WP_Booking_Simple_Admin {
 					update_option( $field_key, $field_value );
 				}
 				foreach ( $schedule_values as $field_key => $field_value ) {
+					update_option( $field_key, $field_value );
+				}
+				foreach ( $attachment_values as $field_key => $field_value ) {
 					update_option( $field_key, $field_value );
 				}
 				update_option( 'wpbsl_ical_feeds', $ical_feeds );
@@ -1501,6 +1547,7 @@ Herzliche Grüsse
 						<p class="description"><?php esc_html_e( 'Used only when no content blocks are added above.', 'wp-booking-simple' ); ?></p>
 					</td>
 				</tr>
+				<?php $this->render_attachment_row( 'confirmation' ); ?>
 
 				<tr>
 					<th scope="row" colspan="2" class="wpbs-email-heading"><h3><?php esc_html_e( 'Guest Cancellation', 'wp-booking-simple' ); ?></h3></th>
@@ -1523,6 +1570,7 @@ Herzliche Grüsse
 						<p class="description"><?php esc_html_e( 'Used only when no content blocks are added above.', 'wp-booking-simple' ); ?></p>
 					</td>
 				</tr>
+				<?php $this->render_attachment_row( 'cancellation' ); ?>
 
 				<tr>
 					<th scope="row" colspan="2" class="wpbs-email-heading"><h3><?php esc_html_e( 'Payment Reminder', 'wp-booking-simple' ); ?></h3></th>
@@ -1545,6 +1593,7 @@ Herzliche Grüsse
 						<p class="description"><?php esc_html_e( 'Used only when no content blocks are added above. Send reminders from any booking via "View / Edit".', 'wp-booking-simple' ); ?></p>
 					</td>
 				</tr>
+				<?php $this->render_attachment_row( 'reminder' ); ?>
 
 				<?php
 				$wpbs_schedules = array(
@@ -1605,6 +1654,7 @@ Herzliche Grüsse
 						<p class="description"><?php esc_html_e( 'Used only when no content blocks are added above.', 'wp-booking-simple' ); ?></p>
 					</td>
 				</tr>
+				<?php $this->render_attachment_row( $wpbs_slug ); ?>
 				<?php endforeach; ?>
 
 				<tr>
