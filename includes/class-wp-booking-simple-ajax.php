@@ -144,9 +144,9 @@ class WP_Booking_Simple_Ajax {
 		);
 
 		// Optional extra fields. Owner must be one of the configured names.
-		$owner          = isset( $_POST['owner'] ) ? sanitize_text_field( wp_unslash( $_POST['owner'] ) ) : '';
+		$owner          = isset( $_POST['owner'] ) ? wp_unslash( $_POST['owner'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to configured names by clean_owners().
 		$allowed_owners = WP_Booking_Simple_Helpers::parse_owners( get_option( 'wpbsl_owners', '' ) );
-		$data['owner']  = in_array( $owner, $allowed_owners, true ) ? $owner : '';
+		$data['owner']  = WP_Booking_Simple_Helpers::clean_owners( $owner, $allowed_owners );
 		$data['visitors_welcome'] = ( isset( $_POST['visitors_welcome'] ) && '1' === (string) $_POST['visitors_welcome'] ) ? 1 : 0;
 
 		// Discard anything sent for a field this site has switched off. The form
@@ -411,7 +411,7 @@ class WP_Booking_Simple_Ajax {
 		$status         = isset( $post['status'] ) ? sanitize_text_field( $post['status'] ) : $booking->status;
 		$payment_status = isset( $post['payment_status'] ) ? sanitize_text_field( $post['payment_status'] ) : 'unpaid';
 		$payment_method = isset( $post['payment_method'] ) ? sanitize_text_field( $post['payment_method'] ) : '';
-		$owner          = isset( $post['owner'] ) ? sanitize_text_field( $post['owner'] ) : '';
+		$owner          = isset( $post['owner'] ) ? $post['owner'] : '';
 		$allowed_owners = WP_Booking_Simple_Helpers::parse_owners( get_option( 'wpbsl_owners', '' ) );
 
 		$new = array(
@@ -423,7 +423,7 @@ class WP_Booking_Simple_Ajax {
 			'check_out'        => $check_out,
 			'adults'           => isset( $post['adults'] ) ? max( 1, absint( $post['adults'] ) ) : (int) $booking->adults,
 			'kids'             => isset( $post['kids'] ) ? absint( $post['kids'] ) : (int) $booking->kids,
-			'owner'            => in_array( $owner, $allowed_owners, true ) ? $owner : '',
+			'owner'            => WP_Booking_Simple_Helpers::clean_owners( $owner, $allowed_owners ),
 			'visitors_welcome' => ( isset( $post['visitors_welcome'] ) && '1' === (string) $post['visitors_welcome'] ) ? 1 : 0,
 			'total_price'      => isset( $post['total_price'] ) ? max( 0, floatval( $post['total_price'] ) ) : (float) $booking->total_price,
 			'status'           => WP_Booking_Simple_Helpers::is_valid_status( $status ) ? $status : $booking->status,
@@ -754,6 +754,21 @@ class WP_Booking_Simple_Ajax {
 				'backgroundColor' => '#8B0000',
 				'borderColor' => '#8B0000',
 			);
+		}
+
+		// Imported calendars show up as booked days too.
+		foreach ( WP_Booking_Simple_Ical::blocked_ranges() as $range ) {
+			if ( $range[0] < $end && $range[1] > $start ) {
+				$events[] = array(
+					'id'              => 'ical-' . $range[0],
+					'title'           => __( 'Booked', 'wp-booking-simple' ),
+					'start'           => $range[0],
+					'end'             => gmdate( 'Y-m-d', strtotime( $range[1] . ' +1 day' ) ),
+					'display'         => 'background',
+					'backgroundColor' => '#8B0000',
+					'borderColor'     => '#8B0000',
+				);
+			}
 		}
 
 		wp_send_json_success( $events );

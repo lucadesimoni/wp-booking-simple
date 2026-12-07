@@ -11,6 +11,9 @@ msgstr ""
 "X-Domain: wp-booking-simple\n"
 
 
+msgid "%1$d blocked periods, last synced %2$s."
+msgstr "%1$d gesperrte Zeiträume, zuletzt synchronisiert am %2$s."
+
 msgid "%1$d nights · %2$d bookings"
 msgstr "%1$d Nächte · %2$d Buchungen"
 
@@ -115,6 +118,9 @@ msgstr "Möchtest du diese Buchung wirklich stornieren?"
 msgid "Are you sure you want to delete this booking?"
 msgstr "Möchtest du diese Buchung wirklich löschen?"
 
+msgid "Arrival Reminder"
+msgstr "Erinnerung vor der Anreise"
+
 msgid "At least one adult is required."
 msgstr "Mindestens ein Erwachsener ist erforderlich."
 
@@ -141,6 +147,12 @@ msgstr "Bank"
 
 msgid "Bank name (optional)"
 msgstr "Bankname (optional)"
+
+msgid "Before you leave"
+msgstr "Vor der Abreise"
+
+msgid "Before you leave - {site_name}"
+msgstr "Vor der Abreise - {site_name}"
 
 msgid "Body (fallback)"
 msgstr "Textkörper (Fallback)"
@@ -297,6 +309,9 @@ msgstr "Preis wird berechnet …"
 msgid "Calendar Settings"
 msgstr "Kalendereinstellungen"
 
+msgid "Calendar Sync"
+msgstr "Kalender-Sync"
+
 msgid "Cancel"
 msgstr "Stornieren"
 
@@ -378,6 +393,9 @@ msgstr "Inhalt"
 msgid "Country code"
 msgstr "Ländercode"
 
+msgid "Create a new secret address when saving (the old one stops working)"
+msgstr "Beim Speichern eine neue geheime Adresse erstellen (die alte funktioniert dann nicht mehr)"
+
 msgid "Currency"
 msgstr "Währung"
 
@@ -386,6 +404,9 @@ msgstr "Passe den Wortlaut der automatischen E-Mails an. Leere ein Feld und spei
 
 msgid "Dashboard"
 msgstr "Dashboard"
+
+msgid "Dates that are busy in another calendar (Google Calendar, Airbnb, Booking.com, ...) are blocked here too. Paste the iCal address of each calendar, one per line. Feeds are refreshed about once an hour."
+msgstr "Termine, die in einem anderen Kalender belegt sind (Google Kalender, Airbnb, Booking.com, ...), werden auch hier gesperrt. Füge die iCal-Adresse jedes Kalenders ein, eine pro Zeile. Die Feeds werden etwa stündlich aktualisiert."
 
 msgid "Day cell height"
 msgstr "Höhe der Tageszelle"
@@ -399,6 +420,12 @@ msgstr "Hallo {guest_name},\n\ndies ist eine freundliche Erinnerung an den offen
 msgid "Dear {guest_name},\n\nYour booking has been cancelled as requested.\n\nWe hope to welcome you in the future!\n\nBest regards,\n{site_name}"
 msgstr "Hallo {guest_name},\n\ndeine Buchung wurde wie gewünscht storniert.\n\nWir hoffen, dich in Zukunft begrüßen zu dürfen!\n\nHerzliche Grüße,\n{site_name}"
 
+msgid "Dear {guest_name},\n\nYour stay is almost over. Please tell us if the number of guests or the length of your stay has changed.\n\n{payment_info}\n\nWe wish you a safe journey.\n\nBest regards,\n{site_name}"
+msgstr "Hallo {guest_name},\n\ndein Aufenthalt geht bald zu Ende. Bitte teile uns mit, falls sich die Personenzahl oder die Aufenthaltsdauer geändert hat.\n\n{payment_info}\n\nWir wünschen dir eine gute Heimreise.\n\nHerzliche Grüße,\n{site_name}"
+
+msgid "Dear {guest_name},\n\nYour stay is coming up soon.\n\n{booking_details}\n\nPlease let us know about any changes or a cancellation as soon as possible.\n\n{manage_link}\n\nBest regards,\n{site_name}"
+msgstr "Hallo {guest_name},\n\ndein Aufenthalt steht kurz bevor.\n\n{booking_details}\n\nBitte teile uns Änderungen oder eine Stornierung so bald wie möglich mit.\n\n{manage_link}\n\nHerzliche Grüße,\n{site_name}"
+
 msgid "Default Adults"
 msgstr "Standard-Erwachsene"
 
@@ -410,6 +437,9 @@ msgstr "Die Standardanzahl Gäste darf die maximale Kapazität nicht überschrei
 
 msgid "Delete"
 msgstr "Löschen"
+
+msgid "Departure Note"
+msgstr "Hinweis vor der Abreise"
 
 msgid "Display a monthly calendar showing booking availability and allowing date selection."
 msgstr "Zeigt einen Monatskalender mit der Buchungsverfügbarkeit an und ermöglicht die Datumsauswahl."
@@ -453,6 +483,9 @@ msgstr "Verschlüsselung"
 msgid "Export CSV"
 msgstr "CSV exportieren"
 
+msgid "Export bookings"
+msgstr "Buchungen exportieren"
+
 msgid "Failed to cancel booking."
 msgstr "Stornierung der Buchung fehlgeschlagen."
 
@@ -464,6 +497,9 @@ msgstr "Löschen der Buchung fehlgeschlagen."
 
 msgid "Failed to update booking status."
 msgstr "Aktualisierung des Buchungsstatus fehlgeschlagen."
+
+msgid "Feed address"
+msgstr "Feed-Adresse"
 
 msgid "Fills the guest confirmation, cancellation and payment-reminder emails with ready-made German text (used as the fallback body — you can still edit it). Then click Save Settings."
 msgstr "Füllt die E-Mails für Bestätigung, Stornierung und Zahlungserinnerung mit fertigem deutschem Text (wird als Fallback-Text verwendet – du kannst ihn weiterhin bearbeiten). Klicke danach auf „Einstellungen speichern“."
@@ -539,6 +575,9 @@ msgstr "Bild"
 
 msgid "Image URL"
 msgstr "Bild-URL"
+
+msgid "Import calendars"
+msgstr "Kalender importieren"
 
 msgid "Insert German starter templates"
 msgstr "Deutsche Vorlagen einsetzen"
@@ -894,6 +933,9 @@ msgstr "Test-E-Mail senden"
 msgid "Send a Test Email"
 msgstr "Test-E-Mail senden"
 
+msgid "Send automatically"
+msgstr "Automatisch senden"
+
 msgid "Send emails through an external SMTP server."
 msgstr "E-Mails über einen externen SMTP-Server senden."
 
@@ -911,6 +953,12 @@ msgstr "Versand fehlgeschlagen: %s"
 
 msgid "Sending…"
 msgstr "Wird gesendet …"
+
+msgid "Sent to the guest a number of days before check-in, with the calendar file attached."
+msgstr "Wird dem Gast einige Tage vor dem Check-in gesendet, mit der Kalenderdatei im Anhang."
+
+msgid "Sent to the guest a number of days before check-out, for example to ask about changes and remind about payment."
+msgstr "Wird dem Gast einige Tage vor dem Check-out gesendet, zum Beispiel um nach Änderungen zu fragen und an die Zahlung zu erinnern."
 
 msgid "Set to 0 for no maximum."
 msgstr "Auf 0 setzen für kein Maximum."
@@ -932,6 +980,9 @@ msgstr "Zeigt einen Monatskalender mit der Verfügbarkeit."
 
 msgid "Show an \"Owner\" dropdown on the booking form."
 msgstr "Ein Dropdown „Eigentümer“ im Buchungsformular anzeigen."
+
+msgid "Show guest names in the feed (otherwise only \"Booked\")"
+msgstr "Gästenamen im Feed anzeigen (sonst nur „Gebucht“)"
 
 msgid "Show legend"
 msgstr "Legende anzeigen"
@@ -975,6 +1026,9 @@ msgstr "Betreff"
 msgid "Submitting..."
 msgstr "Wird übermittelt …"
 
+msgid "Subscribe to this address in Google Calendar, Apple Calendar or Outlook to see your bookings there. Anyone with the link can read it, so keep it private."
+msgstr "Abonniere diese Adresse in Google Kalender, Apple Kalender oder Outlook, um deine Buchungen dort zu sehen. Jeder mit dem Link kann den Feed lesen, halte ihn deshalb privat."
+
 msgid "Swiss QR payment code"
 msgstr "Schweizer QR-Zahlungscode"
 
@@ -1014,13 +1068,13 @@ msgstr "Das Buchungsformular erscheint hier auf der Website."
 msgid "The clickable text for the {payment_twint} email link. Defaults to \"Pay with TWINT\"."
 msgstr "Der anklickbare Text für den {payment_twint}-E-Mail-Link. Standard ist „Mit TWINT bezahlen“."
 
-msgid "The dropdown only appears when at least one name is listed. Available in emails as {owner}."
-msgstr "Das Dropdown erscheint nur, wenn mindestens ein Name aufgeführt ist. In E-Mails als {owner} verfügbar."
-
 msgid "The maximum stay is %d night."
 msgid_plural "The maximum stay is %d nights."
 msgstr[0] "Der Maximalaufenthalt beträgt %d Nacht."
 msgstr[1] "Der Maximalaufenthalt beträgt %d Nächte."
+
+msgid "The owner choice only appears when at least one name is listed; guests can tick several. Available in emails as {owner}."
+msgstr "Die Auswahl der Besitzer erscheint nur, wenn mindestens ein Name eingetragen ist; Gäste können mehrere ankreuzen. In E-Mails verfügbar als {owner}."
 
 msgid "The page where guests look up, change or cancel their booking."
 msgstr "Die Seite, auf der Gäste ihre Buchung aufrufen, ändern oder stornieren."
@@ -1039,6 +1093,9 @@ msgstr "Theme-Farben"
 
 msgid "Theme colors use your theme's brand color, buttons and heading font: the Astra global palette and Customizer buttons, Elementor's global colors, or a block theme's palette. Colors set on a block or Elementor widget still take precedence."
 msgstr "Theme-Farben übernehmen die Markenfarbe, die Schaltflächen und die Überschriftenschrift deines Themes: die globale Astra-Palette und die Customizer-Schaltflächen, die globalen Farben von Elementor oder die Palette eines Block-Themes. Farben, die an einem Block oder Elementor-Widget gesetzt sind, haben weiterhin Vorrang."
+
+msgid "These feeds could not be read (the last good data is kept):"
+msgstr "Diese Feeds konnten nicht gelesen werden (die letzten guten Daten bleiben erhalten):"
 
 msgid "This booking has been cancelled"
 msgstr "Diese Buchung wurde storniert"
@@ -1190,6 +1247,12 @@ msgstr "Deine Buchung wartet auf Bestätigung"
 msgid "Your booking is confirmed"
 msgstr "Deine Buchung ist bestätigt"
 
+msgid "Your stay is coming up"
+msgstr "Dein Aufenthalt steht bevor"
+
+msgid "Your stay is coming up - {site_name}"
+msgstr "Dein Aufenthalt steht bevor - {site_name}"
+
 msgid "[%s] Test email from WP Booking Simple"
 msgstr "[%s] Test-E-Mail von WP Booking Simple"
 
@@ -1205,6 +1268,12 @@ msgstr "Buchung"
 msgid "calendar"
 msgstr "Kalender"
 
+msgid "days before check-in"
+msgstr "Tage vor dem Check-in"
+
+msgid "days before check-out"
+msgstr "Tage vor dem Check-out"
+
 msgid "e.g. Example Bank"
 msgstr "z. B. Musterbank"
 
@@ -1217,8 +1286,17 @@ msgstr "z. B. Mit TWINT bezahlen"
 msgid "form"
 msgstr "Formular"
 
+msgid "from"
+msgstr "ab"
+
+msgid "iCal feed URLs"
+msgstr "iCal-Feed-URLs"
+
 msgid "kids"
 msgstr "Kinder"
+
+msgid "o'clock (site time)"
+msgstr "Uhr (Website-Zeit)"
 
 msgid "reservation"
 msgstr "Reservation"

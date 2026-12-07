@@ -1,5 +1,11 @@
 *** WP Booking Simple Changelog ***
 
+2026.12.07 - version 1.30.0
+ * New - Scheduled guest emails: an arrival reminder (a number of days before check-in, with the calendar file attached) and a departure note (a number of days before check-out, e.g. to ask about changes and remind about payment). Each has its own switch, days and hour (site time), subject and content (block builder or text). Sent by an hourly WP-Cron event, once per booking, caught up if a run was missed; late bookings do not get an instant reminder. Settings > Email Templates.
+ * New - Calendar sync (Settings > Calendar Sync): import iCal feeds (Google Calendar, Airbnb, Booking.com, ...) so their busy dates are blocked in the calendar, the date picker and the server-side availability check (cached for an hour, the last good data is kept when a feed is down); and an export feed (secret URL, optional guest names) other calendar apps can subscribe to.
+ * New - Several owners per booking: the owner field is a row of checkboxes; the booking stores the chosen names in configured order. The admin editor takes a comma-separated list.
+ * Tweak - German translations (du and Sie) for all new texts.
+
 2026.12.06 - version 1.29.3
  * Tweak - Booking Calendar widget: inside a widget area the calendar no longer draws a second card (border, shadow, padding) within the sidebar's own, and the widget settings gain "Months shown" (1 or 2), "Show legend" and "Show month dropdown". New calendar attribute card="no" for the same plain look anywhere.
 

@@ -301,6 +301,10 @@ class WP_Booking_Simple_Admin {
 			'wpbsl_email_reminder_body'        => $email->default_reminder_body(),
 			'wpbsl_email_admin_subject'        => $email->default_admin_subject(),
 			'wpbsl_email_admin_body'           => $email->default_admin_body(),
+			'wpbsl_email_arrival_subject'      => $email->default_arrival_subject(),
+			'wpbsl_email_arrival_body'         => $email->default_arrival_body(),
+			'wpbsl_email_departure_subject'    => $email->default_departure_subject(),
+			'wpbsl_email_departure_body'       => $email->default_departure_body(),
 		);
 	}
 
@@ -491,12 +495,12 @@ class WP_Booking_Simple_Admin {
 							<label><?php esc_html_e( 'Adults', 'wp-booking-simple' ); ?><input type="number" min="1" name="adults" id="wpbs-f-adults" /></label>
 							<label><?php esc_html_e( 'Kids', 'wp-booking-simple' ); ?><input type="number" min="0" name="kids" id="wpbs-f-kids" /></label>
 							<label><?php esc_html_e( 'Owner', 'wp-booking-simple' ); ?>
-								<select name="owner" id="wpbs-f-owner">
-									<option value="">&mdash;</option>
+								<input type="text" name="owner" id="wpbs-f-owner" list="wpbs-owner-list" autocomplete="off" />
+								<datalist id="wpbs-owner-list">
 									<?php foreach ( $owners as $o ) : ?>
-										<option value="<?php echo esc_attr( $o ); ?>"><?php echo esc_html( $o ); ?></option>
+										<option value="<?php echo esc_attr( $o ); ?>"></option>
 									<?php endforeach; ?>
-								</select>
+								</datalist>
 							</label>
 							<label><?php esc_html_e( 'Visitors welcome', 'wp-booking-simple' ); ?>
 								<select name="visitors_welcome" id="wpbs-f-visitors_welcome">
@@ -861,6 +865,10 @@ class WP_Booking_Simple_Admin {
 				'wpbsl_email_reminder_body'        => 'body',
 				'wpbsl_email_admin_subject'        => 'subject',
 				'wpbsl_email_admin_body'           => 'body',
+				'wpbsl_email_arrival_subject'      => 'subject',
+				'wpbsl_email_arrival_body'         => 'body',
+				'wpbsl_email_departure_subject'    => 'subject',
+				'wpbsl_email_departure_body'       => 'body',
 			);
 			// The form pre-fills each field with the rendered default, so simply
 			// opening this tab and pressing Save would otherwise freeze the
@@ -886,9 +894,31 @@ class WP_Booking_Simple_Admin {
 				$template_values[ $field_key ] = $value;
 			}
 
+			// Calendar sync: imported feeds and export options.
+			$ical_feeds = '';
+			if ( isset( $_POST['wpbsl_ical_feeds'] ) ) {
+				$ical_lines = array();
+				foreach ( preg_split( '/[\r\n]+/', (string) wp_unslash( $_POST['wpbsl_ical_feeds'] ) ) as $ical_line ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each line is reduced to a URL below.
+					$ical_line = trim( $ical_line );
+					if ( preg_match( '#^https?://#i', $ical_line ) ) {
+						$ical_lines[] = esc_url_raw( $ical_line );
+					}
+				}
+				$ical_feeds = implode( "\n", array_unique( $ical_lines ) );
+			}
+			$ical_names = isset( $_POST['wpbsl_ical_export_names'] ) ? 1 : 0;
+
+			// Scheduled guest emails: switch, days before, hour of day.
+			$schedule_values = array();
+			foreach ( array_keys( WP_Booking_Simple_Scheduler::types() ) as $sched_type ) {
+				$schedule_values[ 'wpbsl_mail_' . $sched_type . '_enabled' ] = isset( $_POST[ 'wpbsl_mail_' . $sched_type . '_enabled' ] ) ? 1 : 0;
+				$schedule_values[ 'wpbsl_mail_' . $sched_type . '_days' ]    = isset( $_POST[ 'wpbsl_mail_' . $sched_type . '_days' ] ) ? min( 60, absint( $_POST[ 'wpbsl_mail_' . $sched_type . '_days' ] ) ) : 0;
+				$schedule_values[ 'wpbsl_mail_' . $sched_type . '_hour' ]    = isset( $_POST[ 'wpbsl_mail_' . $sched_type . '_hour' ] ) ? min( 23, absint( $_POST[ 'wpbsl_mail_' . $sched_type . '_hour' ] ) ) : 9;
+			}
+
 			// Visual builder blocks (JSON) per template.
 			$block_values = array();
-			foreach ( array( 'confirmation', 'cancellation', 'reminder', 'admin' ) as $slug ) {
+			foreach ( array( 'confirmation', 'cancellation', 'reminder', 'admin', 'arrival', 'departure' ) as $slug ) {
 				$block_key                   = 'wpbsl_email_' . $slug . '_blocks';
 				$block_raw                   = isset( $_POST[ $block_key ] ) ? wp_unslash( $_POST[ $block_key ] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated by sanitize_blocks_json().
 				$block_values[ $block_key ]  = $this->sanitize_blocks_json( $block_raw );
@@ -956,6 +986,16 @@ class WP_Booking_Simple_Admin {
 				foreach ( $block_values as $field_key => $field_value ) {
 					update_option( $field_key, $field_value );
 				}
+				foreach ( $schedule_values as $field_key => $field_value ) {
+					update_option( $field_key, $field_value );
+				}
+				update_option( 'wpbsl_ical_feeds', $ical_feeds );
+				update_option( 'wpbsl_ical_export_names', $ical_names );
+				if ( isset( $_POST['wpbsl_ical_regenerate'] ) ) {
+					delete_option( 'wpbsl_ical_token' );
+				}
+				// Fetch the imported calendars right away so problems show up now.
+				WP_Booking_Simple_Ical::sync( true );
 				echo '<div class="notice notice-success"><p>' . esc_html__( 'Settings saved.', 'wp-booking-simple' ) . '</p></div>';
 			}
 		}
@@ -973,6 +1013,7 @@ class WP_Booking_Simple_Admin {
 			'form'      => __( 'Booking Form', 'wp-booking-simple' ),
 			'email'     => __( 'Email Delivery', 'wp-booking-simple' ),
 			'templates' => __( 'Email Templates', 'wp-booking-simple' ),
+			'sync'      => __( 'Calendar Sync', 'wp-booking-simple' ),
 		);
 		$active_tab = isset( $_POST['wpbsl_active_tab'] ) ? sanitize_key( wp_unslash( $_POST['wpbsl_active_tab'] ) ) : 'general';
 		$active     = isset( $tabs[ $active_tab ] ) ? $active_tab : 'general';
@@ -1228,7 +1269,7 @@ class WP_Booking_Simple_Admin {
 							<label for="wpbsl_owners"><?php esc_html_e( 'Owner names (one per line):', 'wp-booking-simple' ); ?></label><br />
 							<textarea id="wpbsl_owners" name="wpbsl_owners" rows="4" class="large-text code" placeholder="Anna&#10;Marco"><?php echo esc_textarea( get_option( 'wpbsl_owners', '' ) ); ?></textarea>
 						</p>
-						<p class="description"><?php esc_html_e( 'The dropdown only appears when at least one name is listed. Available in emails as {owner}.', 'wp-booking-simple' ); ?></p>
+						<p class="description"><?php esc_html_e( 'The owner choice only appears when at least one name is listed; guests can tick several. Available in emails as {owner}.', 'wp-booking-simple' ); ?></p>
 					</td>
 				</tr>
 				<tr>
@@ -1505,6 +1546,67 @@ Herzliche Grüsse
 					</td>
 				</tr>
 
+				<?php
+				$wpbs_schedules = array(
+					'arrival'   => array(
+						'title' => __( 'Arrival Reminder', 'wp-booking-simple' ),
+						'help'  => __( 'Sent to the guest a number of days before check-in, with the calendar file attached.', 'wp-booking-simple' ),
+						'label' => __( 'days before check-in', 'wp-booking-simple' ),
+					),
+					'departure' => array(
+						'title' => __( 'Departure Note', 'wp-booking-simple' ),
+						'help'  => __( 'Sent to the guest a number of days before check-out, for example to ask about changes and remind about payment.', 'wp-booking-simple' ),
+						'label' => __( 'days before check-out', 'wp-booking-simple' ),
+					),
+				);
+				foreach ( $wpbs_schedules as $wpbs_slug => $wpbs_sched ) :
+					$wpbs_conf   = WP_Booking_Simple_Scheduler::settings( $wpbs_slug );
+					$wpbs_defs   = array(
+						'arrival'   => array( $email->default_arrival_subject(), $email->default_arrival_body() ),
+						'departure' => array( $email->default_departure_subject(), $email->default_departure_body() ),
+					);
+					$wpbs_sub_k  = 'wpbsl_email_' . $wpbs_slug . '_subject';
+					$wpbs_body_k = 'wpbsl_email_' . $wpbs_slug . '_body';
+					?>
+				<tr>
+					<th scope="row" colspan="2" class="wpbs-email-heading"><h3><?php echo esc_html( $wpbs_sched['title'] ); ?></h3></th>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Send automatically', 'wp-booking-simple' ); ?></th>
+					<td>
+						<label>
+							<input type="checkbox" name="wpbsl_mail_<?php echo esc_attr( $wpbs_slug ); ?>_enabled" value="1" <?php checked( $wpbs_conf['enabled'] ); ?> />
+							<?php echo esc_html( $wpbs_sched['help'] ); ?>
+						</label>
+						<p class="wpbs-schedule-row">
+							<input type="number" class="small-text" min="0" max="60" name="wpbsl_mail_<?php echo esc_attr( $wpbs_slug ); ?>_days" value="<?php echo esc_attr( $wpbs_conf['days'] ); ?>" />
+							<?php echo esc_html( $wpbs_sched['label'] ); ?>,
+							<?php esc_html_e( 'from', 'wp-booking-simple' ); ?>
+							<input type="number" class="small-text" min="0" max="23" name="wpbsl_mail_<?php echo esc_attr( $wpbs_slug ); ?>_hour" value="<?php echo esc_attr( $wpbs_conf['hour'] ); ?>" />
+							<?php esc_html_e( 'o\'clock (site time)', 'wp-booking-simple' ); ?>
+						</p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="<?php echo esc_attr( $wpbs_sub_k ); ?>"><?php esc_html_e( 'Subject', 'wp-booking-simple' ); ?></label></th>
+					<td><input type="text" id="<?php echo esc_attr( $wpbs_sub_k ); ?>" name="<?php echo esc_attr( $wpbs_sub_k ); ?>" value="<?php echo esc_attr( $eff( $wpbs_sub_k, $wpbs_defs[ $wpbs_slug ][0] ) ); ?>" class="large-text" /></td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Content', 'wp-booking-simple' ); ?></th>
+					<td>
+						<input type="hidden" class="wpbs-builder-data" name="wpbsl_email_<?php echo esc_attr( $wpbs_slug ); ?>_blocks" value="<?php echo esc_attr( get_option( 'wpbsl_email_' . $wpbs_slug . '_blocks', '' ) ); ?>" />
+						<div class="wpbs-builder" data-slug="<?php echo esc_attr( $wpbs_slug ); ?>"></div>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="<?php echo esc_attr( $wpbs_body_k ); ?>"><?php esc_html_e( 'Body (fallback)', 'wp-booking-simple' ); ?></label></th>
+					<td>
+						<textarea id="<?php echo esc_attr( $wpbs_body_k ); ?>" name="<?php echo esc_attr( $wpbs_body_k ); ?>" rows="6" class="large-text code"><?php echo esc_textarea( $eff( $wpbs_body_k, $wpbs_defs[ $wpbs_slug ][1] ) ); ?></textarea>
+						<p class="description"><?php esc_html_e( 'Used only when no content blocks are added above.', 'wp-booking-simple' ); ?></p>
+					</td>
+				</tr>
+				<?php endforeach; ?>
+
 				<tr>
 					<th scope="row" colspan="2" class="wpbs-email-heading"><h3><?php esc_html_e( 'Admin Notification', 'wp-booking-simple' ); ?></h3></th>
 				</tr>
@@ -1528,6 +1630,56 @@ Herzliche Grüsse
 				</tr>
 			</table>
 			</div><!-- /templates -->
+
+			<div class="wpbs-tab-panel<?php echo 'sync' === $active ? ' is-active' : ''; ?>" data-tab="sync">
+			<h2 class="title"><?php esc_html_e( 'Import calendars', 'wp-booking-simple' ); ?></h2>
+			<p class="description wpbs-intro">
+				<?php esc_html_e( 'Dates that are busy in another calendar (Google Calendar, Airbnb, Booking.com, ...) are blocked here too. Paste the iCal address of each calendar, one per line. Feeds are refreshed about once an hour.', 'wp-booking-simple' ); ?>
+			</p>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><label for="wpbsl_ical_feeds"><?php esc_html_e( 'iCal feed URLs', 'wp-booking-simple' ); ?></label></th>
+					<td>
+						<textarea id="wpbsl_ical_feeds" name="wpbsl_ical_feeds" rows="4" class="large-text code" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics"><?php echo esc_textarea( get_option( 'wpbsl_ical_feeds', '' ) ); ?></textarea>
+						<?php
+						$ical_cache = get_option( WP_Booking_Simple_Ical::CACHE_OPTION, array() );
+						if ( ! empty( $ical_cache['time'] ) ) :
+							?>
+							<p class="description">
+								<?php
+								printf(
+									/* translators: 1: number of blocked periods, 2: time of last sync */
+									esc_html__( '%1$d blocked periods, last synced %2$s.', 'wp-booking-simple' ),
+									count( (array) $ical_cache['ranges'] ),
+									esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $ical_cache['time'] ) )
+								);
+								?>
+							</p>
+							<?php if ( ! empty( $ical_cache['errors'] ) ) : ?>
+								<p class="description wpbs-sync-error"><?php esc_html_e( 'These feeds could not be read (the last good data is kept):', 'wp-booking-simple' ); ?> <?php echo esc_html( implode( ', ', array_map( 'esc_url', (array) $ical_cache['errors'] ) ) ); ?></p>
+							<?php endif; ?>
+						<?php endif; ?>
+					</td>
+				</tr>
+			</table>
+
+			<h2 class="title"><?php esc_html_e( 'Export bookings', 'wp-booking-simple' ); ?></h2>
+			<p class="description wpbs-intro">
+				<?php esc_html_e( 'Subscribe to this address in Google Calendar, Apple Calendar or Outlook to see your bookings there. Anyone with the link can read it, so keep it private.', 'wp-booking-simple' ); ?>
+			</p>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><label for="wpbsl_ical_url"><?php esc_html_e( 'Feed address', 'wp-booking-simple' ); ?></label></th>
+					<td>
+						<input type="text" id="wpbsl_ical_url" class="large-text code" readonly value="<?php echo esc_attr( WP_Booking_Simple_Ical::export_url() ); ?>" onfocus="this.select()" />
+						<p>
+							<label><input type="checkbox" name="wpbsl_ical_regenerate" value="1" /> <?php esc_html_e( 'Create a new secret address when saving (the old one stops working)', 'wp-booking-simple' ); ?></label><br />
+							<label><input type="checkbox" name="wpbsl_ical_export_names" value="1" <?php checked( 1, (int) get_option( 'wpbsl_ical_export_names', 0 ) ); ?> /> <?php esc_html_e( 'Show guest names in the feed (otherwise only "Booked")', 'wp-booking-simple' ); ?></label>
+						</p>
+					</td>
+				</tr>
+			</table>
+			</div><!-- /sync -->
 
 			<?php submit_button( __( 'Save Settings', 'wp-booking-simple' ), 'primary', 'wpbsl_save_settings' ); ?>
 		</form>

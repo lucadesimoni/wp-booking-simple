@@ -30,7 +30,21 @@ foreach ( array( 'wpbsl_booking_page_id', 'wpbsl_manage_page_id' ) as $page_opti
 	}
 }
 
-// Delete options.
+// Stop the scheduled emails and delete options.
+wp_clear_scheduled_hook( 'wpbsl_scheduled_emails' );
+delete_option( 'wpbsl_sent_scheduled' );
+delete_option( 'wpbsl_ical_feeds' );
+delete_option( 'wpbsl_ical_cache' );
+delete_option( 'wpbsl_ical_token' );
+delete_option( 'wpbsl_ical_export_names' );
+foreach ( array( 'arrival', 'departure' ) as $wpbsl_type ) {
+	foreach ( array( 'enabled', 'days', 'hour' ) as $wpbsl_key ) {
+		delete_option( 'wpbsl_mail_' . $wpbsl_type . '_' . $wpbsl_key );
+	}
+	foreach ( array( 'subject', 'body', 'blocks' ) as $wpbsl_key ) {
+		delete_option( 'wpbsl_email_' . $wpbsl_type . '_' . $wpbsl_key );
+	}
+}
 delete_option( 'wpbsl_price_adult' );
 delete_option( 'wpbsl_price_kid' );
 delete_option( 'wpbsl_currency' );

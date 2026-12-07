@@ -997,6 +997,82 @@ class WP_Booking_Simple_Email {
 	}
 
 	/**
+	 * Send the "your stay is coming up" email (with the calendar file).
+	 *
+	 * @param object $booking Booking object.
+	 * @return bool
+	 */
+	public function send_arrival_reminder( $booking ) {
+		$to      = $booking->email;
+		$subject = $this->render_subject( 'wpbsl_email_arrival_subject', $this->default_arrival_subject(), $booking );
+		$body    = $this->compose_body( 'arrival', $this->default_arrival_body(), $booking );
+		$message = $this->wrap_email( __( 'Your stay is coming up', 'wp-booking-simple' ), $body );
+
+		$attachments = $this->build_ics_attachment( $booking );
+		$result      = $this->deliver( $to, $subject, $message, $attachments );
+		$this->cleanup_attachments( $attachments );
+
+		return $result;
+	}
+
+	/**
+	 * Send the "before you leave" email.
+	 *
+	 * @param object $booking Booking object.
+	 * @return bool
+	 */
+	public function send_departure_reminder( $booking ) {
+		$to      = $booking->email;
+		$subject = $this->render_subject( 'wpbsl_email_departure_subject', $this->default_departure_subject(), $booking );
+		$body    = $this->compose_body( 'departure', $this->default_departure_body(), $booking );
+		$message = $this->wrap_email( __( 'Before you leave', 'wp-booking-simple' ), $body );
+
+		return $this->deliver( $to, $subject, $message );
+	}
+
+	/**
+	 * Default subject of the arrival reminder.
+	 *
+	 * @return string
+	 */
+	public function default_arrival_subject() {
+		return __( 'Your stay is coming up - {site_name}', 'wp-booking-simple' );
+	}
+
+	/**
+	 * Default body of the arrival reminder.
+	 *
+	 * @return string
+	 */
+	public function default_arrival_body() {
+		return __(
+			"Dear {guest_name},\n\nYour stay is coming up soon.\n\n{booking_details}\n\nPlease let us know about any changes or a cancellation as soon as possible.\n\n{manage_link}\n\nBest regards,\n{site_name}",
+			'wp-booking-simple'
+		);
+	}
+
+	/**
+	 * Default subject of the departure note.
+	 *
+	 * @return string
+	 */
+	public function default_departure_subject() {
+		return __( 'Before you leave - {site_name}', 'wp-booking-simple' );
+	}
+
+	/**
+	 * Default body of the departure note.
+	 *
+	 * @return string
+	 */
+	public function default_departure_body() {
+		return __(
+			"Dear {guest_name},\n\nYour stay is almost over. Please tell us if the number of guests or the length of your stay has changed.\n\n{payment_info}\n\nWe wish you a safe journey.\n\nBest regards,\n{site_name}",
+			'wp-booking-simple'
+		);
+	}
+
+	/**
 	 * Send a payment-reminder email to the guest.
 	 *
 	 * @param object $booking Booking object.

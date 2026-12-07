@@ -32,6 +32,11 @@ Download the latest `wp-booking-simple.zip` from the
   colour, a drag-and-drop template builder and merge tags. A calendar file
   (`.ics`) is attached with the address, a link to the booking, a reminder the
   day before arrival and a cancellation file that removes the entry again.
+- **Scheduled emails**: a reminder a number of days before arrival (with the
+  calendar file) and a note before departure, each with its own days, hour and
+  template. Sent by an hourly WP-Cron event, once per booking.
+- **Calendar sync**: import iCal feeds (Google Calendar, Airbnb, Booking.com) so
+  busy dates are blocked here too, and export your bookings as a private feed.
 - **Payment tracking**: unpaid, partially paid, paid, refunded, with the
   outstanding balance for admin and guest, a change history per booking and CSV
   export.
