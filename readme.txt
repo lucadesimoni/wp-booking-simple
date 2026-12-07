@@ -4,7 +4,7 @@ Tags: booking, calendar, reservation, booking-system
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 1.30.0
+Stable tag: 1.31.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,8 @@ WP Booking Simple is a clean and modern booking solution for WordPress. It provi
 * Native Elementor widgets and Gutenberg blocks (also work in Spectra) under a "WP Booking Simple" category, plus shortcodes
 * Removable booking-form fields: switch off last name, phone, kids, notes, the Owner dropdown or "Visitors welcome?" to ask guests only what you need
 * Scheduled emails: a reminder before arrival and a note before departure, with days and hour you choose
+* Import your bookings from WP Booking System (preview, repeatable, nothing is emailed)
+* Attach images or PDFs (payment QR code, house guide) to each guest email, optionally only while a balance is owed
 * Calendar sync: import iCal feeds (Google Calendar, Airbnb, Booking.com) to block dates; export your bookings as a private iCal feed
 * Calendar (.ics) file attached to emails: address, link to the booking, a reminder the day before arrival, and a cancellation file that removes the entry again
 * Emails that look right in Outlook and Gmail: your logo and brand colour, weekday dates, number of nights
@@ -148,6 +150,13 @@ your site:
   configure under Settings > Email. The SMTP password is stored encrypted.
 
 == Changelog ==
+
+= 1.31.0 =
+* 2026-12-07
+* New: import bookings from WP Booking System (preview first, repeatable, no
+  emails, old data untouched).
+* New: attach images or PDFs from the media library to each guest email, optionally
+  only while a balance is owed (payment QR code).
 
 = 1.30.0 =
 * 2026-12-07

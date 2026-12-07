@@ -131,6 +131,11 @@ class WP_Booking_Simple {
 		new WP_Booking_Simple_Scheduler();
 		new WP_Booking_Simple_Ical();
 
+		// One-off import from WP Booking System (a menu entry only while its tables exist).
+		if ( is_admin() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+			new WP_Booking_Simple_Importer();
+		}
+
 		// Abilities API: lets AI tools such as WPVibe manage settings and bookings.
 		new WP_Booking_Simple_Abilities();
 

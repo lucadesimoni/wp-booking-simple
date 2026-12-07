@@ -35,6 +35,10 @@ Download the latest `wp-booking-simple.zip` from the
 - **Scheduled emails**: a reminder a number of days before arrival (with the
   calendar file) and a note before departure, each with its own days, hour and
   template. Sent by an hourly WP-Cron event, once per booking.
+- **Attachments**: images or PDFs from the media library on each guest email,
+  optionally only while a balance is owed (a payment QR code, a house guide).
+- **Import**: copy the bookings of WP Booking System over (preview first,
+  repeatable, no emails sent, old data untouched).
 - **Calendar sync**: import iCal feeds (Google Calendar, Airbnb, Booking.com) so
   busy dates are blocked here too, and export your bookings as a private feed.
 - **Payment tracking**: unpaid, partially paid, paid, refunded, with the

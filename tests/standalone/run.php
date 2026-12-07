@@ -80,6 +80,9 @@ function add_action( $h, $cb, $p = 10, $a = 1 ) { $GLOBALS['_wpbsl_test']['actio
 function add_filter( $h, $cb, $p = 10, $a = 1 ) {}
 function add_shortcode( $t, $cb ) { $GLOBALS['_wpbsl_test']['shortcodes'][ $t ] = $cb; }
 function shortcode_exists( $t ) { return isset( $GLOBALS['_wpbsl_test']['shortcodes'][ $t ] ) && 'wpbs' !== $t; }
+if ( ! function_exists( 'wp_parse_args' ) ) { function wp_parse_args( $a, $d = array() ) { return array_merge( (array) $d, (array) $a ); } }
+if ( ! function_exists( 'sanitize_email' ) ) { function sanitize_email( $e ) { return trim( (string) $e ); } }
+if ( ! function_exists( 'sanitize_textarea_field' ) ) { function sanitize_textarea_field( $s ) { return trim( (string) $s ); } }
 if ( ! function_exists( 'sanitize_text_field' ) ) { function sanitize_text_field( $s ) { return trim( strip_tags( (string) $s ) ); } }
 if ( ! function_exists( 'wp_next_scheduled' ) ) { function wp_next_scheduled() { return 1; } }
 if ( ! function_exists( 'wp_schedule_event' ) ) { function wp_schedule_event() { return true; } }
@@ -760,6 +763,57 @@ check( false === strpos( $feed, 'Rossi' ), 'export hides guest names by default'
 check( false !== strpos( WP_Booking_Simple_Ical::build_feed( array( (object) array( 'id' => 1, 'first_name' => 'Anna', 'last_name' => 'Rossi', 'check_in' => '2026-12-24', 'check_out' => '2026-12-27', 'status' => 'pending' ) ), true, 'h', 'S' ), 'SUMMARY:Anna Rossi' ), 'export can include guest names' );
 check_equals( 'Elettra, Lino', WP_Booking_Simple_Helpers::clean_owners( array( 'Lino', 'Elettra', 'Hacker' ), array( 'Elettra', 'Lino', 'Alberto' ) ), 'owners: only configured names, in configured order' );
 check_equals( 'Alberto', WP_Booking_Simple_Helpers::clean_owners( 'Alberto', array( 'Elettra', 'Alberto' ) ), 'owners: a single name string still works' );
+
+
+echo "\nImporter: WP Booking System rows\n";
+require_once dirname( __DIR__, 2 ) . '/includes/class-wp-booking-simple-importer.php';
+$wpbs_fields = wp_json_encode(
+	array(
+		array( 'type' => 'checkbox', 'id' => '6', 'values' => array( 'default' => array( 'label' => 'Besitzer' ) ), 'user_value' => array( 'Lino', 'Elettra' ) ),
+		array( 'type' => 'text', 'id' => '3', 'values' => array( 'default' => array( 'label' => 'Vorname' ) ), 'user_value' => 'Anna' ),
+		array( 'type' => 'text', 'id' => '4', 'values' => array( 'default' => array( 'label' => 'Nachname' ) ), 'user_value' => 'Rossi' ),
+		array( 'type' => 'email', 'id' => '1', 'values' => array( 'default' => array( 'label' => 'Mail' ) ), 'user_value' => 'anna@example.test' ),
+		array( 'type' => 'dropdown', 'id' => '2', 'values' => array( 'default' => array( 'label' => 'Anzahl Personen' ) ), 'user_value' => '5' ),
+		array( 'type' => 'total', 'id' => '8', 'values' => array( 'default' => array( 'label' => '' ) ) ),
+		array( 'type' => 'radio', 'id' => '7', 'values' => array( 'default' => array( 'label' => 'Besuchende willkommen?' ) ), 'user_value' => 'Ja' ),
+		array( 'type' => 'textarea', 'id' => '5', 'values' => array( 'default' => array( 'label' => 'Bemerkungen' ) ), 'user_value' => 'Spaet' ),
+	)
+);
+$wpbs_row = (object) array( 'id' => 12, 'calendar_id' => 1, 'status' => 'accepted', 'start_date' => '2026-12-20 00:00:00', 'end_date' => '2026-12-27 00:00:00', 'fields' => $wpbs_fields, 'date_created' => '2026-11-01 10:00:00' );
+$mapped = WP_Booking_Simple_Importer::map_row( $wpbs_row, array() );
+check_equals( '', $mapped['skip'], 'an accepted booking maps' );
+check_equals( 'confirmed', $mapped['data']['status'], 'accepted becomes confirmed' );
+check_equals( 'Anna', $mapped['data']['first_name'], 'first name found by its label' );
+check_equals( 'anna@example.test', $mapped['data']['email'], 'email found by field type' );
+check_equals( 5, $mapped['data']['adults'], 'guest count becomes adults' );
+check_equals( 'Lino, Elettra', $mapped['data']['owner'], 'several owners are joined' );
+check_equals( 1, $mapped['data']['visitors_welcome'], '"Ja" means visitors welcome' );
+check_equals( '2026-12-20', $mapped['data']['check_in'], 'check-in is the start date' );
+check_equals( '2026-12-27', $mapped['data']['check_out'], 'check-out is the end date' );
+check_equals( '2026-11-01 10:00:00', $mapped['data']['created_at'], 'creation time is kept' );
+$trash = (object) array_merge( (array) $wpbs_row, array( 'status' => 'trash' ) );
+check_equals( 'trash', WP_Booking_Simple_Importer::map_row( $trash, array() )['skip'], 'trashed bookings are skipped by default' );
+check_equals( 'cancelled', WP_Booking_Simple_Importer::map_row( $trash, array( 'include_trash' => true ) )['data']['status'], 'trashed bookings can be imported as cancelled' );
+check_equals( 'calendar', WP_Booking_Simple_Importer::map_row( $wpbs_row, array( 'calendar_id' => 2 ) )['skip'], 'a calendar filter skips other calendars' );
+$empty = (object) array_merge( (array) $wpbs_row, array( 'fields' => '[]' ) );
+check_equals( 'empty', WP_Booking_Simple_Importer::map_row( $empty, array() )['skip'], 'a row without guest data is skipped' );
+$baddates = (object) array_merge( (array) $wpbs_row, array( 'end_date' => '2026-12-20 00:00:00' ) );
+check_equals( 'dates', WP_Booking_Simple_Importer::map_row( $baddates, array() )['skip'], 'invalid date ranges are skipped' );
+
+
+echo "\nEmail attachments\n";
+$tmp_up = sys_get_temp_dir() . '/wpbs-uploads-' . getmypid();
+@mkdir( $tmp_up . '/2026/12', 0777, true );
+file_put_contents( $tmp_up . '/2026/12/qr.png', 'x' );
+file_put_contents( $tmp_up . '/2026/12/evil.php', 'x' );
+file_put_contents( dirname( $tmp_up ) . '/outside.png', 'x' );
+$upload = array( 'baseurl' => 'https://example.test/wp-content/uploads', 'basedir' => $tmp_up );
+$base   = realpath( $tmp_up );
+check_equals( realpath( $tmp_up . '/2026/12/qr.png' ), WP_Booking_Simple_Email::upload_url_to_path( 'http://example.test/wp-content/uploads/2026/12/qr.png', $upload, $base ), 'attachments: a media-library URL resolves (http/https alike)' );
+check_equals( '', WP_Booking_Simple_Email::upload_url_to_path( 'https://example.test/wp-content/uploads/2026/12/evil.php', $upload, $base ), 'attachments: other file types are refused' );
+check_equals( '', WP_Booking_Simple_Email::upload_url_to_path( 'https://example.test/wp-content/uploads/../outside.png', $upload, $base ), 'attachments: path traversal is refused' );
+check_equals( '', WP_Booking_Simple_Email::upload_url_to_path( 'https://evil.test/wp-content/uploads/2026/12/qr.png', $upload, $base ), 'attachments: URLs outside the uploads folder are refused' );
+check_equals( '', WP_Booking_Simple_Email::upload_url_to_path( 'https://example.test/wp-content/uploads/2026/12/missing.png', $upload, $base ), 'attachments: missing files are refused' );
 
 /* --------------------------------------------------------------------------
  * Summary.

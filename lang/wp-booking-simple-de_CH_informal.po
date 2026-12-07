@@ -14,6 +14,9 @@ msgstr ""
 msgid "%1$d blocked periods, last synced %2$s."
 msgstr "%1$d gesperrte Zeiträume, zuletzt synchronisiert am %2$s."
 
+msgid "%1$d bookings found: %2$d would be imported, %3$d were imported before."
+msgstr "%1$d Buchungen gefunden: %2$d würden importiert, %3$d wurden bereits früher importiert."
+
 msgid "%1$d nights · %2$d bookings"
 msgstr "%1$d Nächte · %2$d Buchungen"
 
@@ -64,6 +67,9 @@ msgstr "Aktionen"
 msgid "Add block"
 msgstr "Block hinzufügen"
 
+msgid "Add from media library"
+msgstr "Aus der Mediathek hinzufügen"
+
 msgid "Address (postal code & town)"
 msgstr "Adresse (PLZ & Ort)"
 
@@ -90,6 +96,9 @@ msgstr "Alle Buchungen"
 
 msgid "Already booked"
 msgstr "Bereits gebucht"
+
+msgid "Also import trashed bookings (as cancelled)"
+msgstr "Auch gelöschte Buchungen importieren (als storniert)"
 
 msgid "Alt text"
 msgstr "Alternativtext"
@@ -123,6 +132,12 @@ msgstr "Erinnerung vor der Anreise"
 
 msgid "At least one adult is required."
 msgstr "Mindestens ein Erwachsener ist erforderlich."
+
+msgid "Attach"
+msgstr "Anhängen"
+
+msgid "Attachments"
+msgstr "Anhänge"
 
 msgid "Authentication"
 msgstr "Authentifizierung"
@@ -303,6 +318,9 @@ msgstr "Textfarbe der Schaltfläche"
 msgid "Button typography"
 msgstr "Typografie der Schaltfläche"
 
+msgid "Calculate prices with the current rates (otherwise the price stays 0)"
+msgstr "Preise mit den aktuellen Tarifen berechnen (sonst bleibt der Preis 0)"
+
 msgid "Calculating price..."
 msgstr "Preis wird berechnet …"
 
@@ -366,6 +384,9 @@ msgstr "Abreise:"
 msgid "Checking availability..."
 msgstr "Verfügbarkeit wird geprüft …"
 
+msgid "Choose files to attach"
+msgstr "Dateien zum Anhängen auswählen"
+
 msgid "Click an entry for details."
 msgstr "Klicke auf einen Eintrag für Details."
 
@@ -389,6 +410,9 @@ msgstr "Bestätigt"
 
 msgid "Content"
 msgstr "Inhalt"
+
+msgid "Copies the bookings of WP Booking System into this plugin. The old data is not changed or deleted, nothing is emailed, and you can run it again safely: bookings already imported are skipped. Use \"Preview\" first and make a backup before importing."
+msgstr "Übernimmt die Buchungen von WP Booking System in dieses Plugin. Die alten Daten werden weder verändert noch gelöscht, es werden keine E-Mails versendet, und du kannst den Import gefahrlos wiederholen: bereits importierte Buchungen werden übersprungen. Nutze zuerst „Vorschau“ und erstelle vor dem Import ein Backup."
 
 msgid "Country code"
 msgstr "Ländercode"
@@ -447,6 +471,9 @@ msgstr "Zeigt einen Monatskalender mit der Buchungsverfügbarkeit an und ermögl
 msgid "Divider"
 msgstr "Trennlinie"
 
+msgid "Do not send reminders for moments that have already passed"
+msgstr "Keine Erinnerungen für bereits verstrichene Zeitpunkte senden"
+
 msgid "Drag to reorder"
 msgstr "Zum Umsortieren ziehen"
 
@@ -500,6 +527,9 @@ msgstr "Aktualisierung des Buchungsstatus fehlgeschlagen."
 
 msgid "Feed address"
 msgstr "Feed-Adresse"
+
+msgid "Files from the media library (images or PDF), one URL per line, up to five and 10 MB in total. Use it for a payment QR code, a house guide or a checklist."
+msgstr "Dateien aus der Mediathek (Bilder oder PDF), eine URL pro Zeile, bis zu fünf und insgesamt 10 MB. Nutze sie für einen Zahlungs-QR-Code, eine Hausanleitung oder eine Checkliste."
 
 msgid "Fills the guest confirmation, cancellation and payment-reminder emails with ready-made German text (used as the fallback body — you can still edit it). Then click Save Settings."
 msgstr "Füllt die E-Mails für Bestätigung, Stornierung und Zahlungserinnerung mit fertigem deutschem Text (wird als Fallback-Text verwendet – du kannst ihn weiterhin bearbeiten). Klicke danach auf „Einstellungen speichern“."
@@ -561,6 +591,9 @@ msgstr "Überschrift, Einleitung und das Buchungsformular neben dem Verfügbarke
 msgid "How far ahead guests may book, in days. 0 = no limit."
 msgstr "Wie weit im Voraus Gäste buchen dürfen, in Tagen. 0 = keine Begrenzung."
 
+msgid "I have a backup and want to import these bookings now."
+msgstr "Ich habe ein Backup und möchte diese Buchungen jetzt importieren."
+
 msgid "IBAN"
 msgstr "IBAN"
 
@@ -576,8 +609,20 @@ msgstr "Bild"
 msgid "Image URL"
 msgstr "Bild-URL"
 
+msgid "Import"
+msgstr "Import"
+
+msgid "Import bookings"
+msgstr "Buchungen importieren"
+
 msgid "Import calendars"
 msgstr "Kalender importieren"
+
+msgid "Import finished: %1$d imported, %2$d already imported before, %3$d skipped."
+msgstr "Import abgeschlossen: %1$d importiert, %2$d bereits früher importiert, %3$d übersprungen."
+
+msgid "Import from WP Booking System"
+msgstr "Import aus WP Booking System"
 
 msgid "Insert German starter templates"
 msgstr "Deutsche Vorlagen einsetzen"
@@ -650,6 +695,9 @@ msgstr "Verwalte deine Buchung"
 
 msgid "Manage booking page"
 msgstr "Seite „Buchung verwalten“"
+
+msgid "Mark stays that already ended as paid"
+msgstr "Bereits beendete Aufenthalte als bezahlt markieren"
 
 msgid "Maximum Stay (nights)"
 msgstr "Maximalaufenthalt (Nächte)"
@@ -737,6 +785,12 @@ msgstr "Notizen:"
 
 msgid "Offer TWINT / QR-bill payment on the manage-booking page."
 msgstr "TWINT-/QR-Rechnung-Zahlung auf der Buchungsverwaltungsseite anbieten."
+
+msgid "Only attach while the booking still has an outstanding balance"
+msgstr "Nur anhängen, solange die Buchung noch einen offenen Betrag hat"
+
+msgid "Options"
+msgstr "Optionen"
 
 msgid "Or pay by TWINT:"
 msgstr "Oder per TWINT bezahlen:"
@@ -834,8 +888,14 @@ msgstr "Bitte wähle beide Daten."
 msgid "Please select check-in and check-out dates"
 msgstr "Bitte wähle An- und Abreisedatum"
 
+msgid "Please tick the confirmation box to import."
+msgstr "Bitte setze das Häkchen bei der Bestätigung, um zu importieren."
+
 msgid "Plugin colors (dark red)"
 msgstr "Plugin-Farben (Dunkelrot)"
+
+msgid "Preview"
+msgstr "Vorschau"
 
 msgid "Price"
 msgstr "Preis"
@@ -1050,6 +1110,9 @@ msgstr "TWINT-Paylink (optional)"
 msgid "TWINT link text (optional)"
 msgstr "TWINT-Linktext (optional)"
 
+msgid "Take the owner names from the old form (only while the owner list is empty)"
+msgstr "Besitzernamen aus dem alten Formular übernehmen (nur solange die Besitzerliste leer ist)"
+
 msgid "Test email sent to %s. Please check the inbox (and spam folder)."
 msgstr "Test-E-Mail an %s gesendet. Bitte prüfe den Posteingang (und den Spam-Ordner)."
 
@@ -1067,6 +1130,9 @@ msgstr "Das Buchungsformular erscheint hier auf der Website."
 
 msgid "The clickable text for the {payment_twint} email link. Defaults to \"Pay with TWINT\"."
 msgstr "Der anklickbare Text für den {payment_twint}-E-Mail-Link. Standard ist „Mit TWINT bezahlen“."
+
+msgid "The first five bookings, as they would be imported."
+msgstr "Die ersten fünf Buchungen, wie sie importiert würden."
 
 msgid "The maximum stay is %d night."
 msgid_plural "The maximum stay is %d nights."
@@ -1130,9 +1196,6 @@ msgstr "Bis"
 msgid "Total Price:"
 msgstr "Gesamtpreis:"
 
-msgid "Total bookings"
-msgstr "Buchungen insgesamt"
-
 msgid "Total price"
 msgstr "Gesamtpreis"
 
@@ -1162,9 +1225,6 @@ msgstr "Unbezahlt"
 
 msgid "Unspecified"
 msgstr "Nicht angegeben"
-
-msgid "Upcoming stays"
-msgstr "Bevorstehende Aufenthalte"
 
 msgid "Update a booking"
 msgstr "Buchung ändern"
@@ -1292,14 +1352,29 @@ msgstr "ab"
 msgid "iCal feed URLs"
 msgstr "iCal-Feed-URLs"
 
+msgid "invalid dates"
+msgstr "ungültige Daten"
+
 msgid "kids"
 msgstr "Kinder"
+
+msgid "no guest data"
+msgstr "keine Gästedaten"
 
 msgid "o'clock (site time)"
 msgstr "Uhr (Website-Zeit)"
 
+msgid "other calendar"
+msgstr "anderer Kalender"
+
 msgid "reservation"
 msgstr "Reservation"
+
+msgid "trashed"
+msgstr "gelöscht"
+
+msgid "unknown status"
+msgstr "unbekannter Status"
 
 msgid "via SMTP host %s"
 msgstr "über SMTP-Host %s"

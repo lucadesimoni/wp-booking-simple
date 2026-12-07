@@ -180,9 +180,7 @@ class WP_Booking_Simple_Email {
 		$body    = $this->compose_body( 'confirmation', $this->default_confirmation_body(), $booking );
 		$message = $this->wrap_email( __( 'Booking Confirmation', 'wp-booking-simple' ), $body );
 
-		$attachments = $this->build_ics_attachment( $booking );
-		$result      = $this->deliver( $to, $subject, $message, $attachments );
-		$this->cleanup_attachments( $attachments );
+		$result = $this->send_with_files( 'confirmation', $booking, $to, $subject, $message, $this->build_ics_attachment( $booking ) );
 
 		// Send admin notification.
 		$this->send_admin_notification( $booking );
@@ -211,6 +209,96 @@ class WP_Booking_Simple_Email {
 		$attachments = $this->build_ics_attachment( $booking );
 		$result      = $this->deliver( $to, $subject, $message, $attachments );
 		$this->cleanup_attachments( $attachments );
+
+		return $result;
+	}
+
+	/**
+	 * Files the admin chose to attach to one email type.
+	 *
+	 * Files must live in the uploads folder (pick them from the media library),
+	 * have an allowed extension and stay within a size budget. The list can be
+	 * limited to bookings that still owe money (a payment QR code, say), and
+	 * the `wp_booking_simple_email_attachments` filter has the last word.
+	 *
+	 * @param string $slug    Template slug: confirmation|cancellation|reminder|arrival|departure.
+	 * @param object $booking Booking object.
+	 * @return string[] Absolute paths.
+	 */
+	public function attachment_files( $slug, $booking ) {
+		$raw   = (string) get_option( 'wpbsl_email_' . $slug . '_attachments', '' );
+		$paths = array();
+
+		if ( '' !== trim( $raw ) && ! ( (int) get_option( 'wpbsl_email_' . $slug . '_attachments_due_only', 0 ) && WP_Booking_Simple_Helpers::amount_due( $booking ) <= 0 ) ) {
+			$upload = wp_get_upload_dir();
+			$base   = realpath( $upload['basedir'] );
+			$bytes  = 0;
+
+			foreach ( preg_split( '/[\r\n]+/', $raw ) as $line ) {
+				$path = self::upload_url_to_path( trim( $line ), $upload, $base );
+				if ( '' === $path || count( $paths ) >= 5 ) {
+					continue;
+				}
+				$size = (int) filesize( $path );
+				if ( $bytes + $size > 10 * MB_IN_BYTES ) {
+					continue;
+				}
+				$bytes   += $size;
+				$paths[] = $path;
+			}
+		}
+
+		return array_values( (array) apply_filters( 'wp_booking_simple_email_attachments', $paths, $slug, $booking ) );
+	}
+
+	/**
+	 * Resolve a media-library URL to a safe file path, or ''.
+	 *
+	 * @param string       $url    URL from the settings.
+	 * @param array        $upload wp_get_upload_dir() result.
+	 * @param string|false $base   Real path of the uploads folder.
+	 * @return string
+	 */
+	public static function upload_url_to_path( $url, array $upload, $base ) {
+		if ( '' === $url || false === $base ) {
+			return '';
+		}
+		// Compare without the scheme: the site may have moved from http to https.
+		$norm_url  = preg_replace( '#^https?:#i', '', $url );
+		$norm_base = preg_replace( '#^https?:#i', '', $upload['baseurl'] );
+		if ( 0 !== strpos( $norm_url, $norm_base . '/' ) ) {
+			return '';
+		}
+
+		$relative = rawurldecode( substr( $norm_url, strlen( $norm_base ) + 1 ) );
+		$relative = preg_replace( '/[?#].*$/', '', $relative );
+		$real     = realpath( $base . '/' . $relative );
+		if ( false === $real || 0 !== strpos( $real, $base . DIRECTORY_SEPARATOR ) || ! is_file( $real ) ) {
+			return '';
+		}
+		$ext = strtolower( pathinfo( $real, PATHINFO_EXTENSION ) );
+		if ( ! in_array( $ext, array( 'png', 'jpg', 'jpeg', 'gif', 'webp', 'pdf', 'ics' ), true ) ) {
+			return '';
+		}
+
+		return $real;
+	}
+
+	/**
+	 * Send with the generated temporary files and the chosen attachments;
+	 * only the temporary files are deleted afterwards.
+	 *
+	 * @param string   $slug    Template slug.
+	 * @param object   $booking Booking object.
+	 * @param string   $to      Recipient.
+	 * @param string   $subject Subject.
+	 * @param string   $message HTML body.
+	 * @param string[] $temp    Temporary generated files (deleted after sending).
+	 * @return bool
+	 */
+	private function send_with_files( $slug, $booking, $to, $subject, $message, array $temp ) {
+		$result = $this->deliver( $to, $subject, $message, array_merge( $temp, $this->attachment_files( $slug, $booking ) ) );
+		$this->cleanup_attachments( $temp );
 
 		return $result;
 	}
@@ -989,11 +1077,7 @@ class WP_Booking_Simple_Email {
 		$body    = $this->compose_body( 'cancellation', $this->default_cancellation_body(), $booking );
 		$message = $this->wrap_email( __( 'Booking Cancelled', 'wp-booking-simple' ), $body );
 
-		$attachments = $this->build_ics_attachment( $booking, true );
-		$result      = $this->deliver( $to, $subject, $message, $attachments );
-		$this->cleanup_attachments( $attachments );
-
-		return $result;
+		return $this->send_with_files( 'cancellation', $booking, $to, $subject, $message, $this->build_ics_attachment( $booking, true ) );
 	}
 
 	/**
@@ -1008,11 +1092,7 @@ class WP_Booking_Simple_Email {
 		$body    = $this->compose_body( 'arrival', $this->default_arrival_body(), $booking );
 		$message = $this->wrap_email( __( 'Your stay is coming up', 'wp-booking-simple' ), $body );
 
-		$attachments = $this->build_ics_attachment( $booking );
-		$result      = $this->deliver( $to, $subject, $message, $attachments );
-		$this->cleanup_attachments( $attachments );
-
-		return $result;
+		return $this->send_with_files( 'arrival', $booking, $to, $subject, $message, $this->build_ics_attachment( $booking ) );
 	}
 
 	/**
@@ -1027,7 +1107,7 @@ class WP_Booking_Simple_Email {
 		$body    = $this->compose_body( 'departure', $this->default_departure_body(), $booking );
 		$message = $this->wrap_email( __( 'Before you leave', 'wp-booking-simple' ), $body );
 
-		return $this->deliver( $to, $subject, $message );
+		return $this->send_with_files( 'departure', $booking, $to, $subject, $message, array() );
 	}
 
 	/**
@@ -1084,7 +1164,7 @@ class WP_Booking_Simple_Email {
 		$body    = $this->compose_body( 'reminder', $this->default_reminder_body(), $booking );
 		$message = $this->wrap_email( __( 'Payment Reminder', 'wp-booking-simple' ), $body );
 
-		return $this->deliver( $to, $subject, $message );
+		return $this->send_with_files( 'reminder', $booking, $to, $subject, $message, array() );
 	}
 
 }

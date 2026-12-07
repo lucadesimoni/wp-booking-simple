@@ -1,5 +1,10 @@
 *** WP Booking Simple Changelog ***
 
+2026.12.07 - version 1.31.0
+ * New - Import from WP Booking System (Bookings > Import while that plugin's tables exist, or `wp booking-simple import-wpbs [--dry-run]`): copies accepted, pending and (optionally) trashed bookings with guest, dates, number of guests, owners, visitors and notes, keeping the original creation time. It starts with a preview, needs a confirmation, never changes the old data, sends no email and can be repeated (already imported bookings are skipped). Options: import trashed as cancelled, mark finished stays as paid, price with current rates, and skip reminders whose moment has already passed so nobody gets a second reminder.
+ * New - Email attachments, per email type (confirmation, cancellation, payment reminder, arrival reminder, departure note): choose images or PDFs from the media library, up to five files and 10 MB; optionally only while the booking still owes money (for a payment QR code). Only files inside the uploads folder with an allowed type are attached; the `wp_booking_simple_email_attachments` filter allows more control.
+ * Tweak - German translations (du and Sie) for all new texts.
+
 2026.12.07 - version 1.30.0
  * New - Scheduled guest emails: an arrival reminder (a number of days before check-in, with the calendar file attached) and a departure note (a number of days before check-out, e.g. to ask about changes and remind about payment). Each has its own switch, days and hour (site time), subject and content (block builder or text). Sent by an hourly WP-Cron event, once per booking, caught up if a run was missed; late bookings do not get an instant reminder. Settings > Email Templates.
  * New - Calendar sync (Settings > Calendar Sync): import iCal feeds (Google Calendar, Airbnb, Booking.com, ...) so their busy dates are blocked in the calendar, the date picker and the server-side availability check (cached for an hour, the last good data is kept when a feed is down); and an export feed (secret URL, optional guest names) other calendar apps can subscribe to.

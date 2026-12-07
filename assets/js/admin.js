@@ -420,5 +420,30 @@
 		});
 	});
 
+	/**
+	 * Settings > Email Templates: pick attachments from the media library.
+	 */
+	$(document).on('click', '.wpbs-pick-files', function(e) {
+		e.preventDefault();
+		if (!window.wp || !wp.media) { return; }
+		var i18n = (window.wpbsAdmin && wpbsAdmin.i18n) || {};
+		var target = document.getElementById(this.getAttribute('data-target'));
+		if (!target) { return; }
+		var frame = wp.media({
+			title: i18n.pickFiles,
+			button: { text: i18n.useFiles },
+			multiple: true
+		});
+		frame.on('select', function() {
+			var urls = target.value.split(/\r?\n/).filter(Boolean);
+			frame.state().get('selection').each(function(file) {
+				var url = file.get('url');
+				if (url && urls.indexOf(url) === -1) { urls.push(url); }
+			});
+			target.value = urls.join('\n');
+		});
+		frame.open();
+	});
+
 })(jQuery);
 
