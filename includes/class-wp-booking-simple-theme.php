@@ -207,7 +207,7 @@ class WP_Booking_Simple_Theme {
 			'--wpbs-heading-color'   => 'var(--ast-global-color-2, var(--wp--preset--color--contrast, inherit))',
 			'--wpbs-heading-font'    => 'var(--e-global-typography-primary-font-family, inherit)',
 			'--wpbs-text'            => 'var(--ast-global-color-3, inherit)',
-			'--wpbs-surface-alt'     => 'var(--ast-global-color-5, #f7f6f4)',
+			'--wpbs-surface-alt'     => 'var(--ast-global-color-5, #f7f7f7)',
 		);
 
 		// Astra's Customizer button settings, when set.
