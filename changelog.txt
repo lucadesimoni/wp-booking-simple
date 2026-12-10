@@ -1,5 +1,8 @@
 *** WP Booking Simple Changelog ***
 
+2026.12.10 - version 1.31.1
+ * Tweak - Form field borders are stronger (better contrast) and the alternate surface colour is the same grey everywhere. In "Theme colors" mode all colours still come from the Astra palette.
+
 2026.12.07 - version 1.31.0
  * New - Import from WP Booking System (Bookings > Import while that plugin's tables exist, or `wp booking-simple import-wpbs [--dry-run]`): copies accepted, pending and (optionally) trashed bookings with guest, dates, number of guests, owners, visitors and notes, keeping the original creation time. It starts with a preview, needs a confirmation, never changes the old data, sends no email and can be repeated (already imported bookings are skipped). Options: import trashed as cancelled, mark finished stays as paid, price with current rates, and skip reminders whose moment has already passed so nobody gets a second reminder.
  * New - Email attachments, per email type (confirmation, cancellation, payment reminder, arrival reminder, departure note): choose images or PDFs from the media library, up to five files and 10 MB; optionally only while the booking still owes money (for a payment QR code). Only files inside the uploads folder with an allowed type are attached; the `wp_booking_simple_email_attachments` filter allows more control.
