@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: WP Booking Simple
- * Version: 1.31.0
+ * Version: 1.31.1
  * Plugin URI: https://github.com/lucadesimoni/wp-booking-simple
  * Description: A simple and modern booking system for WordPress with calendar management, email notifications, and price calculations.
  * Author: Outthinkx Communities
@@ -60,7 +60,7 @@ if ( '' !== $wpbsl_load_problem ) {
 }
 
 // Define plugin constants.
-define( 'WP_BOOKING_SIMPLE_VERSION', '1.31.0' );
+define( 'WP_BOOKING_SIMPLE_VERSION', '1.31.1' );
 define( 'WP_BOOKING_SIMPLE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WP_BOOKING_SIMPLE_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
