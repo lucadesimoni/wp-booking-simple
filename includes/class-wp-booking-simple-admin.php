@@ -58,7 +58,7 @@ class WP_Booking_Simple_Admin {
 				'ID', 'First name', 'Last name', 'Email', 'Phone', 'Check-in', 'Check-out', 'Nights',
 				'Adults', 'Kids', 'Owner', 'Visitors welcome', 'Status',
 				'Total price (' . $currency . ')', 'Amount paid (' . $currency . ')', 'Outstanding (' . $currency . ')',
-				'Payment status', 'Payment method', 'Created at',
+				'Payment status', 'Payment method', 'Created at', 'Guest nights', 'Guests per night',
 			)
 		);
 
@@ -89,6 +89,8 @@ class WP_Booking_Simple_Admin {
 					isset( $pay_statuses[ $pstat ] ) ? $pay_statuses[ $pstat ] : $pstat,
 					( '' !== $method && isset( $pay_methods[ $method ] ) ) ? $pay_methods[ $method ] : '',
 					isset( $b->created_at ) ? $b->created_at : '',
+					WP_Booking_Simple_Helpers::guest_nights( $b )['total'],
+					WP_Booking_Simple_Helpers::nightly_summary( $b ),
 					)
 				)
 			);
@@ -227,6 +229,9 @@ class WP_Booking_Simple_Admin {
 					'deleteFailed'   => __( 'Failed to delete booking.', 'wp-booking-simple' ),
 					'pickFiles'      => __( 'Choose files to attach', 'wp-booking-simple' ),
 					'useFiles'       => __( 'Attach', 'wp-booking-simple' ),
+					'night'          => __( 'Night', 'wp-booking-simple' ),
+					'adults'         => __( 'Adults', 'wp-booking-simple' ),
+					'kids'           => __( 'Kids', 'wp-booking-simple' ),
 				),
 			)
 		);
@@ -248,7 +253,7 @@ class WP_Booking_Simple_Admin {
 				array(
 					'mergeTags' => array(
 						'{site_name}', '{guest_name}', '{first_name}', '{last_name}', '{guest_email}', '{guest_phone}',
-						'{check_in}', '{check_out}', '{adults}', '{kids}', '{guests}', '{total_price}', '{status}',
+						'{check_in}', '{check_out}', '{adults}', '{kids}', '{guests}', '{guests_per_night}', '{guest_nights}', '{total_price}', '{status}',
 						'{owner}', '{visitors_welcome}', '{payment_status}', '{payment_method}', '{amount_paid}', '{amount_due}',
 						'{notes}', '{booking_details}', '{payment_info}', '{payment_account}', '{payment_bank}', '{payment_iban}', '{payment_twint}',
 						'{manage_url}', '{manage_link}', '{admin_link}',
@@ -552,6 +557,12 @@ class WP_Booking_Simple_Admin {
 							</label>
 						</div>
 
+						<details class="wpbs-nightly-details" id="wpbs-nightly-details">
+							<summary><?php esc_html_e( 'Guests per night', 'wp-booking-simple' ); ?> <span id="wpbs-nightly-hint" class="wpbs-nightly-hint"></span></summary>
+							<p class="description"><?php esc_html_e( 'Correct how many people actually stayed each night. Empty fields mean "as booked". Click "Recalc" to price the stay from these numbers.', 'wp-booking-simple' ); ?></p>
+							<div id="wpbs-nightly-table"></div>
+						</details>
+
 						<fieldset class="wpbs-pay-fieldset">
 							<legend><?php esc_html_e( 'Payment', 'wp-booking-simple' ); ?></legend>
 							<div class="wpbs-edit-grid">
@@ -635,6 +646,7 @@ class WP_Booking_Simple_Admin {
 			array( __( 'Bookings', 'wp-booking-simple' ), $t['bookings'], '#2271b1' ),
 			array( __( 'Nights booked', 'wp-booking-simple' ), $t['nights'], '#3858e9' ),
 			array( __( 'Guests', 'wp-booking-simple' ), $t['guests'], '#00a32a' ),
+			array( __( 'Guest nights', 'wp-booking-simple' ), $t['guest_nights'], '#007a7a' ),
 			array( __( 'Revenue', 'wp-booking-simple' ), $money( $t['revenue'] ), '#8B0000' ),
 			array( __( 'Collected', 'wp-booking-simple' ), $money( $t['collected'] ), '#4caf50' ),
 			array( __( 'Outstanding', 'wp-booking-simple' ), $money( $t['outstanding'] ), '#ff9800' ),
@@ -1446,7 +1458,7 @@ class WP_Booking_Simple_Admin {
 				<?php esc_html_e( 'Customise the wording of the automatic emails. Clear a field and save to restore its default. You can use these merge tags, which are replaced with each booking\'s details:', 'wp-booking-simple' ); ?>
 			</p>
 			<p class="description wpbs-intro wpbs-merge-tags">
-				<code>{site_name}</code> <code>{guest_name}</code> <code>{first_name}</code> <code>{last_name}</code> <code>{guest_email}</code> <code>{guest_phone}</code> <code>{check_in}</code> <code>{check_out}</code> <code>{adults}</code> <code>{kids}</code> <code>{guests}</code> <code>{total_price}</code> <code>{status}</code> <code>{owner}</code> <code>{visitors_welcome}</code> <code>{payment_status}</code> <code>{payment_method}</code> <code>{amount_paid}</code> <code>{amount_due}</code> <code>{notes}</code> <code>{booking_details}</code> <code>{payment_info}</code> <code>{payment_account}</code> <code>{payment_bank}</code> <code>{payment_iban}</code> <code>{payment_twint}</code> <code>{manage_link}</code> <code>{manage_url}</code> <code>{admin_link}</code>
+				<code>{site_name}</code> <code>{guest_name}</code> <code>{first_name}</code> <code>{last_name}</code> <code>{guest_email}</code> <code>{guest_phone}</code> <code>{check_in}</code> <code>{check_out}</code> <code>{adults}</code> <code>{kids}</code> <code>{guests}</code> <code>{guests_per_night}</code> <code>{guest_nights}</code> <code>{total_price}</code> <code>{status}</code> <code>{owner}</code> <code>{visitors_welcome}</code> <code>{payment_status}</code> <code>{payment_method}</code> <code>{amount_paid}</code> <code>{amount_due}</code> <code>{notes}</code> <code>{booking_details}</code> <code>{payment_info}</code> <code>{payment_account}</code> <code>{payment_bank}</code> <code>{payment_iban}</code> <code>{payment_twint}</code> <code>{manage_link}</code> <code>{manage_url}</code> <code>{admin_link}</code>
 			</p>
 			<?php
 			$de_starters = array(

@@ -23,6 +23,9 @@ msgstr ""
 msgid "%1$s - Booking #%2$d"
 msgstr ""
 
+msgid "%1$s updated the guests per night - %2$s"
+msgstr ""
+
 msgid "%d adult"
 msgid_plural "%d adults"
 msgstr[0] ""
@@ -37,6 +40,9 @@ msgid "%d night"
 msgid_plural "%d nights"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "%s entered how many people actually stayed each night."
+msgstr ""
 
 msgid "%s outstanding"
 msgstr ""
@@ -89,6 +95,9 @@ msgid "Admin notification"
 msgstr ""
 
 msgid "Adults"
+msgstr ""
+
+msgid "Adults on %s"
 msgstr ""
 
 msgid "Adults: %d"
@@ -363,7 +372,7 @@ msgstr ""
 msgid "Change history"
 msgstr ""
 
-msgid "Changes a booking: status (pending, confirmed, cancelled), owner, notes, payment_status, payment_method, amount_paid. Cancelling emails the guest and the change is recorded in the booking history."
+msgid "Changes a booking: status (pending, confirmed, cancelled), owner, notes, payment_status, payment_method, amount_paid, and nightly_guests (people who actually stayed each night: {\"YYYY-MM-DD\": {\"adults\": n, \"kids\": n}}; the price is recalculated from the current rates, and the global rules apply: at least one adult and at most the capacity per night). Cancelling emails the guest and the change is recorded in the booking history."
 msgstr ""
 
 msgid "Changes one or more settings or email templates. Pass only the options to change, keyed by option name (see get-settings). Unknown options are rejected."
@@ -426,6 +435,9 @@ msgstr ""
 msgid "Copies the bookings of WP Booking System into this plugin. The old data is not changed or deleted, nothing is emailed, and you can run it again safely: bookings already imported are skipped. Use \"Preview\" first and make a backup before importing."
 msgstr ""
 
+msgid "Correct how many people actually stayed each night. Empty fields mean \"as booked\". Click \"Recalc\" to price the stay from these numbers."
+msgstr ""
+
 msgid "Country code"
 msgstr ""
 
@@ -456,7 +468,7 @@ msgstr ""
 msgid "Dear {guest_name},\n\nYour booking has been cancelled as requested.\n\nWe hope to welcome you in the future!\n\nBest regards,\n{site_name}"
 msgstr ""
 
-msgid "Dear {guest_name},\n\nYour stay is almost over. Please tell us if the number of guests or the length of your stay has changed.\n\n{payment_info}\n\nWe wish you a safe journey.\n\nBest regards,\n{site_name}"
+msgid "Dear {guest_name},\n\nYour stay is almost over. On your booking page you can enter how many people stayed each night; the price is then worked out automatically.\n\n{manage_link}\n\n{payment_info}\n\nWe wish you a safe journey.\n\nBest regards,\n{site_name}"
 msgstr ""
 
 msgid "Dear {guest_name},\n\nYour stay is coming up soon.\n\n{booking_details}\n\nPlease let us know about any changes or a cancellation as soon as possible.\n\n{manage_link}\n\nBest regards,\n{site_name}"
@@ -588,10 +600,19 @@ msgstr ""
 msgid "Guest Confirmation"
 msgstr ""
 
+msgid "Guest nights"
+msgstr ""
+
 msgid "Guest:"
 msgstr ""
 
 msgid "Guests"
+msgstr ""
+
+msgid "Guests per night"
+msgstr ""
+
+msgid "Guests per night updated"
 msgstr ""
 
 msgid "Guests:"
@@ -684,6 +705,9 @@ msgstr ""
 msgid "Kids Field"
 msgstr ""
 
+msgid "Kids on %s"
+msgstr ""
+
 msgid "Kids: %d"
 msgstr ""
 
@@ -753,7 +777,13 @@ msgstr ""
 msgid "New Bookings"
 msgstr ""
 
+msgid "New total:"
+msgstr ""
+
 msgid "Next check-in: %s"
+msgstr ""
+
+msgid "Night"
 msgstr ""
 
 msgid "Nights"
@@ -876,6 +906,9 @@ msgstr ""
 msgid "Pending"
 msgstr ""
 
+msgid "Per night:"
+msgstr ""
+
 msgid "Phone"
 msgstr ""
 
@@ -892,6 +925,9 @@ msgid "Please enter a valid email address."
 msgstr ""
 
 msgid "Please enter an SMTP host (e.g. smtp.gmail.com) to enable SMTP delivery."
+msgstr ""
+
+msgid "Please enter how many people actually stayed each night. The price is worked out from these numbers."
 msgstr ""
 
 msgid "Please fill in all required fields."
@@ -994,6 +1030,9 @@ msgid "Save Settings"
 msgstr ""
 
 msgid "Save changes"
+msgstr ""
+
+msgid "Save guest numbers"
 msgstr ""
 
 msgid "Save your settings first, then send a test email to confirm delivery works."
@@ -1152,6 +1191,9 @@ msgstr ""
 msgid "Text"
 msgstr ""
 
+msgid "Thank you! The guest numbers and the price have been updated."
+msgstr ""
+
 msgid "The availability calendar will appear here on the frontend."
 msgstr ""
 
@@ -1165,6 +1207,9 @@ msgid "The clickable text for the {payment_twint} email link. Defaults to \"Pay 
 msgstr ""
 
 msgid "The first five bookings, as they would be imported."
+msgstr ""
+
+msgid "The guest numbers of this booking can no longer be changed here. Please contact us."
 msgstr ""
 
 msgid "The maximum stay is %d night."
@@ -1253,6 +1298,9 @@ msgstr ""
 msgid "Total price (%s)"
 msgstr ""
 
+msgid "Total price: %1$s → %2$s"
+msgstr ""
+
 msgid "Turn this off to ask for a first name only. Existing bookings keep the last name they were made with."
 msgstr ""
 
@@ -1334,6 +1382,9 @@ msgstr ""
 msgid "We arrive in the evening."
 msgstr ""
 
+msgid "Who stayed each night?"
+msgstr ""
+
 msgid "Width (px, optional)"
 msgstr ""
 
@@ -1371,6 +1422,9 @@ msgid "[%s] Test email from WP Booking Simple"
 msgstr ""
 
 msgid "adults"
+msgstr ""
+
+msgid "as booked"
 msgstr ""
 
 msgid "availability"
@@ -1437,4 +1491,8 @@ msgid "via the default WordPress mailer"
 msgstr ""
 
 msgid "•••••••• (saved — leave blank to keep)"
+msgstr ""
+
+msgctxt "short date in the per-night guest summary"
+msgid "j.n."
 msgstr ""

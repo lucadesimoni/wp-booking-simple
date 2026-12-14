@@ -369,3 +369,11 @@
 /* Scheduled email settings: days / hour inputs sit on one line. */
 .wpbs-schedule-row { margin-top: 10px; }
 .wpbs-schedule-row .small-text { width: 64px; }
+
+/* Booking editor: guests per night. */
+.wpbs-nightly-details { margin: 16px 0; padding: 10px 14px; border: 1px solid #dcdcde; border-radius: 6px; background: #fff; }
+.wpbs-nightly-details summary { cursor: pointer; font-weight: 600; }
+.wpbs-nightly-hint { color: var(--wp-admin-theme-color, #2271b1); font-weight: 600; }
+.wpbs-nightly { margin-top: 8px; max-width: 420px; }
+.wpbs-nightly th, .wpbs-nightly td { padding: 6px 10px; vertical-align: middle; }
+.wpbs-nightly input.small-text { width: 5em; }

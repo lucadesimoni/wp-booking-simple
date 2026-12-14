@@ -34,6 +34,8 @@
 		$(document).on('change', '#wpbs-check-in, #wpbs-check-out', handleDateChange);
 		$(document).on('change', '#wpbs-adults, #wpbs-kids', calculatePrice);
 		$(document).on('click', '.wpbs-cancel-booking', handleCancelBooking);
+		$(document).on('input change', '.wpbs-nights-form input', updateNightsPrice);
+		$(document).on('submit', '.wpbs-nights-form', handleNightsSubmit);
 	});
 
 	/**
@@ -664,6 +666,59 @@
 		}
 
 		$('html, body').animate({ scrollTop: panel.offset().top - 100 }, 300);
+	}
+
+	/**
+	 * Guest page: live total while the per-night numbers are edited.
+	 */
+	function updateNightsPrice() {
+		const form = $(this).closest('.wpbs-nights-form');
+		const pa = parseFloat(form.data('price-adult')) || 0;
+		const pk = parseFloat(form.data('price-kid')) || 0;
+		let total = 0;
+		form.find('input[name$="[adults]"]').each(function() { total += (parseInt(this.value, 10) || 0) * pa; });
+		form.find('input[name$="[kids]"]').each(function() { total += (parseInt(this.value, 10) || 0) * pk; });
+		let text = total.toFixed(2) + ' ' + form.data('currency');
+		try {
+			text = new Intl.NumberFormat((wpbsFrontend.config && wpbsFrontend.config.locale) || undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(total) + ' ' + form.data('currency');
+		} catch (e) { /* keep the plain format */ }
+		form.find('.wpbs-nights-price').text(text);
+	}
+
+	/**
+	 * Guest page: save the per-night numbers.
+	 */
+	function handleNightsSubmit(e) {
+		e.preventDefault();
+		const form = $(this);
+		const button = form.find('.wpbs-nights-save');
+		const box = form.find('.wpbs-nights-messages');
+		const fields = form.serialize();
+
+		button.prop('disabled', true);
+
+		ajaxWithNonce({
+			url: wpbsFrontend.ajaxUrl,
+			type: 'POST',
+			data: function() {
+				return fields + '&action=wpbsl_guest_update_nights&token=' + encodeURIComponent(form.data('token')) + '&nonce=' + encodeURIComponent(wpbsFrontend.nonce);
+			},
+			success: function(response) {
+				const ok = response && response.success;
+				const msg = (response && response.data && response.data.message) || wpbsFrontend.i18n.genericError;
+				box.removeClass('wpbs-success wpbs-error').addClass(ok ? 'wpbs-success' : 'wpbs-error').text(msg).show();
+				if (ok && response.data.total) {
+					// Show the updated details (total, outstanding, QR code).
+					setTimeout(function() { window.location.reload(); }, 1500);
+				}
+			},
+			error: function() {
+				box.removeClass('wpbs-success').addClass('wpbs-error').text(wpbsFrontend.i18n.genericError).show();
+			},
+			complete: function() {
+				button.prop('disabled', false);
+			}
+		});
 	}
 
 	/**

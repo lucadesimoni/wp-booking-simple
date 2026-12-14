@@ -28,6 +28,8 @@ class WP_Booking_Simple_Ajax {
 		add_action( 'wp_ajax_nopriv_wpbsl_submit_booking', array( $this, 'submit_booking' ) );
 		add_action( 'wp_ajax_wpbsl_cancel_booking', array( $this, 'cancel_booking' ) );
 		add_action( 'wp_ajax_nopriv_wpbsl_cancel_booking', array( $this, 'cancel_booking' ) );
+		add_action( 'wp_ajax_wpbsl_guest_update_nights', array( $this, 'guest_update_nights' ) );
+		add_action( 'wp_ajax_nopriv_wpbsl_guest_update_nights', array( $this, 'guest_update_nights' ) );
 		add_action( 'wp_ajax_wpbsl_refresh_nonce', array( $this, 'refresh_nonce' ) );
 		add_action( 'wp_ajax_nopriv_wpbsl_refresh_nonce', array( $this, 'refresh_nonce' ) );
 
@@ -342,6 +344,69 @@ class WP_Booking_Simple_Ajax {
 	}
 
 	/**
+	 * Guest enters how many people actually stayed each night (from the
+	 * arrival day on, via the private booking link). The price is worked out
+	 * again from the current rates; the guest cannot set it.
+	 */
+	public function guest_update_nights() {
+		check_ajax_referer( 'wp-booking-simple-frontend', 'nonce' );
+
+		$token   = isset( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '';
+		$booking = WP_Booking_Simple_Helpers::is_valid_token( $token ) ? wp_booking_simple()->database->get_booking_by_token( $token ) : null;
+
+		if ( ! $booking ) {
+			wp_send_json_error( array( 'message' => __( 'Booking not found.', 'wp-booking-simple' ) ) );
+		}
+
+		if ( ! WP_Booking_Simple_Helpers::guest_can_edit_nights( $booking ) ) {
+			wp_send_json_error( array( 'message' => __( 'The guest numbers of this booking can no longer be changed here. Please contact us.', 'wp-booking-simple' ) ) );
+		}
+
+		$raw = isset( $_POST['nightly'] ) && is_array( $_POST['nightly'] ) ? wp_unslash( $_POST['nightly'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to whole numbers per stay night by nightly_fields().
+
+		// With the kids field switched off there are no kids to enter.
+		if ( ! WP_Booking_Simple_Helpers::shows_field( 'kids' ) && 0 === (int) $booking->kids ) {
+			foreach ( $raw as $night => $row ) {
+				if ( is_array( $row ) ) {
+					$raw[ $night ]['kids'] = 0;
+				}
+			}
+		}
+
+		$fields = WP_Booking_Simple_Helpers::nightly_fields( $booking, $raw );
+		$probe  = (object) array_merge( (array) $booking, $fields );
+		$error  = WP_Booking_Simple_Helpers::nightly_rule_error( WP_Booking_Simple_Helpers::nightly_guests( $probe ), absint( get_option( 'wpbsl_chalet_capacity', 10 ) ) );
+
+		if ( '' !== $error ) {
+			wp_send_json_error( array( 'message' => $error ) );
+		}
+
+		$fields['total_price'] = WP_Booking_Simple_Helpers::price_from_nights( $probe, floatval( get_option( 'wpbsl_price_adult', 50 ) ), floatval( get_option( 'wpbsl_price_kid', 25 ) ) );
+
+		$changes = WP_Booking_Simple_Helpers::compute_changes( $booking, $fields );
+
+		if ( empty( $changes ) ) {
+			wp_send_json_success( array( 'message' => __( 'No changes to save.', 'wp-booking-simple' ) ) );
+		}
+
+		wp_booking_simple()->database->update_booking( $booking->id, $fields );
+		wp_booking_simple()->database->insert_history( $booking->id, $changes, __( 'Guest', 'wp-booking-simple' ) );
+
+		$updated = wp_booking_simple()->database->get_booking( $booking->id );
+		wp_booking_simple()->email->send_nights_notice( $updated, $booking );
+
+		$currency = get_option( 'wpbsl_currency', 'CHF' );
+
+		wp_send_json_success(
+			array(
+				'message' => __( 'Thank you! The guest numbers and the price have been updated.', 'wp-booking-simple' ),
+				'total'   => number_format_i18n( (float) $updated->total_price, 2 ) . ' ' . $currency,
+				'due'     => number_format_i18n( WP_Booking_Simple_Helpers::amount_due( $updated ), 2 ) . ' ' . $currency,
+			)
+		);
+	}
+
+	/**
 	 * Get bookings for calendar (admin).
 	 */
 	public function get_bookings() {
@@ -471,6 +536,16 @@ class WP_Booking_Simple_Ajax {
 			'amount_paid'      => isset( $post['amount_paid'] ) ? max( 0, floatval( $post['amount_paid'] ) ) : (float) $booking->amount_paid,
 			'notes'            => isset( $post['notes'] ) ? sanitize_textarea_field( $post['notes'] ) : $booking->notes,
 		);
+
+		// Guests per night: corrected numbers from the editor, or the stored
+		// ones trimmed to the (possibly changed) dates.
+		$nightly_raw = isset( $post['nightly'] ) && is_array( $post['nightly'] ) ? $post['nightly'] : ( isset( $booking->nightly_guests ) ? (string) $booking->nightly_guests : '' );
+		$new         = array_merge( $new, WP_Booking_Simple_Helpers::nightly_fields( (object) $new, $nightly_raw ) );
+
+		$rule_error = WP_Booking_Simple_Helpers::nightly_rule_error( WP_Booking_Simple_Helpers::nightly_guests( (object) $new ), absint( get_option( 'wpbsl_chalet_capacity', 10 ) ) );
+		if ( '' !== $rule_error ) {
+			wp_send_json_error( array( 'message' => $rule_error ) );
+		}
 
 		$changes = WP_Booking_Simple_Helpers::compute_changes( $booking, $new );
 
@@ -643,7 +718,17 @@ class WP_Booking_Simple_Ajax {
 			case 'total_price':
 			case 'amount_paid':
 				return number_format( (float) $value, 2 ) . ' ' . $currency;
-			case 'check_in':
+			case 'nightly_guests':
+				$map = json_decode( (string) $value, true );
+				if ( ! is_array( $map ) || ! $map ) {
+					return __( 'as booked', 'wp-booking-simple' );
+				}
+				$parts = array();
+				foreach ( $map as $night => $row ) {
+					$parts[] = gmdate( _x( 'j.n.', 'short date in the per-night guest summary', 'wp-booking-simple' ), strtotime( $night ) ) . ' ' . (int) $row[0] . '+' . (int) $row[1];
+				}
+				return implode( ', ', $parts );
+						case 'check_in':
 			case 'check_out':
 				return $value ? date_i18n( get_option( 'date_format' ), strtotime( $value ) ) : '—';
 			default:

@@ -256,7 +256,81 @@
 			setVal(f, b[f]);
 		});
 		setVal('visitors_welcome', (b.visitors_welcome == 1) ? '1' : '0');
+
+		let stored = {};
+		try { stored = b.nightly_guests ? JSON.parse(b.nightly_guests) : {}; } catch (err) { stored = {}; }
+		nightlyOverrides = {};
+		Object.keys(stored || {}).forEach(function(d) {
+			nightlyOverrides[d] = { adults: String(stored[d][0]), kids: String(stored[d][1]) };
+		});
+		buildNightly();
+		$('#wpbs-nightly-details').prop('open', Object.keys(nightlyOverrides).length > 0);
 	}
+
+	// Per-night corrections typed into the editor, keyed by date.
+	let nightlyOverrides = {};
+
+	function stayNights() {
+		const ci = $('#wpbs-f-check_in').val();
+		const co = $('#wpbs-f-check_out').val();
+		const out = [];
+		if (!ci || !co) { return out; }
+		const d = new Date(ci + 'T12:00:00Z');
+		const end = new Date(co + 'T12:00:00Z');
+		while (d < end && out.length < 366) {
+			out.push(d.toISOString().slice(0, 10));
+			d.setUTCDate(d.getUTCDate() + 1);
+		}
+		return out;
+	}
+
+	function buildNightly() {
+		const $wrap = $('#wpbs-nightly-table');
+		if (!$wrap.length) { return; }
+		const i18n = wpbsAdmin.i18n || {};
+		const baseA = $('#wpbs-f-adults').val() || '0';
+		const baseK = $('#wpbs-f-kids').val() || '0';
+		const nights = stayNights();
+		const fmt = new Intl.DateTimeFormat(document.documentElement.lang || undefined, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+		const $table = $('<table class="widefat striped wpbs-nightly"></table>');
+		$table.append($('<thead><tr><th></th><th></th><th></th></tr></thead>'));
+		$table.find('th').eq(0).text(i18n.night || 'Night');
+		$table.find('th').eq(1).text(i18n.adults || 'Adults');
+		$table.find('th').eq(2).text(i18n.kids || 'Kids');
+		const $body = $('<tbody></tbody>');
+		nights.forEach(function(date) {
+			const o = nightlyOverrides[date] || {};
+			const $tr = $('<tr></tr>');
+			$tr.append($('<th scope="row"></th>').text(fmt.format(new Date(date + 'T12:00:00Z'))));
+			['adults', 'kids'].forEach(function(kind) {
+				const $in = $('<input type="number" class="small-text">')
+					.attr('min', kind === 'adults' ? 1 : 0)
+					.attr('name', 'nightly[' + date + '][' + kind + ']')
+					.attr('data-date', date).attr('data-kind', kind)
+					.attr('placeholder', kind === 'adults' ? baseA : baseK)
+					.val(o[kind] && o[kind] !== (kind === 'adults' ? baseA : baseK) ? o[kind] : '');
+				$tr.append($('<td></td>').append($in));
+			});
+			$body.append($tr);
+		});
+		$table.append($body);
+		$wrap.empty().append($table);
+		updateNightlyHint();
+	}
+
+	function updateNightlyHint() {
+		const changed = $('#wpbs-nightly-table input').filter(function() { return this.value !== ''; }).length;
+		$('#wpbs-nightly-hint').text(changed ? '(' + changed + ')' : '');
+	}
+
+	$(document).on('input', '#wpbs-nightly-table input', function() {
+		const date = this.getAttribute('data-date');
+		nightlyOverrides[date] = nightlyOverrides[date] || {};
+		nightlyOverrides[date][this.getAttribute('data-kind')] = this.value;
+		updateNightlyHint();
+	});
+	$(document).on('change', '#wpbs-f-check_in, #wpbs-f-check_out, #wpbs-f-adults, #wpbs-f-kids', buildNightly);
 
 	function renderHistory(history) {
 		const $list = $('#wpbs-history-list');
@@ -292,16 +366,20 @@
 	}
 
 	function recalcPrice() {
-		const adults = parseInt($('#wpbs-f-adults').val(), 10) || 0;
-		const kids = parseInt($('#wpbs-f-kids').val(), 10) || 0;
-		const ci = $('#wpbs-f-check_in').val();
-		const co = $('#wpbs-f-check_out').val();
-		let nights = 1;
-		if (ci && co) {
-			const diff = (new Date(co) - new Date(ci)) / 86400000;
-			nights = Math.max(1, Math.round(diff));
+		// Night by night: a corrected number where one was entered, else the booked one.
+		const $inputs = $('#wpbs-nightly-table input');
+		let adultNights = 0;
+		let kidNights = 0;
+		if ($inputs.length) {
+			$inputs.each(function() {
+				const n = parseInt(this.value !== '' ? this.value : this.getAttribute('placeholder'), 10) || 0;
+				if (this.getAttribute('data-kind') === 'adults') { adultNights += n; } else { kidNights += n; }
+			});
+		} else {
+			adultNights = parseInt($('#wpbs-f-adults').val(), 10) || 0;
+			kidNights = parseInt($('#wpbs-f-kids').val(), 10) || 0;
 		}
-		const price = (adults * (wpbsAdmin.priceAdult || 0) + kids * (wpbsAdmin.priceKid || 0)) * nights;
+		const price = adultNights * (wpbsAdmin.priceAdult || 0) + kidNights * (wpbsAdmin.priceKid || 0);
 		$('#wpbs-f-total_price').val(price.toFixed(2));
 	}
 

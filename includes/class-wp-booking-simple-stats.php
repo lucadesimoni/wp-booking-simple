@@ -34,6 +34,7 @@ class WP_Booking_Simple_Stats {
 			'adults'      => 0,
 			'kids'        => 0,
 			'guests'      => 0,
+			'guest_nights' => 0,
 			'revenue'     => 0.0,
 			'collected'   => 0.0,
 			'outstanding' => 0.0,
@@ -71,6 +72,7 @@ class WP_Booking_Simple_Stats {
 			$totals['adults']    += $adults;
 			$totals['kids']      += $kids;
 			$totals['guests']    += $guests;
+			$totals['guest_nights'] += WP_Booking_Simple_Helpers::guest_nights( $b )['total'];
 			$totals['revenue']   += $price;
 			$totals['collected'] += $paid;
 			if ( ! empty( $b->visitors_welcome ) ) {
