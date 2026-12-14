@@ -4,7 +4,7 @@ Tags: booking, calendar, reservation, booking-system
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 1.32.0
+Stable tag: 1.33.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -150,6 +150,13 @@ your site:
   configure under Settings > Email. The SMTP password is stored encrypted.
 
 == Changelog ==
+
+= 1.33.0 =
+* New - Guests per night: from the arrival day the guest can enter on their booking page how many adults and children actually stayed each night; the price is recalculated from these numbers and you get an email with the change.
+* New - The booking editor in the admin has a "Guests per night" section to correct the numbers for any night; empty fields mean "as booked".
+* New - The global rules still apply per night: at least one adult, at most the capacity, children only when the children field is on, prices from the settings. Once a booking is marked as paid, only the admin can change it.
+* New - Merge tags {guests_per_night} and {guest_nights}; the default departure email links to the booking page. Dashboard card and CSV columns for guest nights; the booking history records the changes.
+* Tweak - All emails (also those sent from an admin with another profile language, by the scheduler or on behalf of a guest) are written in the site language.
 
 = 1.32.0 =
 * Security - Booking form: spam protection (hidden trap field, minimum fill time, at most 5 bookings per hour and visitor), so the form cannot be abused to send emails to strangers.

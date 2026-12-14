@@ -70,6 +70,7 @@ class WP_Booking_Simple_Database {
 			payment_method varchar(20) DEFAULT NULL,
 			amount_paid decimal(10,2) NOT NULL DEFAULT 0,
 			notes text DEFAULT NULL,
+			nightly_guests text DEFAULT NULL,
 			created_at datetime DEFAULT CURRENT_TIMESTAMP,
 			updated_at datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 			PRIMARY KEY  (id),
@@ -117,6 +118,7 @@ class WP_Booking_Simple_Database {
 			'payment_status'   => "varchar(20) NOT NULL DEFAULT 'unpaid'",
 			'payment_method'   => 'varchar(20) DEFAULT NULL',
 			'amount_paid'      => 'decimal(10,2) NOT NULL DEFAULT 0',
+			'nightly_guests'   => 'text DEFAULT NULL',
 		);
 
 		foreach ( $columns as $name => $definition ) {

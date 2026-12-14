@@ -23,6 +23,9 @@ msgstr "%1$d Nächte · %2$d Buchungen"
 msgid "%1$s - Booking #%2$d"
 msgstr "%1$s – Buchung #%2$d"
 
+msgid "%1$s updated the guests per night - %2$s"
+msgstr "%1$s hat die Personen pro Nacht angepasst - %2$s"
+
 msgid "%d adult"
 msgid_plural "%d adults"
 msgstr[0] "%d Erwachsener"
@@ -37,6 +40,9 @@ msgid "%d night"
 msgid_plural "%d nights"
 msgstr[0] "%d Nacht"
 msgstr[1] "%d Nächte"
+
+msgid "%s entered how many people actually stayed each night."
+msgstr "%s hat eingetragen, wie viele Personen pro Nacht tatsächlich übernachtet haben."
 
 msgid "%s outstanding"
 msgstr "%s offen"
@@ -90,6 +96,9 @@ msgstr "Benachrichtigung an die Verwaltung"
 
 msgid "Adults"
 msgstr "Erwachsene"
+
+msgid "Adults on %s"
+msgstr "Erwachsene am %s"
 
 msgid "Adults: %d"
 msgstr "Erwachsene: %d"
@@ -363,8 +372,8 @@ msgstr "Bargeld"
 msgid "Change history"
 msgstr "Änderungsverlauf"
 
-msgid "Changes a booking: status (pending, confirmed, cancelled), owner, notes, payment_status, payment_method, amount_paid. Cancelling emails the guest and the change is recorded in the booking history."
-msgstr "Ändert eine Buchung: Status (pending, confirmed, cancelled), Besitzer, Notizen, Zahlungsstatus, Zahlungsart, bezahlter Betrag. Beim Stornieren erhält der Gast eine E-Mail, die Änderung wird im Buchungsverlauf festgehalten."
+msgid "Changes a booking: status (pending, confirmed, cancelled), owner, notes, payment_status, payment_method, amount_paid, and nightly_guests (people who actually stayed each night: {\"YYYY-MM-DD\": {\"adults\": n, \"kids\": n}}; the price is recalculated from the current rates, and the global rules apply: at least one adult and at most the capacity per night). Cancelling emails the guest and the change is recorded in the booking history."
+msgstr "Ändert eine Buchung: Status (pending, confirmed, cancelled), Besitzer, Notizen, Zahlungsstatus, Zahlungsart, bezahlter Betrag und nightly_guests (tatsächlich anwesende Personen pro Nacht: {\"JJJJ-MM-TT\": {\"adults\": n, \"kids\": n}}; der Preis wird mit den aktuellen Tarifen neu berechnet, und die globalen Regeln gelten: mindestens ein Erwachsener und höchstens die Kapazität pro Nacht). Beim Stornieren erhält der Gast eine E-Mail, die Änderung wird im Buchungsverlauf festgehalten."
 
 msgid "Changes one or more settings or email templates. Pass only the options to change, keyed by option name (see get-settings). Unknown options are rejected."
 msgstr "Ändert eine oder mehrere Einstellungen oder E-Mail-Vorlagen. Nur die zu ändernden Optionen übergeben, mit dem Optionsnamen als Schlüssel (siehe get-settings). Unbekannte Optionen werden abgelehnt."
@@ -426,6 +435,9 @@ msgstr "Inhalt"
 msgid "Copies the bookings of WP Booking System into this plugin. The old data is not changed or deleted, nothing is emailed, and you can run it again safely: bookings already imported are skipped. Use \"Preview\" first and make a backup before importing."
 msgstr "Übernimmt die Buchungen von WP Booking System in dieses Plugin. Die alten Daten werden weder verändert noch gelöscht, es werden keine E-Mails versendet, und Sie können den Import gefahrlos wiederholen: bereits importierte Buchungen werden übersprungen. Verwenden Sie zuerst „Vorschau“ und erstellen Sie vor dem Import ein Backup."
 
+msgid "Correct how many people actually stayed each night. Empty fields mean \"as booked\". Click \"Recalc\" to price the stay from these numbers."
+msgstr "Korrigieren Sie, wie viele Personen pro Nacht tatsächlich übernachtet haben. Leere Felder bedeuten «wie gebucht». Mit «Neu berechnen» wird der Preis aus diesen Zahlen ermittelt."
+
 msgid "Country code"
 msgstr "Ländercode"
 
@@ -456,8 +468,8 @@ msgstr "Liebe/r {guest_name},\n\ndies ist eine freundliche Erinnerung an den off
 msgid "Dear {guest_name},\n\nYour booking has been cancelled as requested.\n\nWe hope to welcome you in the future!\n\nBest regards,\n{site_name}"
 msgstr "Liebe/r {guest_name},\n\nIhre Buchung wurde wie gewünscht storniert.\n\nWir hoffen, Sie in Zukunft begrüßen zu dürfen!\n\nMit freundlichen Grüßen,\n{site_name}"
 
-msgid "Dear {guest_name},\n\nYour stay is almost over. Please tell us if the number of guests or the length of your stay has changed.\n\n{payment_info}\n\nWe wish you a safe journey.\n\nBest regards,\n{site_name}"
-msgstr "Liebe/r {guest_name},\n\nIhr Aufenthalt geht bald zu Ende. Bitte teilen Sie uns mit, falls sich die Personenzahl oder die Aufenthaltsdauer geändert hat.\n\n{payment_info}\n\nWir wünschen Ihnen eine gute Heimreise.\n\nMit freundlichen Grüßen,\n{site_name}"
+msgid "Dear {guest_name},\n\nYour stay is almost over. On your booking page you can enter how many people stayed each night; the price is then worked out automatically.\n\n{manage_link}\n\n{payment_info}\n\nWe wish you a safe journey.\n\nBest regards,\n{site_name}"
+msgstr "Liebe/r {guest_name},\n\nIhr Aufenthalt geht bald zu Ende. Auf Ihrer Buchungsseite können Sie eintragen, wie viele Personen pro Nacht übernachtet haben; der Preis wird dann automatisch berechnet.\n\n{manage_link}\n\n{payment_info}\n\nWir wünschen Ihnen eine gute Heimreise.\n\nMit freundlichen Grüßen,\n{site_name}"
 
 msgid "Dear {guest_name},\n\nYour stay is coming up soon.\n\n{booking_details}\n\nPlease let us know about any changes or a cancellation as soon as possible.\n\n{manage_link}\n\nBest regards,\n{site_name}"
 msgstr "Liebe/r {guest_name},\n\nIhr Aufenthalt steht kurz bevor.\n\n{booking_details}\n\nBitte teilen Sie uns Änderungen oder eine Stornierung so bald wie möglich mit.\n\n{manage_link}\n\nMit freundlichen Grüßen,\n{site_name}"
@@ -588,11 +600,20 @@ msgstr "Gast-Stornierung"
 msgid "Guest Confirmation"
 msgstr "Gast-Bestätigung"
 
+msgid "Guest nights"
+msgstr "Personen-Nächte"
+
 msgid "Guest:"
 msgstr "Gast:"
 
 msgid "Guests"
 msgstr "Gäste"
+
+msgid "Guests per night"
+msgstr "Personen pro Nacht"
+
+msgid "Guests per night updated"
+msgstr "Personen pro Nacht angepasst"
 
 msgid "Guests:"
 msgstr "Gäste:"
@@ -684,6 +705,9 @@ msgstr "Kinder"
 msgid "Kids Field"
 msgstr "Feld „Kinder“"
 
+msgid "Kids on %s"
+msgstr "Kinder am %s"
+
 msgid "Kids: %d"
 msgstr "Kinder: %d"
 
@@ -753,8 +777,14 @@ msgstr "Neue Buchung erhalten – {site_name}"
 msgid "New Bookings"
 msgstr "Neue Buchungen"
 
+msgid "New total:"
+msgstr "Neuer Gesamtbetrag:"
+
 msgid "Next check-in: %s"
 msgstr "Nächste Anreise: %s"
+
+msgid "Night"
+msgstr "Nacht"
 
 msgid "Nights"
 msgstr "Nächte"
@@ -876,6 +906,9 @@ msgstr "Zahlungen nach Methode"
 msgid "Pending"
 msgstr "Ausstehend"
 
+msgid "Per night:"
+msgstr "Pro Nacht:"
+
 msgid "Phone"
 msgstr "Telefon"
 
@@ -893,6 +926,9 @@ msgstr "Bitte geben Sie eine gültige E-Mail-Adresse ein."
 
 msgid "Please enter an SMTP host (e.g. smtp.gmail.com) to enable SMTP delivery."
 msgstr "Bitte geben Sie einen SMTP-Host (z. B. smtp.gmail.com) ein, um den SMTP-Versand zu aktivieren."
+
+msgid "Please enter how many people actually stayed each night. The price is worked out from these numbers."
+msgstr "Bitte tragen Sie ein, wie viele Personen pro Nacht tatsächlich übernachtet haben. Der Preis wird aus diesen Zahlen berechnet."
 
 msgid "Please fill in all required fields."
 msgstr "Bitte füllen Sie alle Pflichtfelder aus."
@@ -995,6 +1031,9 @@ msgstr "Einstellungen speichern"
 
 msgid "Save changes"
 msgstr "Änderungen speichern"
+
+msgid "Save guest numbers"
+msgstr "Personenzahl speichern"
 
 msgid "Save your settings first, then send a test email to confirm delivery works."
 msgstr "Speichern Sie zuerst Ihre Einstellungen und senden Sie dann eine Test-E-Mail, um die Zustellung zu überprüfen."
@@ -1152,6 +1191,9 @@ msgstr "Test-E-Mail an %s gesendet. Bitte prüfen Sie den Posteingang (und den S
 msgid "Text"
 msgstr "Text"
 
+msgid "Thank you! The guest numbers and the price have been updated."
+msgstr "Vielen Dank! Personenzahl und Preis wurden aktualisiert."
+
 msgid "The availability calendar will appear here on the frontend."
 msgstr "Der Verfügbarkeitskalender erscheint hier auf der Website."
 
@@ -1166,6 +1208,9 @@ msgstr "Der anklickbare Text für den {payment_twint}-E-Mail-Link. Standard ist 
 
 msgid "The first five bookings, as they would be imported."
 msgstr "Die ersten fünf Buchungen, wie sie importiert würden."
+
+msgid "The guest numbers of this booking can no longer be changed here. Please contact us."
+msgstr "Die Personenzahl dieser Buchung kann hier nicht mehr geändert werden. Bitte kontaktieren Sie uns."
 
 msgid "The maximum stay is %d night."
 msgid_plural "The maximum stay is %d nights."
@@ -1253,6 +1298,9 @@ msgstr "Gesamtpreis"
 msgid "Total price (%s)"
 msgstr "Gesamtpreis (%s)"
 
+msgid "Total price: %1$s → %2$s"
+msgstr "Gesamtpreis: %1$s → %2$s"
+
 msgid "Turn this off to ask for a first name only. Existing bookings keep the last name they were made with."
 msgstr "Ausschalten, um nur nach dem Vornamen zu fragen. Bestehende Buchungen behalten den Nachnamen, mit dem sie erstellt wurden."
 
@@ -1334,6 +1382,9 @@ msgstr "WP Booking Simple benötigt WordPress 6.5 oder neuer (diese Website nutz
 msgid "We arrive in the evening."
 msgstr "Wir kommen am Abend an."
 
+msgid "Who stayed each night?"
+msgstr "Wer hat pro Nacht übernachtet?"
+
 msgid "Width (px, optional)"
 msgstr "Breite (px, optional)"
 
@@ -1372,6 +1423,9 @@ msgstr "[%s] Test-E-Mail von WP Booking Simple"
 
 msgid "adults"
 msgstr "Erwachsene"
+
+msgid "as booked"
+msgstr "wie gebucht"
 
 msgid "availability"
 msgstr "Verfügbarkeit"
@@ -1438,3 +1492,7 @@ msgstr "über den Standard-WordPress-Mailer"
 
 msgid "•••••••• (saved — leave blank to keep)"
 msgstr "•••••••• (gespeichert – leer lassen, um es beizubehalten)"
+
+msgctxt "short date in the per-night guest summary"
+msgid "j.n."
+msgstr "j.n."

@@ -100,6 +100,7 @@ function is_admin() { return true; }
 function load_plugin_textdomain() { return true; }
 function __( $s, $d = null ) { return $s; }
 function _n( $single, $plural, $number, $d = null ) { return 1 === (int) $number ? $single : $plural; }
+function _x( $s, $c, $d = null ) { return $s; }
 function esc_html__( $s, $d = null ) { return $s; }
 function esc_html_e( $s, $d = null ) { echo $s; }
 function esc_attr( $s ) { return $s; }
@@ -848,6 +849,41 @@ $GLOBALS['_wpbsl_test']['options']['astra-color-palettes'] = array( 'currentPale
 check_equals( '', WP_Booking_Simple_Theme::brand_hex(), 'brand colour: invalid values are ignored' );
 unset( $GLOBALS['_wpbsl_test']['options']['astra-color-palettes'] );
 $GLOBALS['_wpbsl_test']['options']['wpbsl_color_scheme'] = 'plugin';
+
+echo "\nGuests per night\n";
+$stay = (object) array( 'check_in' => '2026-12-20', 'check_out' => '2026-12-24', 'adults' => 4, 'kids' => 1, 'nightly_guests' => '', 'status' => 'confirmed', 'payment_status' => 'unpaid' );
+check_equals( array( '2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23' ), WP_Booking_Simple_Helpers::stay_nights( '2026-12-20', '2026-12-24' ), 'nights: one entry per night, check-out day excluded' );
+check_equals( 20, WP_Booking_Simple_Helpers::guest_nights( $stay )['total'], 'nights: uncorrected stay = booked guests x nights' );
+check_equals( 360.0, WP_Booking_Simple_Helpers::price_from_nights( $stay, 20, 10 ), 'nights: price from booked numbers' );
+check_equals( '', WP_Booking_Simple_Helpers::nightly_summary( $stay ), 'nights: no summary while every night is the same' );
+$raw = array(
+	'2026-12-20' => array( 'adults' => '4', 'kids' => '1' ),
+	'2026-12-21' => array( 'adults' => '', 'kids' => '' ),
+	'2026-12-22' => array( 'adults' => '6', 'kids' => '2' ),
+	'2026-12-23' => array( 'adults' => '6', 'kids' => '2' ),
+	'2027-01-05' => array( 'adults' => '9', 'kids' => '9' ),
+	'bogus'      => array( 'adults' => '9', 'kids' => '9' ),
+);
+$f = WP_Booking_Simple_Helpers::nightly_fields( $stay, $raw );
+check_equals( '{"2026-12-22":[6,2],"2026-12-23":[6,2]}', $f['nightly_guests'], 'nights: only differing nights inside the stay are stored; empty = as booked' );
+check_equals( 4, $f['adults'], 'nights: booked adults stay when nights differ' );
+$stay2 = (object) array_merge( (array) $stay, $f );
+check_equals( 26, WP_Booking_Simple_Helpers::guest_nights( $stay2 )['total'], 'nights: guest nights follow the corrections' );
+check_equals( 460.0, WP_Booking_Simple_Helpers::price_from_nights( $stay2, 20, 10 ), 'nights: price follows the corrections (20 adult + 6 kid nights)' );
+check( false !== strpos( WP_Booking_Simple_Helpers::nightly_summary( $stay2 ), '6 adults, 2 kids' ), 'nights: summary groups equal nights' );
+$uniform = WP_Booking_Simple_Helpers::nightly_fields( $stay, array( '2026-12-20' => array( 3, 0 ), '2026-12-21' => array( 3, 0 ), '2026-12-22' => array( 3, 0 ), '2026-12-23' => array( 3, 0 ) ) );
+check_equals( array( 'adults' => 3, 'kids' => 0, 'nightly_guests' => '' ), $uniform, 'nights: the same correction every night just changes adults/kids' );
+check_equals( array( 'adults' => 4, 'kids' => 1, 'nightly_guests' => '' ), WP_Booking_Simple_Helpers::nightly_fields( $stay, 'not json' ), 'nights: garbage input changes nothing' );
+check_equals( '', WP_Booking_Simple_Helpers::nightly_rule_error( WP_Booking_Simple_Helpers::nightly_guests( $stay2 ), 10 ), 'rules: valid nights pass' );
+check( '' !== WP_Booking_Simple_Helpers::nightly_rule_error( array( '2026-12-20' => array( 9, 3 ) ), 10 ), 'rules: capacity applies per night' );
+check( '' !== WP_Booking_Simple_Helpers::nightly_rule_error( array( '2026-12-20' => array( 0, 2 ) ), 10 ), 'rules: at least one adult per night' );
+$ref = strtotime( '2026-12-19 12:00:00' );
+check( ! WP_Booking_Simple_Helpers::guest_can_edit_nights( $stay, $ref ), 'guest edit: not before arrival' );
+check( WP_Booking_Simple_Helpers::guest_can_edit_nights( $stay, strtotime( '2026-12-20 08:00:00' ) ), 'guest edit: from the arrival day' );
+check( WP_Booking_Simple_Helpers::guest_can_edit_nights( $stay, strtotime( '2027-01-10 08:00:00' ) ), 'guest edit: after the stay' );
+check( ! WP_Booking_Simple_Helpers::guest_can_edit_nights( (object) array_merge( (array) $stay, array( 'payment_status' => 'paid' ) ), strtotime( '2027-01-10' ) ), 'guest edit: not once fully paid' );
+check( ! WP_Booking_Simple_Helpers::guest_can_edit_nights( (object) array_merge( (array) $stay, array( 'status' => 'cancelled' ) ), strtotime( '2027-01-10' ) ), 'guest edit: not when cancelled' );
+check( isset( WP_Booking_Simple_Helpers::tracked_fields()['nightly_guests'] ), 'history: per-night changes are recorded' );
 
 /* --------------------------------------------------------------------------
  * Summary.

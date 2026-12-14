@@ -219,7 +219,7 @@ class WP_Booking_Simple_Abilities {
 				$common,
 				array(
 					'label'               => __( 'Update a booking', 'wp-booking-simple' ),
-					'description'         => __( 'Changes a booking: status (pending, confirmed, cancelled), owner, notes, payment_status, payment_method, amount_paid. Cancelling emails the guest and the change is recorded in the booking history.', 'wp-booking-simple' ),
+					'description'         => __( 'Changes a booking: status (pending, confirmed, cancelled), owner, notes, payment_status, payment_method, amount_paid, and nightly_guests (people who actually stayed each night: {"YYYY-MM-DD": {"adults": n, "kids": n}}; the price is recalculated from the current rates, and the global rules apply: at least one adult and at most the capacity per night). Cancelling emails the guest and the change is recorded in the booking history.', 'wp-booking-simple' ),
 					'input_schema'        => array(
 						'type'       => 'object',
 						'properties' => array(
@@ -230,6 +230,7 @@ class WP_Booking_Simple_Abilities {
 							'payment_status' => array( 'type' => 'string' ),
 							'payment_method' => array( 'type' => 'string' ),
 							'amount_paid'    => array( 'type' => 'number' ),
+							'nightly_guests' => array( 'type' => 'object' ),
 						),
 						'required'   => array( 'id' ),
 					),
@@ -403,6 +404,20 @@ class WP_Booking_Simple_Abilities {
 			}
 		}
 
+		// Actual guests per night: same rules and price logic as the editor.
+		if ( isset( $input['nightly_guests'] ) && is_array( $input['nightly_guests'] ) ) {
+			$fields = WP_Booking_Simple_Helpers::nightly_fields( $booking, $input['nightly_guests'] );
+			$probe  = (object) array_merge( (array) $booking, $fields );
+			$error  = WP_Booking_Simple_Helpers::nightly_rule_error( WP_Booking_Simple_Helpers::nightly_guests( $probe ), absint( get_option( 'wpbsl_chalet_capacity', 10 ) ) );
+			if ( '' !== $error ) {
+				return new WP_Error( 'wpbs_invalid_guests', $error );
+			}
+			$fields['total_price'] = WP_Booking_Simple_Helpers::price_from_nights( $probe, floatval( get_option( 'wpbsl_price_adult', 50 ) ), floatval( get_option( 'wpbsl_price_kid', 25 ) ) );
+			foreach ( WP_Booking_Simple_Helpers::compute_changes( $booking, $fields ) as $field => $pair ) {
+				$data[ $field ] = $fields[ $field ];
+			}
+		}
+
 		if ( empty( $data ) ) {
 			return array( 'id' => $id, 'changed' => array() );
 		}
@@ -414,7 +429,7 @@ class WP_Booking_Simple_Abilities {
 		$changes = array();
 		foreach ( $data as $field => $value ) {
 			$changes[ $field ] = array(
-				'from' => (string) $booking->$field,
+				'from' => isset( $booking->$field ) ? (string) $booking->$field : '',
 				'to'   => (string) $value,
 			);
 		}

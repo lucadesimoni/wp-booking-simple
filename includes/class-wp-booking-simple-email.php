@@ -82,7 +82,7 @@ class WP_Booking_Simple_Email {
 	 * @param string $to   Recipient.
 	 * @return bool
 	 */
-	public function send_preview( $type, $to ) {
+	private function do_send_preview( $type, $to ) {
 		if ( ! is_email( $to ) || ! array_key_exists( $type, self::preview_types() ) ) {
 			return false;
 		}
@@ -201,7 +201,7 @@ class WP_Booking_Simple_Email {
 	 * @param string $to Recipient address.
 	 * @return array { @type bool $success, @type string $message }
 	 */
-	public function send_test_email( $to ) {
+	private function do_send_test_email( $to ) {
 		$to = sanitize_email( $to );
 
 		if ( ! is_email( $to ) ) {
@@ -280,7 +280,7 @@ class WP_Booking_Simple_Email {
 	 * @param object $booking Booking object.
 	 * @return bool
 	 */
-	public function send_booking_confirmation( $booking ) {
+	private function do_send_booking_confirmation( $booking ) {
 		$to      = $booking->email;
 		$subject = $this->render_subject( 'wpbsl_email_confirmation_subject', $this->default_confirmation_subject(), $booking );
 		$body    = $this->compose_body( 'confirmation', $this->default_confirmation_body(), $booking );
@@ -302,7 +302,7 @@ class WP_Booking_Simple_Email {
 	 * @param object $booking Booking object.
 	 * @return bool
 	 */
-	public function send_admin_notification( $booking ) {
+	private function do_send_admin_notification( $booking ) {
 		$admin_email = get_option( 'wpbsl_admin_notification_email', get_option( 'admin_email' ) );
 
 		if ( empty( $admin_email ) || ! is_email( $admin_email ) ) {
@@ -590,6 +590,8 @@ class WP_Booking_Simple_Email {
 			'{adults}'          => (int) $booking->adults,
 			'{kids}'            => (int) $booking->kids,
 			'{guests}'          => esc_html( $guests ),
+			'{guests_per_night}' => esc_html( WP_Booking_Simple_Helpers::nightly_summary( $booking ) ),
+			'{guest_nights}'    => (int) WP_Booking_Simple_Helpers::guest_nights( $booking )['total'],
 			'{total_price}'     => esc_html( number_format( (float) $booking->total_price, 2 ) . ' ' . $currency ),
 			'{status}'          => esc_html( $this->status_label( (string) $booking->status ) ),
 			'{owner}'           => esc_html( isset( $booking->owner ) ? (string) $booking->owner : '' ),
@@ -655,6 +657,10 @@ class WP_Booking_Simple_Email {
 			$rows .= $this->detail_row( __( 'Nights:', 'wp-booking-simple' ), sprintf( _n( '%d night', '%d nights', $nights, 'wp-booking-simple' ), $nights ) );
 		}
 		$rows .= $this->detail_row( __( 'Guests:', 'wp-booking-simple' ), WP_Booking_Simple_Helpers::guests_label( $booking ) );
+		$per_night = WP_Booking_Simple_Helpers::nightly_summary( $booking );
+		if ( '' !== $per_night ) {
+			$rows .= $this->detail_row( __( 'Per night:', 'wp-booking-simple' ), $per_night );
+		}
 		$rows .= $this->detail_row( __( 'Total Price:', 'wp-booking-simple' ), number_format( (float) $booking->total_price, 2 ) . ' ' . $currency );
 		if ( ! empty( $booking->notes ) ) {
 			$rows .= $this->detail_row( __( 'Notes:', 'wp-booking-simple' ), $booking->notes );
@@ -1189,7 +1195,7 @@ class WP_Booking_Simple_Email {
 	 * @param object $booking Booking object.
 	 * @return bool
 	 */
-	public function send_booking_cancellation( $booking ) {
+	private function do_send_booking_cancellation( $booking ) {
 		$to      = $booking->email;
 		$subject = $this->render_subject( 'wpbsl_email_cancellation_subject', $this->default_cancellation_subject(), $booking );
 		$body    = $this->compose_body( 'cancellation', $this->default_cancellation_body(), $booking );
@@ -1204,7 +1210,7 @@ class WP_Booking_Simple_Email {
 	 * @param object $booking Booking object.
 	 * @return bool
 	 */
-	public function send_arrival_reminder( $booking ) {
+	private function do_send_arrival_reminder( $booking ) {
 		$to      = $booking->email;
 		$subject = $this->render_subject( 'wpbsl_email_arrival_subject', $this->default_arrival_subject(), $booking );
 		$body    = $this->compose_body( 'arrival', $this->default_arrival_body(), $booking );
@@ -1219,7 +1225,7 @@ class WP_Booking_Simple_Email {
 	 * @param object $booking Booking object.
 	 * @return bool
 	 */
-	public function send_departure_reminder( $booking ) {
+	private function do_send_departure_reminder( $booking ) {
 		$to      = $booking->email;
 		$subject = $this->render_subject( 'wpbsl_email_departure_subject', $this->default_departure_subject(), $booking );
 		$body    = $this->compose_body( 'departure', $this->default_departure_body(), $booking );
@@ -1265,9 +1271,54 @@ class WP_Booking_Simple_Email {
 	 */
 	public function default_departure_body() {
 		return __(
-			"Dear {guest_name},\n\nYour stay is almost over. Please tell us if the number of guests or the length of your stay has changed.\n\n{payment_info}\n\nWe wish you a safe journey.\n\nBest regards,\n{site_name}",
+			"Dear {guest_name},\n\nYour stay is almost over. On your booking page you can enter how many people stayed each night; the price is then worked out automatically.\n\n{manage_link}\n\n{payment_info}\n\nWe wish you a safe journey.\n\nBest regards,\n{site_name}",
 			'wp-booking-simple'
 		);
+	}
+
+	/**
+	 * Tell the admin that a guest entered the actual numbers per night.
+	 *
+	 * @param object $booking Booking after the change.
+	 * @param object $before  Booking before the change.
+	 * @return bool
+	 */
+	private function do_send_nights_notice( $booking, $before ) {
+		$to = get_option( 'wpbsl_admin_notification_email', get_option( 'admin_email' ) );
+		if ( empty( $to ) || ! is_email( $to ) ) {
+			return false;
+		}
+
+		$currency = get_option( 'wpbsl_currency', 'CHF' );
+		$name     = trim( $booking->first_name . ' ' . $booking->last_name );
+		/* translators: 1: guest name, 2: site name */
+		$subject  = sprintf( __( '%1$s updated the guests per night - %2$s', 'wp-booking-simple' ), $name, get_bloginfo( 'name' ) );
+		$summary  = WP_Booking_Simple_Helpers::nightly_summary( $booking );
+
+		$body  = '<p>' . esc_html(
+			sprintf(
+				/* translators: %s: guest name */
+				__( '%s entered how many people actually stayed each night.', 'wp-booking-simple' ),
+				$name
+			)
+		) . '</p>';
+		$body .= '<p>' . esc_html( '' !== $summary ? $summary : WP_Booking_Simple_Helpers::guests_label( $booking ) ) . '</p>';
+		$body .= '<p>' . esc_html(
+			sprintf(
+				/* translators: 1: old price, 2: new price */
+				__( 'Total price: %1$s → %2$s', 'wp-booking-simple' ),
+				number_format( (float) $before->total_price, 2 ) . ' ' . $currency,
+				number_format( (float) $booking->total_price, 2 ) . ' ' . $currency
+			)
+		) . '</p>';
+		$body .= $this->render_booking_details( $booking );
+
+		$headers = array();
+		if ( is_email( $booking->email ) ) {
+			$headers[] = 'Reply-To: ' . str_replace( array( "\r", "\n", '"', '<', '>' ), '', $name ) . ' <' . $booking->email . '>';
+		}
+
+		return $this->deliver( $to, $subject, $this->wrap_email( __( 'Guests per night updated', 'wp-booking-simple' ), $body ), array(), $headers );
 	}
 
 	/**
@@ -1276,7 +1327,7 @@ class WP_Booking_Simple_Email {
 	 * @param object $booking Booking object.
 	 * @return bool
 	 */
-	public function send_payment_reminder( $booking ) {
+	private function do_send_payment_reminder( $booking ) {
 		$to      = $booking->email;
 		$subject = $this->render_subject( 'wpbsl_email_reminder_subject', $this->default_reminder_subject(), $booking );
 		$body    = $this->compose_body( 'reminder', $this->default_reminder_body(), $booking );
@@ -1285,5 +1336,106 @@ class WP_Booking_Simple_Email {
 		return $this->send_with_files( 'reminder', $booking, $to, $subject, $message, array() );
 	}
 
-}
 
+	/**
+	 * Run a sender in the site's language, so a guest gets German mail on a
+	 * German site even when the admin who triggered it uses English in their
+	 * profile (and the other way round).
+	 *
+	 * @param callable $callback Sender.
+	 * @param array    $args     Arguments.
+	 * @return mixed
+	 */
+	private function in_site_locale( $callback, array $args ) {
+		$switched = function_exists( 'switch_to_locale' ) && function_exists( 'get_locale' ) ? switch_to_locale( get_locale() ) : false;
+
+		try {
+			return call_user_func_array( $callback, $args );
+		} finally {
+			if ( $switched ) {
+				restore_previous_locale();
+			}
+		}
+	}
+
+	/**
+	 * Public entry, written in the site language (see in_site_locale()).
+	 *
+	 * @return mixed
+	 */
+	public function send_test_email( $to ) {
+		return $this->in_site_locale( array( $this, 'do_send_test_email' ), func_get_args() );
+	}
+
+	/**
+	 * Public entry, written in the site language (see in_site_locale()).
+	 *
+	 * @return mixed
+	 */
+	public function send_preview( $type, $to ) {
+		return $this->in_site_locale( array( $this, 'do_send_preview' ), func_get_args() );
+	}
+
+	/**
+	 * Public entry, written in the site language (see in_site_locale()).
+	 *
+	 * @return mixed
+	 */
+	public function send_booking_confirmation( $booking ) {
+		return $this->in_site_locale( array( $this, 'do_send_booking_confirmation' ), func_get_args() );
+	}
+
+	/**
+	 * Public entry, written in the site language (see in_site_locale()).
+	 *
+	 * @return mixed
+	 */
+	public function send_admin_notification( $booking ) {
+		return $this->in_site_locale( array( $this, 'do_send_admin_notification' ), func_get_args() );
+	}
+
+	/**
+	 * Public entry, written in the site language (see in_site_locale()).
+	 *
+	 * @return mixed
+	 */
+	public function send_booking_cancellation( $booking ) {
+		return $this->in_site_locale( array( $this, 'do_send_booking_cancellation' ), func_get_args() );
+	}
+
+	/**
+	 * Public entry, written in the site language (see in_site_locale()).
+	 *
+	 * @return mixed
+	 */
+	public function send_arrival_reminder( $booking ) {
+		return $this->in_site_locale( array( $this, 'do_send_arrival_reminder' ), func_get_args() );
+	}
+
+	/**
+	 * Public entry, written in the site language (see in_site_locale()).
+	 *
+	 * @return mixed
+	 */
+	public function send_departure_reminder( $booking ) {
+		return $this->in_site_locale( array( $this, 'do_send_departure_reminder' ), func_get_args() );
+	}
+
+	/**
+	 * Public entry, written in the site language (see in_site_locale()).
+	 *
+	 * @return mixed
+	 */
+	public function send_payment_reminder( $booking ) {
+		return $this->in_site_locale( array( $this, 'do_send_payment_reminder' ), func_get_args() );
+	}
+
+	/**
+	 * Public entry, written in the site language (see in_site_locale()).
+	 *
+	 * @return mixed
+	 */
+	public function send_nights_notice( $booking, $before ) {
+		return $this->in_site_locale( array( $this, 'do_send_nights_notice' ), func_get_args() );
+	}
+}

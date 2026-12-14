@@ -227,6 +227,7 @@
 .wpbs-booking-form-wrapper .wpbs-submit-button,
 .wpbs-booking-confirmation .wpbs-book-another,
 .wpbs-booking-manage-wrapper .wpbs-cancel-booking,
+.wpbs-nights-form .wpbs-nights-save,
 .wpbs-twint-btn {
 	display: inline-block;
 	box-sizing: border-box;
@@ -246,7 +247,8 @@
 }
 
 .wpbs-booking-form-wrapper .wpbs-submit-button,
-.wpbs-booking-confirmation .wpbs-book-another {
+.wpbs-booking-confirmation .wpbs-book-another,
+.wpbs-nights-form .wpbs-nights-save {
 	background: var(--wpbs-button-bg);
 	color: var(--wpbs-button-color);
 }
@@ -258,7 +260,8 @@
 }
 
 .wpbs-booking-form-wrapper .wpbs-submit-button:hover,
-.wpbs-booking-confirmation .wpbs-book-another:hover {
+.wpbs-booking-confirmation .wpbs-book-another:hover,
+.wpbs-nights-form .wpbs-nights-save:hover {
 	background: var(--wpbs-button-bg-hover);
 	color: var(--wpbs-button-color);
 }
@@ -266,6 +269,7 @@
 .wpbs-booking-form-wrapper .wpbs-submit-button:focus-visible,
 .wpbs-booking-confirmation .wpbs-book-another:focus-visible,
 .wpbs-booking-manage-wrapper .wpbs-cancel-booking:focus-visible,
+.wpbs-nights-form .wpbs-nights-save:focus-visible,
 .wpbs-twint-btn:focus-visible {
 	outline: 3px solid color-mix(in srgb, var(--wpbs-primary) 35%, transparent);
 	outline-offset: 2px;
@@ -765,4 +769,76 @@
 .wpbs-manage-note {
 	margin: 16px 0 0;
 	color: var(--wpbs-muted);
+}
+
+/* Guest page: people per night, entered after arrival. */
+.wpbs-nights-form {
+	margin: var(--wpbs-gap) 0;
+	padding: 20px;
+	background: var(--wpbs-surface-alt);
+	border-radius: var(--wpbs-radius-sm);
+}
+
+.wpbs-nights-form h3 { margin: 0 0 6px; color: var(--wpbs-heading-color); }
+.wpbs-nights-intro { margin: 0 0 14px; color: var(--wpbs-muted); }
+.wpbs-nights-table-wrap { overflow-x: auto; }
+
+.wpbs-nights-table {
+	width: 100%;
+	margin: 0;
+	border-collapse: collapse;
+	background: var(--wpbs-surface);
+	border: 1px solid var(--wpbs-border);
+	border-radius: var(--wpbs-radius-sm);
+}
+
+.wpbs-nights-table th,
+.wpbs-nights-table td {
+	padding: 8px 12px;
+	border-bottom: 1px solid var(--wpbs-border);
+	text-align: left;
+	font-size: 1em;
+	vertical-align: middle;
+}
+
+.wpbs-nights-table thead th {
+	font-size: 0.85em;
+	font-weight: 600;
+	color: var(--wpbs-muted);
+	background: var(--wpbs-surface-alt);
+}
+
+.wpbs-nights-table tbody th { font-weight: 600; color: var(--wpbs-text); white-space: nowrap; }
+.wpbs-nights-table tr:last-child th,
+.wpbs-nights-table tr:last-child td { border-bottom: 0; }
+
+.wpbs-nights-table input[type="number"] {
+	width: 5.5em;
+	height: 44px;
+	box-sizing: border-box;
+	padding: 8px 10px;
+	background: var(--wpbs-surface);
+	color: var(--wpbs-text);
+	border: 1px solid var(--wpbs-border-strong);
+	border-radius: var(--wpbs-radius-sm);
+	font-family: inherit;
+	font-size: max(1em, 16px);
+}
+
+.wpbs-nights-table input[type="number"]:focus {
+	outline: 3px solid color-mix(in srgb, var(--wpbs-primary) 35%, transparent);
+	outline-offset: 1px;
+	border-color: var(--wpbs-primary);
+}
+
+.wpbs-nights-total { margin: 14px 0; }
+.wpbs-nights-price { color: var(--wpbs-primary); font-size: 1.2em; }
+.wpbs-nights-messages { margin-top: 12px; }
+
+@media (max-width: 544px) {
+	.wpbs-nights-form { padding: 16px 12px; }
+	.wpbs-nights-table th,
+	.wpbs-nights-table td { padding: 8px 6px; }
+	.wpbs-nights-table input[type="number"] { width: 4.2em; }
+	.wpbs-nights-form .wpbs-nights-save { width: 100%; }
 }

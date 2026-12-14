@@ -355,6 +355,61 @@ class WP_Booking_Simple_Frontend {
 	}
 
 	/**
+	 * The form a guest uses (from the arrival day on) to enter how many
+	 * people actually stayed each night.
+	 *
+	 * @param object $booking Booking.
+	 * @param string $token   Booking token.
+	 * @return string
+	 */
+	private function render_nights_form( $booking, $token ) {
+		$nights    = WP_Booking_Simple_Helpers::nightly_guests( $booking );
+		$show_kids = WP_Booking_Simple_Helpers::shows_field( 'kids' ) || (int) $booking->kids > 0;
+		$currency  = get_option( 'wpbsl_currency', 'CHF' );
+		$p_adult   = floatval( get_option( 'wpbsl_price_adult', 50 ) );
+		$p_kid     = floatval( get_option( 'wpbsl_price_kid', 25 ) );
+		$capacity  = absint( get_option( 'wpbsl_chalet_capacity', 10 ) );
+
+		ob_start();
+		?>
+		<form class="wpbs-nights-form" data-token="<?php echo esc_attr( $token ); ?>" data-price-adult="<?php echo esc_attr( $p_adult ); ?>" data-price-kid="<?php echo esc_attr( $p_kid ); ?>" data-currency="<?php echo esc_attr( $currency ); ?>">
+			<h3><?php esc_html_e( 'Who stayed each night?', 'wp-booking-simple' ); ?></h3>
+			<p class="wpbs-nights-intro"><?php esc_html_e( 'Please enter how many people actually stayed each night. The price is worked out from these numbers.', 'wp-booking-simple' ); ?></p>
+			<div class="wpbs-nights-table-wrap">
+				<table class="wpbs-nights-table">
+					<thead>
+						<tr>
+							<th scope="col"><?php esc_html_e( 'Night', 'wp-booking-simple' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Adults', 'wp-booking-simple' ); ?></th>
+							<?php if ( $show_kids ) : ?>
+								<th scope="col"><?php esc_html_e( 'Kids', 'wp-booking-simple' ); ?></th>
+							<?php endif; ?>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach ( $nights as $date => $row ) : ?>
+							<tr>
+								<th scope="row"><?php echo esc_html( date_i18n( 'D, ' . get_option( 'date_format' ), strtotime( $date ) ) ); ?></th>
+								<td><input type="number" inputmode="numeric" min="1" max="<?php echo esc_attr( $capacity ); ?>" name="nightly[<?php echo esc_attr( $date ); ?>][adults]" value="<?php echo esc_attr( $row[0] ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: date */ __( 'Adults on %s', 'wp-booking-simple' ), $date ) ); ?>" /></td>
+								<?php if ( $show_kids ) : ?>
+									<td><input type="number" inputmode="numeric" min="0" max="<?php echo esc_attr( $capacity ); ?>" name="nightly[<?php echo esc_attr( $date ); ?>][kids]" value="<?php echo esc_attr( $row[1] ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: date */ __( 'Kids on %s', 'wp-booking-simple' ), $date ) ); ?>" /></td>
+								<?php else : ?>
+									<input type="hidden" name="nightly[<?php echo esc_attr( $date ); ?>][kids]" value="0" />
+								<?php endif; ?>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			</div>
+			<p class="wpbs-nights-total"><?php esc_html_e( 'New total:', 'wp-booking-simple' ); ?> <strong class="wpbs-nights-price"><?php echo esc_html( number_format_i18n( WP_Booking_Simple_Helpers::price_from_nights( $booking, $p_adult, $p_kid ), 2 ) . ' ' . $currency ); ?></strong></p>
+			<button type="submit" class="wpbs-submit-button wpbs-nights-save"><?php esc_html_e( 'Save guest numbers', 'wp-booking-simple' ); ?></button>
+			<div class="wpbs-form-messages wpbs-nights-messages" role="status"></div>
+		</form>
+		<?php
+		return ob_get_clean();
+	}
+
+	/**
 	 * Render booking management page.
 	 *
 	 * @param array $atts Shortcode attributes.
@@ -404,6 +459,10 @@ class WP_Booking_Simple_Frontend {
 				<p><strong><?php esc_html_e( 'Check-out:', 'wp-booking-simple' ); ?></strong> <?php echo esc_html( date_i18n( get_option( 'date_format' ), strtotime( $booking->check_out ) ) ); ?>
 					<span class="wpbs-nights">(<?php echo esc_html( sprintf( _n( '%d night', '%d nights', $nights, 'wp-booking-simple' ), $nights ) ); ?>)</span></p>
 				<p><strong><?php esc_html_e( 'Guests:', 'wp-booking-simple' ); ?></strong> <?php echo esc_html( WP_Booking_Simple_Helpers::guests_label( $booking ) ); ?></p>
+				<?php $wpbs_per_night = WP_Booking_Simple_Helpers::nightly_summary( $booking ); ?>
+				<?php if ( '' !== $wpbs_per_night ) : ?>
+					<p><strong><?php esc_html_e( 'Per night:', 'wp-booking-simple' ); ?></strong> <?php echo esc_html( $wpbs_per_night ); ?></p>
+				<?php endif; ?>
 				<p><strong><?php esc_html_e( 'Total Price:', 'wp-booking-simple' ); ?></strong> <?php echo esc_html( number_format( $booking->total_price, 2 ) . ' ' . $currency ); ?></p>
 				<p><strong><?php esc_html_e( 'Payment:', 'wp-booking-simple' ); ?></strong>
 					<span class="wpbs-pay wpbs-pay-<?php echo esc_attr( $pstatus ); ?>"><?php echo esc_html( isset( $pay_labels[ $pstatus ] ) ? $pay_labels[ $pstatus ] : ucfirst( $pstatus ) ); ?></span>
@@ -412,6 +471,10 @@ class WP_Booking_Simple_Frontend {
 					<?php endif; ?>
 				</p>
 			</div>
+
+			<?php if ( WP_Booking_Simple_Helpers::guest_can_edit_nights( $booking ) ) : ?>
+				<?php echo $this->render_nights_form( $booking, $token ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?>
+			<?php endif; ?>
 
 			<?php
 			$pay = wp_booking_simple()->email->payment_context( $booking );

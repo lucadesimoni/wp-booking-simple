@@ -168,6 +168,7 @@ class WP_Booking_Simple_Helpers {
 			'payment_method'   => __( 'Payment method', 'wp-booking-simple' ),
 			'amount_paid'      => __( 'Amount paid', 'wp-booking-simple' ),
 			'notes'            => __( 'Notes', 'wp-booking-simple' ),
+			'nightly_guests'   => __( 'Guests per night', 'wp-booking-simple' ),
 		);
 	}
 
@@ -291,6 +292,263 @@ class WP_Booking_Simple_Helpers {
 		$total = ( $adults * (float) $price_adult + $kids * (float) $price_kid ) * $nights;
 
 		return round( (float) $total, 2 );
+	}
+
+	/**
+	 * The nights of a stay as Y-m-d dates (the date each night starts).
+	 *
+	 * @param string $check_in  Check-in date.
+	 * @param string $check_out Check-out date.
+	 * @return string[]
+	 */
+	public static function stay_nights( $check_in, $check_out ) {
+		if ( ! self::is_valid_range( $check_in, $check_out ) ) {
+			return array();
+		}
+
+		$out = array();
+		$day = new DateTime( $check_in );
+		$end = new DateTime( $check_out );
+		while ( $day < $end && count( $out ) < 366 ) {
+			$out[] = $day->format( 'Y-m-d' );
+			$day->modify( '+1 day' );
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Guests actually present on each night. Nights corrected after the stay
+	 * (stored in nightly_guests) win; every other night has the booked
+	 * adults and kids.
+	 *
+	 * @param object|array $booking Booking.
+	 * @return array date => array( adults, kids ), in date order.
+	 */
+	public static function nightly_guests( $booking ) {
+		$booking = (object) $booking;
+		$adults  = isset( $booking->adults ) ? max( 0, (int) $booking->adults ) : 0;
+		$kids    = isset( $booking->kids ) ? max( 0, (int) $booking->kids ) : 0;
+		$stored  = isset( $booking->nightly_guests ) && '' !== (string) $booking->nightly_guests ? json_decode( (string) $booking->nightly_guests, true ) : array();
+		$stored  = is_array( $stored ) ? $stored : array();
+
+		$out = array();
+		foreach ( self::stay_nights( (string) $booking->check_in, (string) $booking->check_out ) as $night ) {
+			if ( isset( $stored[ $night ] ) && is_array( $stored[ $night ] ) ) {
+				$out[ $night ] = array( max( 0, (int) ( $stored[ $night ][0] ?? 0 ) ), max( 0, (int) ( $stored[ $night ][1] ?? 0 ) ) );
+			} else {
+				$out[ $night ] = array( $adults, $kids );
+			}
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Clean per-night guest numbers from the editor or an API call.
+	 *
+	 * Keeps only nights inside the stay and whole numbers 0-999; nights equal
+	 * to the booked numbers are dropped. Returns '' when nothing differs, so
+	 * an uncorrected booking stores nothing.
+	 *
+	 * @param mixed  $raw       array( date => array( adults, kids ) | array( 'adults' => n, 'kids' => n ) ) or JSON.
+	 * @param string $check_in  Check-in date.
+	 * @param string $check_out Check-out date.
+	 * @param int    $adults    Booked adults.
+	 * @param int    $kids      Booked kids.
+	 * @return string JSON or ''.
+	 */
+	public static function sanitize_nightly_guests( $raw, $check_in, $check_out, $adults, $kids ) {
+		if ( is_string( $raw ) ) {
+			$raw = json_decode( $raw, true );
+		}
+		if ( ! is_array( $raw ) ) {
+			return '';
+		}
+
+		$clean = array();
+		foreach ( self::stay_nights( $check_in, $check_out ) as $night ) {
+			if ( ! isset( $raw[ $night ] ) || ! is_array( $raw[ $night ] ) ) {
+				continue;
+			}
+			$row = $raw[ $night ];
+			$a   = isset( $row['adults'] ) ? $row['adults'] : ( isset( $row[0] ) ? $row[0] : '' );
+			$k   = isset( $row['kids'] ) ? $row['kids'] : ( isset( $row[1] ) ? $row[1] : '' );
+			// An empty field means "as booked".
+			$a   = ( '' === trim( (string) $a ) ) ? $adults : $a;
+			$k   = ( '' === trim( (string) $k ) ) ? $kids : $k;
+			$a   = min( 999, max( 0, (int) $a ) );
+			$k   = min( 999, max( 0, (int) $k ) );
+			if ( $a === (int) $adults && $k === (int) $kids ) {
+				continue;
+			}
+			$clean[ $night ] = array( $a, $k );
+		}
+
+		return $clean ? (string) wp_json_encode( $clean ) : '';
+	}
+
+	/**
+	 * Turn corrected per-night numbers into the fields to store.
+	 *
+	 * When every night ends up the same, the booking simply gets those
+	 * numbers as its adults and kids and no per-night list is kept. Otherwise
+	 * adults/kids stay as booked and the differing nights are stored.
+	 *
+	 * @param object|array $booking Booking (check_in, check_out, adults, kids).
+	 * @param mixed        $raw     Per-night numbers (see sanitize_nightly_guests()).
+	 * @return array array( 'adults' => n, 'kids' => n, 'nightly_guests' => json|'' )
+	 */
+	public static function nightly_fields( $booking, $raw ) {
+		$booking = (object) $booking;
+		$adults  = (int) $booking->adults;
+		$kids    = (int) $booking->kids;
+		$json    = self::sanitize_nightly_guests( $raw, (string) $booking->check_in, (string) $booking->check_out, $adults, $kids );
+
+		$probe = (object) array(
+			'check_in'       => $booking->check_in,
+			'check_out'      => $booking->check_out,
+			'adults'         => $adults,
+			'kids'           => $kids,
+			'nightly_guests' => $json,
+		);
+		$rows = array_values( self::nightly_guests( $probe ) );
+		$uniq = array_unique( array_map( 'wp_json_encode', $rows ) );
+
+		if ( $rows && 1 === count( $uniq ) ) {
+			return array(
+				'adults'         => max( 1, $rows[0][0] ),
+				'kids'           => $rows[0][1],
+				'nightly_guests' => '',
+			);
+		}
+
+		return array(
+			'adults'         => $adults,
+			'kids'           => $kids,
+			'nightly_guests' => $json,
+		);
+	}
+
+	/**
+	 * Whether the guest may enter the actual numbers per night on the
+	 * booking page: from the arrival day on, while the booking is not
+	 * cancelled and not fully paid.
+	 *
+	 * @param object   $booking      Booking.
+	 * @param int|null $reference_ts Reference timestamp (tests).
+	 * @return bool
+	 */
+	public static function guest_can_edit_nights( $booking, $reference_ts = null ) {
+		if ( ! $booking || 'cancelled' === $booking->status || ( isset( $booking->payment_status ) && 'paid' === $booking->payment_status ) ) {
+			return false;
+		}
+
+		$days = self::days_until( (string) $booking->check_in, $reference_ts );
+
+		return null !== $days && $days <= 0;
+	}
+
+	/**
+	 * Check per-night numbers against the site's global rules: at least one
+	 * adult each night and no more people than the property holds.
+	 *
+	 * @param array $nights   date => array( adults, kids ) (see nightly_guests()).
+	 * @param int   $capacity Maximum guests (0 = no limit).
+	 * @return string Error message, or '' when every night is fine.
+	 */
+	public static function nightly_rule_error( $nights, $capacity ) {
+		foreach ( (array) $nights as $row ) {
+			if ( (int) $row[0] < 1 ) {
+				return __( 'At least one adult is required.', 'wp-booking-simple' );
+			}
+			if ( $capacity > 0 && (int) $row[0] + (int) $row[1] > $capacity ) {
+				return sprintf(
+					/* translators: %d: Maximum capacity */
+					__( 'The property can accommodate a maximum of %d guests. Please reduce the number of guests.', 'wp-booking-simple' ),
+					$capacity
+				);
+			}
+		}
+
+		return '';
+	}
+
+	/**
+	 * Person-nights of a stay (each adult or kid on each night counts once).
+	 *
+	 * @param object|array $booking Booking.
+	 * @return array array( 'adults' => n, 'kids' => n, 'total' => n )
+	 */
+	public static function guest_nights( $booking ) {
+		$a = 0;
+		$k = 0;
+		foreach ( self::nightly_guests( $booking ) as $row ) {
+			$a += $row[0];
+			$k += $row[1];
+		}
+
+		return array( 'adults' => $a, 'kids' => $k, 'total' => $a + $k );
+	}
+
+	/**
+	 * Price of a stay from its per-night guest numbers.
+	 *
+	 * @param object|array $booking     Booking (check_in, check_out, adults, kids, nightly_guests).
+	 * @param float        $price_adult Nightly price per adult.
+	 * @param float        $price_kid   Nightly price per kid.
+	 * @return float
+	 */
+	public static function price_from_nights( $booking, $price_adult, $price_kid ) {
+		$n = self::guest_nights( $booking );
+
+		return round( $n['adults'] * (float) $price_adult + $n['kids'] * (float) $price_kid, 2 );
+	}
+
+	/**
+	 * Short text of the per-night numbers, consecutive equal nights grouped:
+	 * "20.12.–22.12.: 4 + 1 · 23.12.–26.12.: 6 + 1" (adults + kids).
+	 *
+	 * @param object|array $booking Booking.
+	 * @return string '' when every night has the same numbers.
+	 */
+	public static function nightly_summary( $booking ) {
+		$nights = self::nightly_guests( $booking );
+		if ( count( array_unique( array_map( 'wp_json_encode', $nights ) ) ) < 2 ) {
+			return '';
+		}
+
+		$format = _x( 'j.n.', 'short date in the per-night guest summary', 'wp-booking-simple' );
+		$groups = array();
+		foreach ( $nights as $date => $row ) {
+			$last = count( $groups ) - 1;
+			if ( $last >= 0 && $groups[ $last ]['row'] === $row ) {
+				$groups[ $last ]['to'] = $date;
+			} else {
+				$groups[] = array( 'from' => $date, 'to' => $date, 'row' => $row );
+			}
+		}
+
+		$parts = array();
+		foreach ( $groups as $g ) {
+			$from  = gmdate( $format, strtotime( $g['from'] ) );
+			$range = $g['from'] === $g['to'] ? $from : $from . '–' . gmdate( $format, strtotime( $g['to'] ) );
+			$who   = sprintf(
+				/* translators: %d: number of adults */
+				_n( '%d adult', '%d adults', $g['row'][0], 'wp-booking-simple' ),
+				$g['row'][0]
+			);
+			if ( $g['row'][1] > 0 ) {
+				$who .= ', ' . sprintf(
+					/* translators: %d: number of kids */
+					_n( '%d kid', '%d kids', $g['row'][1], 'wp-booking-simple' ),
+					$g['row'][1]
+				);
+			}
+			$parts[] = $range . ': ' . $who;
+		}
+
+		return implode( ' · ', $parts );
 	}
 
 	/**
