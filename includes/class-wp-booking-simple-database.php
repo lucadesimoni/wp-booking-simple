@@ -421,6 +421,35 @@ class WP_Booking_Simple_Database {
 	}
 
 	/**
+	 * Take the booking lock (MySQL named lock, waits up to 5 seconds).
+	 *
+	 * @return bool Whether the lock was taken.
+	 */
+	public function lock() {
+		global $wpdb;
+
+		return '1' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 5)', $this->lock_name() ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	/**
+	 * Release the booking lock.
+	 */
+	public function unlock() {
+		global $wpdb;
+
+		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $this->lock_name() ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	/**
+	 * Lock name, unique per site table.
+	 *
+	 * @return string
+	 */
+	private function lock_name() {
+		return substr( 'wpbsl_' . $this->table_name, 0, 60 );
+	}
+
+	/**
 	 * Generate unique booking token.
 	 *
 	 * @return string

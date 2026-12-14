@@ -85,6 +85,9 @@ msgstr ""
 msgid "Admin Notification Email"
 msgstr ""
 
+msgid "Admin notification"
+msgstr ""
+
 msgid "Adults"
 msgstr ""
 
@@ -128,6 +131,9 @@ msgid "Are you sure you want to delete this booking?"
 msgstr ""
 
 msgid "Arrival Reminder"
+msgstr ""
+
+msgid "Arrival reminder"
 msgstr ""
 
 msgid "At least one adult is required."
@@ -238,6 +244,9 @@ msgstr ""
 msgid "Booking cancelled successfully."
 msgstr ""
 
+msgid "Booking confirmation"
+msgstr ""
+
 msgid "Booking confirmation and notification emails are sent automatically through WordPress. By default WordPress uses your server's mail, which is often unreliable. Enable SMTP below to send through a real mailbox such as Gmail / Google Workspace for dependable delivery."
 msgstr ""
 
@@ -337,6 +346,9 @@ msgid "Cancel Booking"
 msgstr ""
 
 msgid "Cancel this booking and email the guest?"
+msgstr ""
+
+msgid "Cancellation"
 msgstr ""
 
 msgid "Cancelled"
@@ -463,6 +475,9 @@ msgid "Delete"
 msgstr ""
 
 msgid "Departure Note"
+msgstr ""
+
+msgid "Departure note"
 msgstr ""
 
 msgid "Display a monthly calendar showing booking availability and allowing date selection."
@@ -681,6 +696,9 @@ msgstr ""
 msgid "Last name"
 msgstr ""
 
+msgid "Leave this field empty"
+msgstr ""
+
 msgid "List bookings"
 msgstr ""
 
@@ -837,6 +855,9 @@ msgstr ""
 msgid "Payment method"
 msgstr ""
 
+msgid "Payment reminder"
+msgstr ""
+
 msgid "Payment reminder - {site_name}"
 msgstr ""
 
@@ -895,6 +916,12 @@ msgid "Plugin colors (dark red)"
 msgstr ""
 
 msgid "Preview"
+msgstr ""
+
+msgid "Preview an email"
+msgstr ""
+
+msgid "Preview sent to %s."
 msgstr ""
 
 msgid "Price"
@@ -1002,6 +1029,9 @@ msgstr ""
 msgid "Send payment reminder"
 msgstr ""
 
+msgid "Send preview"
+msgstr ""
+
 msgid "Send test to"
 msgstr ""
 
@@ -1012,6 +1042,9 @@ msgid "Sending failed: %s"
 msgstr ""
 
 msgid "Sending…"
+msgstr ""
+
+msgid "Sends the saved template with an example booking (dates next month, current prices, attachments included) to the address above. Nothing is stored and no guest is emailed."
 msgstr ""
 
 msgid "Sent to the guest a number of days before check-in, with the calendar file attached."
@@ -1145,10 +1178,16 @@ msgstr ""
 msgid "The page where guests look up, change or cancel their booking."
 msgstr ""
 
+msgid "The preview could not be sent. Check your email settings."
+msgstr ""
+
 msgid "The property can accommodate a maximum of %d guests. Please reduce the number of guests."
 msgstr ""
 
 msgid "The reminder could not be sent. Check your email settings."
+msgstr ""
+
+msgid "The request could not be sent. Please reload the page and try again."
 msgstr ""
 
 msgid "The styled booking-details box is inserted here."
@@ -1161,6 +1200,12 @@ msgid "Theme colors use your theme's brand color, buttons and heading font: the 
 msgstr ""
 
 msgid "These feeds could not be read (the last good data is kept):"
+msgstr ""
+
+msgid "This booking can no longer be cancelled online. Please contact us."
+msgstr ""
+
+msgid "This booking has already been cancelled."
 msgstr ""
 
 msgid "This booking has been cancelled"
@@ -1191,6 +1236,12 @@ msgid "Title:"
 msgstr ""
 
 msgid "To"
+msgstr ""
+
+msgid "To change or cancel this stay now, please contact us."
+msgstr ""
+
+msgid "Too many requests. Please try again in an hour or contact us directly."
 msgstr ""
 
 msgid "Total Price:"
@@ -1278,6 +1329,9 @@ msgid "WP Booking Simple needs PHP 7.2 or later (this site runs %s) and has not 
 msgstr ""
 
 msgid "WP Booking Simple needs WordPress 6.5 or later (this site runs %s) and has not been loaded."
+msgstr ""
+
+msgid "We arrive in the evening."
 msgstr ""
 
 msgid "Width (px, optional)"

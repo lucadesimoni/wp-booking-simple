@@ -247,6 +247,10 @@ class WP_Booking_Simple_Frontend {
 		<div class="wpbs-booking-form-wrapper">
 			<h2 class="wpbs-form-title"><?php echo esc_html( $atts['title'] ); ?></h2>
 			<form id="wpbs-booking-form" class="wpbs-booking-form">
+				<div class="wpbs-hp" aria-hidden="true">
+					<label for="wpbs-website"><?php esc_html_e( 'Leave this field empty', 'wp-booking-simple' ); ?></label>
+					<input type="text" id="wpbs-website" name="wpbs_website" value="" tabindex="-1" autocomplete="off" />
+				</div>
 				<div class="wpbs-form-row wpbs-form-row-pair">
 					<div class="wpbs-form-group">
 						<label for="wpbs-check-in"><?php esc_html_e( 'Check-in', 'wp-booking-simple' ); ?></label>
@@ -431,7 +435,11 @@ class WP_Booking_Simple_Frontend {
 				</div>
 			<?php endif; ?>
 
-			<?php if ( $booking->status !== 'cancelled' ) : ?>
+			<?php if ( 'cancelled' !== $booking->status && ! WP_Booking_Simple_Helpers::can_cancel_online( $booking ) ) : ?>
+				<p class="wpbs-manage-note"><?php esc_html_e( 'To change or cancel this stay now, please contact us.', 'wp-booking-simple' ); ?></p>
+			<?php endif; ?>
+
+			<?php if ( WP_Booking_Simple_Helpers::can_cancel_online( $booking ) ) : ?>
 				<div class="wpbs-booking-actions">
 					<button type="button" class="wpbs-cancel-booking" data-token="<?php echo esc_attr( $token ); ?>">
 						<?php esc_html_e( 'Cancel Booking', 'wp-booking-simple' ); ?>

@@ -28,6 +28,8 @@ class WP_Booking_Simple_Ajax {
 		add_action( 'wp_ajax_nopriv_wpbsl_submit_booking', array( $this, 'submit_booking' ) );
 		add_action( 'wp_ajax_wpbsl_cancel_booking', array( $this, 'cancel_booking' ) );
 		add_action( 'wp_ajax_nopriv_wpbsl_cancel_booking', array( $this, 'cancel_booking' ) );
+		add_action( 'wp_ajax_wpbsl_refresh_nonce', array( $this, 'refresh_nonce' ) );
+		add_action( 'wp_ajax_nopriv_wpbsl_refresh_nonce', array( $this, 'refresh_nonce' ) );
 
 		// Admin AJAX.
 		add_action( 'wp_ajax_wpbsl_get_bookings', array( $this, 'get_bookings' ) );
@@ -37,6 +39,7 @@ class WP_Booking_Simple_Ajax {
 		add_action( 'wp_ajax_wpbsl_update_booking', array( $this, 'update_booking' ) );
 		add_action( 'wp_ajax_wpbsl_send_payment_reminder', array( $this, 'send_payment_reminder' ) );
 		add_action( 'wp_ajax_wpbsl_send_test_email', array( $this, 'send_test_email' ) );
+		add_action( 'wp_ajax_wpbsl_send_preview', array( $this, 'send_preview' ) );
 
 		// Calendar availability (frontend).
 		add_action( 'wp_ajax_wpbsl_get_calendar_availability', array( $this, 'get_calendar_availability' ) );
@@ -130,6 +133,20 @@ class WP_Booking_Simple_Ajax {
 	 */
 	public function submit_booking() {
 		check_ajax_referer( 'wp-booking-simple-frontend', 'nonce' );
+
+		// Spam protection: hidden honeypot field, minimum fill time and a
+		// per-visitor limit, so the form cannot be used to send mail to
+		// arbitrary addresses.
+		$honeypot = isset( $_POST['wpbs_website'] ) ? sanitize_text_field( wp_unslash( $_POST['wpbs_website'] ) ) : '';
+		$elapsed  = isset( $_POST['wpbs_elapsed'] ) ? sanitize_text_field( wp_unslash( $_POST['wpbs_elapsed'] ) ) : '';
+
+		if ( WP_Booking_Simple_Helpers::is_bot_submission( $honeypot, $elapsed ) ) {
+			wp_send_json_error( array( 'message' => __( 'The request could not be sent. Please reload the page and try again.', 'wp-booking-simple' ) ) );
+		}
+
+		if ( $this->rate_limited( 'submit', (int) apply_filters( 'wp_booking_simple_submit_limit', 5 ) ) ) {
+			wp_send_json_error( array( 'message' => __( 'Too many requests. Please try again in an hour or contact us directly.', 'wp-booking-simple' ) ) );
+		}
 
 		$data = array(
 			'first_name' => isset( $_POST['first_name'] ) ? sanitize_text_field( wp_unslash( $_POST['first_name'] ) ) : '',
@@ -227,23 +244,37 @@ class WP_Booking_Simple_Ajax {
 			wp_send_json_error( array( 'message' => $rule_error ) );
 		}
 
-		// Check availability.
-		if ( ! wp_booking_simple()->database->is_available( $data['check_in'], $data['check_out'] ) ) {
-			wp_send_json_error( array( 'message' => __( 'Selected dates are not available.', 'wp-booking-simple' ) ) );
-		}
-
 		// Calculate price.
 		$data['total_price'] = $this->calculate_booking_price( $data['check_in'], $data['check_out'], $data['adults'], $data['kids'] );
 
 		// Auto-confirm new bookings when enabled.
 		$data['status'] = (int) get_option( 'wpbsl_auto_confirm', 0 ) ? 'confirmed' : 'pending';
 
-		// Insert booking.
-		$booking_id = wp_booking_simple()->database->insert_booking( $data );
+		// Check and insert under a lock, so two guests sending the same dates
+		// at the same moment cannot both get them.
+		$database = wp_booking_simple()->database;
+		$locked   = $database->lock();
+
+		if ( ! $database->is_available( $data['check_in'], $data['check_out'] ) ) {
+			if ( $locked ) {
+				$database->unlock();
+			}
+			wp_send_json_error( array( 'message' => __( 'Selected dates are not available.', 'wp-booking-simple' ) ) );
+		}
+
+		$booking_id = $database->insert_booking( $data );
+
+		if ( $locked ) {
+			$database->unlock();
+		}
 
 		if ( ! $booking_id ) {
 			wp_send_json_error( array( 'message' => __( 'Failed to create booking. Please try again.', 'wp-booking-simple' ) ) );
 		}
+
+		// Only bookings that went through count towards the hourly limit, so a
+		// guest correcting a form error is never locked out.
+		$this->rate_hit( 'submit' );
 
 		// Get booking with token.
 		$booking = wp_booking_simple()->database->get_booking( $booking_id );
@@ -281,6 +312,14 @@ class WP_Booking_Simple_Ajax {
 
 		if ( ! $booking ) {
 			wp_send_json_error( array( 'message' => __( 'Booking not found.', 'wp-booking-simple' ) ) );
+		}
+
+		if ( 'cancelled' === $booking->status ) {
+			wp_send_json_error( array( 'message' => __( 'This booking has already been cancelled.', 'wp-booking-simple' ) ) );
+		}
+
+		if ( ! WP_Booking_Simple_Helpers::can_cancel_online( $booking ) ) {
+			wp_send_json_error( array( 'message' => __( 'This booking can no longer be cancelled online. Please contact us.', 'wp-booking-simple' ) ) );
 		}
 
 		// Update status to cancelled.
@@ -483,6 +522,56 @@ class WP_Booking_Simple_Ajax {
 		}
 
 		wp_send_json_error( array( 'message' => __( 'The reminder could not be sent. Check your email settings.', 'wp-booking-simple' ) ) );
+	}
+
+	/**
+	 * Hourly request counter for this visitor. Visitors are told apart by a
+	 * salted hash of their IP (REMOTE_ADDR only: forwarded headers can be
+	 * forged); nothing personal is stored.
+	 *
+	 * @param string $bucket Kind of request.
+	 * @return string Transient key.
+	 */
+	private function rate_key( $bucket ) {
+		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+
+		return 'wpbsl_rl_' . $bucket . '_' . substr( hash_hmac( 'sha256', $ip, wp_salt( 'nonce' ) ), 0, 20 );
+	}
+
+	/**
+	 * Whether this visitor has used up the hourly allowance. Logged-in admins
+	 * are never limited.
+	 *
+	 * @param string $bucket Kind of request.
+	 * @param int    $max    Allowed per hour (0 = no limit).
+	 * @return bool
+	 */
+	private function rate_limited( $bucket, $max ) {
+		if ( $max <= 0 || current_user_can( 'manage_options' ) ) {
+			return false;
+		}
+
+		return (int) get_transient( $this->rate_key( $bucket ) ) >= $max;
+	}
+
+	/**
+	 * Count one use for this visitor.
+	 *
+	 * @param string $bucket Kind of request.
+	 */
+	private function rate_hit( $bucket ) {
+		$key = $this->rate_key( $bucket );
+		set_transient( $key, (int) get_transient( $key ) + 1, HOUR_IN_SECONDS );
+	}
+
+	/**
+	 * Hand out a fresh frontend nonce. Pages are often served from a page
+	 * cache for longer than a nonce lives; the script asks for a current one
+	 * so the calendar and the form keep working on cached pages.
+	 */
+	public function refresh_nonce() {
+		nocache_headers();
+		wp_send_json_success( array( 'nonce' => wp_create_nonce( 'wp-booking-simple-frontend' ) ) );
 	}
 
 	/**
@@ -729,30 +818,58 @@ class WP_Booking_Simple_Ajax {
 	}
 
 	/**
+	 * Send one email type with an example booking (admin).
+	 */
+	public function send_preview() {
+		check_ajax_referer( 'wp-booking-simple-admin', 'nonce' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Unauthorized.', 'wp-booking-simple' ) ) );
+		}
+
+		$to   = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
+		$type = isset( $_POST['type'] ) ? sanitize_key( wp_unslash( $_POST['type'] ) ) : '';
+
+		if ( ! is_email( $to ) ) {
+			wp_send_json_error( array( 'message' => __( 'Please enter a valid email address to send the test to.', 'wp-booking-simple' ) ) );
+		}
+
+		if ( wp_booking_simple()->email->send_preview( $type, $to ) ) {
+			/* translators: %s: recipient email address */
+			wp_send_json_success( array( 'message' => sprintf( __( 'Preview sent to %s.', 'wp-booking-simple' ), $to ) ) );
+		}
+
+		wp_send_json_error( array( 'message' => __( 'The preview could not be sent. Check your email settings.', 'wp-booking-simple' ) ) );
+	}
+
+	/**
 	 * Get calendar availability for frontend widget.
 	 */
 	public function get_calendar_availability() {
 		check_ajax_referer( 'wp-booking-simple-frontend', 'nonce' );
 
-		$start = isset( $_GET['start'] ) ? sanitize_text_field( wp_unslash( $_GET['start'] ) ) : '';
-		$end   = isset( $_GET['end'] ) ? sanitize_text_field( wp_unslash( $_GET['end'] ) ) : '';
+		$range = WP_Booking_Simple_Helpers::calendar_range(
+			isset( $_GET['start'] ) ? sanitize_text_field( wp_unslash( $_GET['start'] ) ) : '',
+			isset( $_GET['end'] ) ? sanitize_text_field( wp_unslash( $_GET['end'] ) ) : ''
+		);
 
-		if ( empty( $start ) || empty( $end ) ) {
+		if ( ! $range ) {
 			wp_send_json_error( array( 'message' => __( 'Invalid date range.', 'wp-booking-simple' ) ) );
 		}
 
+		list( $start, $end ) = $range;
+
 		$bookings = wp_booking_simple()->database->get_bookings_for_calendar( $start, $end );
 
+		// Visitors only learn which days are taken: no ids, names or details.
 		$events = array();
 		foreach ( $bookings as $booking ) {
 			$events[] = array(
-				'id'    => $booking->id,
+				'id'    => 'b-' . $booking->check_in,
 				'title' => __( 'Booked', 'wp-booking-simple' ),
 				'start' => $booking->check_in,
 				'end'   => gmdate( 'Y-m-d', strtotime( $booking->check_out . ' +1 day' ) ),
 				'display' => 'background',
-				'backgroundColor' => '#8B0000',
-				'borderColor' => '#8B0000',
 			);
 		}
 
@@ -765,8 +882,6 @@ class WP_Booking_Simple_Ajax {
 					'start'           => $range[0],
 					'end'             => gmdate( 'Y-m-d', strtotime( $range[1] . ' +1 day' ) ),
 					'display'         => 'background',
-					'backgroundColor' => '#8B0000',
-					'borderColor'     => '#8B0000',
 				);
 			}
 		}

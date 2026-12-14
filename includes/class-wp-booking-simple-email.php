@@ -16,6 +16,112 @@ if ( ! defined( 'ABSPATH' ) ) {
 class WP_Booking_Simple_Email {
 
 	/**
+	 * True while a preview is being sent: subjects get a marker and no
+	 * copy goes to the admin.
+	 *
+	 * @var bool
+	 */
+	private $preview = false;
+
+	/**
+	 * Email types that can be previewed, with their labels.
+	 *
+	 * @return array
+	 */
+	public static function preview_types() {
+		return array(
+			'confirmation' => __( 'Booking confirmation', 'wp-booking-simple' ),
+			'admin'        => __( 'Admin notification', 'wp-booking-simple' ),
+			'cancellation' => __( 'Cancellation', 'wp-booking-simple' ),
+			'reminder'     => __( 'Payment reminder', 'wp-booking-simple' ),
+			'arrival'      => __( 'Arrival reminder', 'wp-booking-simple' ),
+			'departure'    => __( 'Departure note', 'wp-booking-simple' ),
+		);
+	}
+
+	/**
+	 * An example booking for previews: a week from next month, the current
+	 * rates, nothing paid yet. Never stored.
+	 *
+	 * @param string $email Recipient of the preview.
+	 * @return object
+	 */
+	public static function sample_booking( $email ) {
+		$owners    = WP_Booking_Simple_Helpers::parse_owners( get_option( 'wpbsl_owners', '' ) );
+		$check_in  = gmdate( 'Y-m-d', strtotime( '+30 days' ) );
+		$check_out = gmdate( 'Y-m-d', strtotime( '+37 days' ) );
+		$adults    = 4;
+
+		return (object) array(
+			'id'               => 0,
+			'booking_token'    => str_repeat( '0', 64 ),
+			'first_name'       => 'Anna',
+			'last_name'        => 'Muster',
+			'email'            => $email,
+			'phone'            => '+41 79 000 00 00',
+			'check_in'         => $check_in,
+			'check_out'        => $check_out,
+			'adults'           => $adults,
+			'kids'             => 1,
+			'owner'            => $owners ? implode( ', ', array_slice( $owners, 0, 1 ) ) : '',
+			'visitors_welcome' => 1,
+			'total_price'      => WP_Booking_Simple_Helpers::calculate_price( $check_in, $check_out, $adults, 1, floatval( get_option( 'wpbsl_price_adult', 50 ) ), floatval( get_option( 'wpbsl_price_kid', 25 ) ) ),
+			'status'           => 'confirmed',
+			'payment_status'   => 'unpaid',
+			'payment_method'   => '',
+			'amount_paid'      => 0,
+			'notes'            => __( 'We arrive in the evening.', 'wp-booking-simple' ),
+			'created_at'       => current_time( 'mysql' ),
+		);
+	}
+
+	/**
+	 * Send one email type with the example booking to the given address.
+	 *
+	 * @param string $type Key of preview_types().
+	 * @param string $to   Recipient.
+	 * @return bool
+	 */
+	public function send_preview( $type, $to ) {
+		if ( ! is_email( $to ) || ! array_key_exists( $type, self::preview_types() ) ) {
+			return false;
+		}
+
+		$booking       = self::sample_booking( $to );
+		$this->preview = true;
+
+		switch ( $type ) {
+			case 'admin':
+				$filter = static function () use ( $to ) {
+					return $to;
+				};
+				add_filter( 'pre_option_wpbsl_admin_notification_email', $filter );
+				$sent = $this->send_admin_notification( $booking );
+				remove_filter( 'pre_option_wpbsl_admin_notification_email', $filter );
+				break;
+			case 'cancellation':
+				$booking->status = 'cancelled';
+				$sent            = $this->send_booking_cancellation( $booking );
+				break;
+			case 'reminder':
+				$sent = $this->send_payment_reminder( $booking );
+				break;
+			case 'arrival':
+				$sent = $this->send_arrival_reminder( $booking );
+				break;
+			case 'departure':
+				$sent = $this->send_departure_reminder( $booking );
+				break;
+			default:
+				$sent = $this->send_booking_confirmation( $booking );
+		}
+
+		$this->preview = false;
+
+		return (bool) $sent;
+	}
+
+	/**
 	 * Constructor.
 	 */
 	public function __construct() {
@@ -182,8 +288,10 @@ class WP_Booking_Simple_Email {
 
 		$result = $this->send_with_files( 'confirmation', $booking, $to, $subject, $message, $this->build_ics_attachment( $booking ) );
 
-		// Send admin notification.
-		$this->send_admin_notification( $booking );
+		// Send admin notification (not for previews).
+		if ( ! $this->preview ) {
+			$this->send_admin_notification( $booking );
+		}
 
 		return $result;
 	}
@@ -206,8 +314,14 @@ class WP_Booking_Simple_Email {
 		$body    = $this->compose_body( 'admin', $this->default_admin_body(), $booking );
 		$message = $this->wrap_email( __( 'New Booking Received', 'wp-booking-simple' ), $body );
 
+		// Answering the notification writes straight to the guest.
+		$reply = array();
+		if ( is_email( $booking->email ) ) {
+			$reply[] = 'Reply-To: ' . str_replace( array( "\r", "\n", '"', '<', '>' ), '', trim( $booking->first_name . ' ' . $booking->last_name ) ) . ' <' . $booking->email . '>';
+		}
+
 		$attachments = $this->build_ics_attachment( $booking );
-		$result      = $this->deliver( $to, $subject, $message, $attachments );
+		$result      = $this->deliver( $to, $subject, $message, $attachments, $reply );
 		$this->cleanup_attachments( $attachments );
 
 		return $result;
@@ -315,7 +429,7 @@ class WP_Booking_Simple_Email {
 	 * @param string[] $attachments Attachment paths.
 	 * @return bool
 	 */
-	private function deliver( $to, $subject, $message, $attachments = array() ) {
+	private function deliver( $to, $subject, $message, $attachments = array(), $extra_headers = array() ) {
 		$alt = static function ( $phpmailer ) use ( $message ) {
 			$text = preg_replace( '#<(style|head|title)[^>]*>.*?</\1>#is', '', $message );
 			$text = preg_replace( '#</t[dh]>#i', ' ', $text );
@@ -327,7 +441,7 @@ class WP_Booking_Simple_Email {
 		};
 
 		add_action( 'phpmailer_init', $alt );
-		$result = wp_mail( $to, $subject, $message, $this->mail_headers(), $attachments );
+		$result = wp_mail( $to, $subject, $message, array_merge( $this->mail_headers(), $extra_headers ), $attachments );
 		remove_action( 'phpmailer_init', $alt );
 
 		return $result;
@@ -400,7 +514,8 @@ class WP_Booking_Simple_Email {
 	 * @return string Hex colour.
 	 */
 	private function brand_color() {
-		$color = apply_filters( 'wp_booking_simple_email_color', '#8B0000' );
+		$theme = class_exists( 'WP_Booking_Simple_Theme' ) ? WP_Booking_Simple_Theme::brand_hex() : '';
+		$color = apply_filters( 'wp_booking_simple_email_color', $theme ? $theme : '#8B0000' );
 
 		return sanitize_hex_color( $color ) ? $color : '#8B0000';
 	}
@@ -661,7 +776,10 @@ class WP_Booking_Simple_Email {
 	private function render_subject( $option_key, $default, $booking ) {
 		$raw = $this->get_template_part( $option_key, $default );
 
-		return wp_strip_all_tags( self::replace_merge_tags( $raw, $this->get_merge_vars( $booking ) ) );
+		$subject = html_entity_decode( wp_strip_all_tags( self::replace_merge_tags( $raw, $this->get_merge_vars( $booking ) ) ), ENT_QUOTES, 'UTF-8' );
+		$subject = trim( preg_replace( '/\s+/', ' ', $subject ) );
+
+		return $this->preview ? '[' . __( 'Preview', 'wp-booking-simple' ) . '] ' . $subject : $subject;
 	}
 
 	/**

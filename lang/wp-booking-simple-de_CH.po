@@ -85,6 +85,9 @@ msgstr "Administrator-Benachrichtigung"
 msgid "Admin Notification Email"
 msgstr "E-Mail für Administrator-Benachrichtigung"
 
+msgid "Admin notification"
+msgstr "Benachrichtigung an die Verwaltung"
+
 msgid "Adults"
 msgstr "Erwachsene"
 
@@ -128,6 +131,9 @@ msgid "Are you sure you want to delete this booking?"
 msgstr "Möchten Sie diese Buchung wirklich löschen?"
 
 msgid "Arrival Reminder"
+msgstr "Erinnerung vor der Anreise"
+
+msgid "Arrival reminder"
 msgstr "Erinnerung vor der Anreise"
 
 msgid "At least one adult is required."
@@ -238,6 +244,9 @@ msgstr "Buchungszeitraum (Tage im Voraus)"
 msgid "Booking cancelled successfully."
 msgstr "Buchung erfolgreich storniert."
 
+msgid "Booking confirmation"
+msgstr "Buchungsbestätigung"
+
 msgid "Booking confirmation and notification emails are sent automatically through WordPress. By default WordPress uses your server's mail, which is often unreliable. Enable SMTP below to send through a real mailbox such as Gmail / Google Workspace for dependable delivery."
 msgstr "Buchungsbestätigungen und Benachrichtigungs-E-Mails werden automatisch über WordPress versendet. Standardmässig verwendet WordPress den Mailversand Ihres Servers, der oft unzuverlässig ist. Aktivieren Sie unten SMTP, um über ein echtes Postfach wie Gmail / Google Workspace zuverlässig zu versenden."
 
@@ -338,6 +347,9 @@ msgstr "Buchung stornieren"
 
 msgid "Cancel this booking and email the guest?"
 msgstr "Diese Buchung stornieren und den Gast per E-Mail benachrichtigen?"
+
+msgid "Cancellation"
+msgstr "Stornierung"
 
 msgid "Cancelled"
 msgstr "Storniert"
@@ -463,6 +475,9 @@ msgid "Delete"
 msgstr "Löschen"
 
 msgid "Departure Note"
+msgstr "Hinweis vor der Abreise"
+
+msgid "Departure note"
 msgstr "Hinweis vor der Abreise"
 
 msgid "Display a monthly calendar showing booking availability and allowing date selection."
@@ -681,6 +696,9 @@ msgstr "Feld „Nachname“"
 msgid "Last name"
 msgstr "Nachname"
 
+msgid "Leave this field empty"
+msgstr "Dieses Feld leer lassen"
+
 msgid "List bookings"
 msgstr "Buchungen auflisten"
 
@@ -837,6 +855,9 @@ msgstr "Zahlungserinnerung"
 msgid "Payment method"
 msgstr "Zahlungsmethode"
 
+msgid "Payment reminder"
+msgstr "Zahlungserinnerung"
+
 msgid "Payment reminder - {site_name}"
 msgstr "Zahlungserinnerung – {site_name}"
 
@@ -896,6 +917,12 @@ msgstr "Plugin-Farben (Dunkelrot)"
 
 msgid "Preview"
 msgstr "Vorschau"
+
+msgid "Preview an email"
+msgstr "E-Mail-Vorschau"
+
+msgid "Preview sent to %s."
+msgstr "Vorschau an %s gesendet."
 
 msgid "Price"
 msgstr "Preis"
@@ -1002,6 +1029,9 @@ msgstr "E-Mails über einen externen SMTP-Server senden."
 msgid "Send payment reminder"
 msgstr "Zahlungserinnerung senden"
 
+msgid "Send preview"
+msgstr "Vorschau senden"
+
 msgid "Send test to"
 msgstr "Test senden an"
 
@@ -1013,6 +1043,9 @@ msgstr "Versand fehlgeschlagen: %s"
 
 msgid "Sending…"
 msgstr "Wird gesendet …"
+
+msgid "Sends the saved template with an example booking (dates next month, current prices, attachments included) to the address above. Nothing is stored and no guest is emailed."
+msgstr "Sendet die gespeicherte Vorlage mit einer Beispielbuchung (Daten im nächsten Monat, aktuelle Preise, mit Anhängen) an die Adresse oben. Es wird nichts gespeichert und kein Gast angeschrieben."
 
 msgid "Sent to the guest a number of days before check-in, with the calendar file attached."
 msgstr "Wird dem Gast einige Tage vor dem Check-in gesendet, mit der Kalenderdatei im Anhang."
@@ -1145,11 +1178,17 @@ msgstr "Die Auswahl der Besitzer erscheint nur, wenn mindestens ein Name eingetr
 msgid "The page where guests look up, change or cancel their booking."
 msgstr "Die Seite, auf der Gäste ihre Buchung aufrufen, ändern oder stornieren."
 
+msgid "The preview could not be sent. Check your email settings."
+msgstr "Die Vorschau konnte nicht gesendet werden. Bitte prüfen Sie die E-Mail-Einstellungen."
+
 msgid "The property can accommodate a maximum of %d guests. Please reduce the number of guests."
 msgstr "Die Unterkunft bietet Platz für maximal %d Gäste. Bitte reduzieren Sie die Anzahl der Gäste."
 
 msgid "The reminder could not be sent. Check your email settings."
 msgstr "Die Erinnerung konnte nicht gesendet werden. Prüfen Sie Ihre E-Mail-Einstellungen."
+
+msgid "The request could not be sent. Please reload the page and try again."
+msgstr "Die Anfrage konnte nicht gesendet werden. Bitte laden Sie die Seite neu und versuchen Sie es noch einmal."
 
 msgid "The styled booking-details box is inserted here."
 msgstr "Hier wird die formatierte Buchungsdetails-Box eingefügt."
@@ -1162,6 +1201,12 @@ msgstr "Theme-Farben übernehmen die Markenfarbe, die Schaltflächen und die Üb
 
 msgid "These feeds could not be read (the last good data is kept):"
 msgstr "Diese Feeds konnten nicht gelesen werden (die letzten guten Daten bleiben erhalten):"
+
+msgid "This booking can no longer be cancelled online. Please contact us."
+msgstr "Diese Buchung kann nicht mehr online storniert werden. Bitte kontaktieren Sie uns."
+
+msgid "This booking has already been cancelled."
+msgstr "Diese Buchung wurde bereits storniert."
 
 msgid "This booking has been cancelled"
 msgstr "Diese Buchung wurde storniert"
@@ -1192,6 +1237,12 @@ msgstr "Titel:"
 
 msgid "To"
 msgstr "Bis"
+
+msgid "To change or cancel this stay now, please contact us."
+msgstr "Um diesen Aufenthalt jetzt noch zu ändern oder zu stornieren, kontaktieren Sie uns bitte."
+
+msgid "Too many requests. Please try again in an hour or contact us directly."
+msgstr "Zu viele Anfragen. Bitte versuchen Sie es in einer Stunde noch einmal oder kontaktieren Sie uns direkt."
 
 msgid "Total Price:"
 msgstr "Gesamtpreis:"
@@ -1279,6 +1330,9 @@ msgstr "WP Booking Simple benötigt PHP 7.2 oder neuer (diese Website nutzt %s) 
 
 msgid "WP Booking Simple needs WordPress 6.5 or later (this site runs %s) and has not been loaded."
 msgstr "WP Booking Simple benötigt WordPress 6.5 oder neuer (diese Website nutzt %s) und wurde nicht geladen."
+
+msgid "We arrive in the evening."
+msgstr "Wir kommen am Abend an."
 
 msgid "Width (px, optional)"
 msgstr "Breite (px, optional)"

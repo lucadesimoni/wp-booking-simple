@@ -815,6 +815,40 @@ check_equals( '', WP_Booking_Simple_Email::upload_url_to_path( 'https://example.
 check_equals( '', WP_Booking_Simple_Email::upload_url_to_path( 'https://evil.test/wp-content/uploads/2026/12/qr.png', $upload, $base ), 'attachments: URLs outside the uploads folder are refused' );
 check_equals( '', WP_Booking_Simple_Email::upload_url_to_path( 'https://example.test/wp-content/uploads/2026/12/missing.png', $upload, $base ), 'attachments: missing files are refused' );
 
+echo "\nSecurity helpers\n";
+check( WP_Booking_Simple_Helpers::is_bot_submission( 'http://spam.test', 20 ), 'spam: a filled honeypot is refused' );
+check( WP_Booking_Simple_Helpers::is_bot_submission( '', 1 ), 'spam: a form sent within a second is refused' );
+check( WP_Booking_Simple_Helpers::is_bot_submission( '', '' ), 'spam: a request without the timing field is refused' );
+check( ! WP_Booking_Simple_Helpers::is_bot_submission( '', 25 ), 'spam: a normal submission passes' );
+$ref = strtotime( '2026-12-10 12:00:00' );
+check( WP_Booking_Simple_Helpers::can_cancel_online( (object) array( 'status' => 'confirmed', 'check_in' => '2026-12-11' ), $ref ), 'cancel: possible until the day before arrival' );
+check( ! WP_Booking_Simple_Helpers::can_cancel_online( (object) array( 'status' => 'confirmed', 'check_in' => '2026-12-10' ), $ref ), 'cancel: not on the arrival day' );
+check( ! WP_Booking_Simple_Helpers::can_cancel_online( (object) array( 'status' => 'confirmed', 'check_in' => '2026-12-01' ), $ref ), 'cancel: not after arrival' );
+check( ! WP_Booking_Simple_Helpers::can_cancel_online( (object) array( 'status' => 'cancelled', 'check_in' => '2027-01-01' ), $ref ), 'cancel: not twice' );
+check_equals( "'=HYPERLINK(1)", WP_Booking_Simple_Helpers::csv_safe( '=HYPERLINK(1)' ), 'csv: formulas are neutralised' );
+check_equals( "'+41 79", WP_Booking_Simple_Helpers::csv_safe( '+41 79' ), 'csv: a leading plus is neutralised' );
+check_equals( 'Anna', WP_Booking_Simple_Helpers::csv_safe( 'Anna' ), 'csv: plain text stays' );
+check_equals( 12, WP_Booking_Simple_Helpers::csv_safe( 12 ), 'csv: numbers stay' );
+check_equals( array( '2026-12-01', '2027-01-05' ), WP_Booking_Simple_Helpers::calendar_range( '2026-12-01T00:00:00+01:00', '2027-01-05T00:00:00+01:00' ), 'calendar range: ISO date-times are reduced to dates' );
+check( null === WP_Booking_Simple_Helpers::calendar_range( '2000-01-01', '2030-01-01' ), 'calendar range: very long ranges are refused' );
+check_equals( array( '2026-12-01', '2027-01-01' ), WP_Booking_Simple_Helpers::calendar_range( "2026-12-01' OR 1=1", '2027-01-01' ), 'calendar range: anything after the date is dropped' );
+check( null === WP_Booking_Simple_Helpers::calendar_range( 'garbage', '2027-01-01' ), 'calendar range: invalid dates are refused' );
+check( null === WP_Booking_Simple_Helpers::calendar_range( '2027-01-01', '2026-12-01' ), 'calendar range: reversed ranges are refused' );
+
+echo "\nTheme brand colour\n";
+if ( ! function_exists( 'sanitize_hex_color' ) ) {
+	function sanitize_hex_color( $c ) { return preg_match( '/^#([a-f0-9]{3}){1,2}$/i', $c ) ? $c : null; }
+}
+$GLOBALS['_wpbsl_test']['options']['astra-color-palettes'] = array( 'currentPalette' => 'palette_1', 'palettes' => array( 'palette_1' => array( '#ca1b47', '#9d1738' ) ) );
+$GLOBALS['_wpbsl_test']['options']['wpbsl_color_scheme'] = 'plugin';
+check_equals( '', WP_Booking_Simple_Theme::brand_hex(), 'brand colour: not used with the plugin colour scheme' );
+$GLOBALS['_wpbsl_test']['options']['wpbsl_color_scheme'] = 'theme';
+check_equals( '#ca1b47', WP_Booking_Simple_Theme::brand_hex(), 'brand colour: Astra palette slot 0 with "Theme colors"' );
+$GLOBALS['_wpbsl_test']['options']['astra-color-palettes'] = array( 'currentPalette' => 'palette_1', 'palettes' => array( 'palette_1' => array( 'red;}' ) ) );
+check_equals( '', WP_Booking_Simple_Theme::brand_hex(), 'brand colour: invalid values are ignored' );
+unset( $GLOBALS['_wpbsl_test']['options']['astra-color-palettes'] );
+$GLOBALS['_wpbsl_test']['options']['wpbsl_color_scheme'] = 'plugin';
+
 /* --------------------------------------------------------------------------
  * Summary.
  * ------------------------------------------------------------------------ */

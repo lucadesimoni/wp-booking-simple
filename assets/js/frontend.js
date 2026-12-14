@@ -49,6 +49,49 @@
 
 	window.wpbsInit = init;
 
+	// When the form was shown; sent along so instant (automated) submissions can be refused.
+	var shownAt = Date.now();
+
+	/**
+	 * $.ajax with one automatic retry when the security token has expired
+	 * (page served from a cache for longer than a token lives): fetch a fresh
+	 * token, then send the request again. opts.data may be a function so the
+	 * retry picks up the new token.
+	 */
+	function ajaxWithNonce(opts, retried) {
+		var settings = $.extend({}, opts);
+		settings.data = typeof opts.data === 'function' ? opts.data() : opts.data;
+		settings.error = function(xhr) {
+			if (!retried && xhr && xhr.status === 403) {
+				return; // handled in complete: refresh the token and retry
+			}
+			if (opts.error) { opts.error.apply(this, arguments); }
+		};
+		settings.complete = function(xhr) {
+			var ctx = this;
+			var finish = function() {
+				if (opts.complete) { opts.complete.call(ctx, xhr); }
+			};
+			if (retried || !xhr || xhr.status !== 403) {
+				finish();
+				return;
+			}
+			$.post(wpbsFrontend.ajaxUrl, { action: 'wpbsl_refresh_nonce' }).done(function(r) {
+				if (r && r.success && r.data && r.data.nonce) {
+					wpbsFrontend.nonce = r.data.nonce;
+					ajaxWithNonce(opts, true);
+				} else {
+					if (opts.error) { opts.error(xhr); }
+					finish();
+				}
+			}).fail(function() {
+				if (opts.error) { opts.error(xhr); }
+				finish();
+			});
+		};
+		return $.ajax(settings);
+	}
+
 	// Elementor renders widgets again whenever a setting changes in the editor.
 	function hookElementor() {
 		['wpbs-booking-form', 'wpbs-booking-calendar'].forEach(function(name) {
@@ -353,14 +396,16 @@
 			headerToolbar: { left: 'prev', center: 'title', right: 'next' },
 			height: 'auto',
 			events: function(fetchInfo, successCallback, failureCallback) {
-				$.ajax({
+				ajaxWithNonce({
 					url: wpbsFrontend.ajaxUrl,
 					type: 'GET',
-					data: {
-						action: 'wpbsl_get_calendar_availability',
-						nonce: wpbsFrontend.nonce,
-						start: fetchInfo.startStr,
-						end: fetchInfo.endStr
+					data: function() {
+						return {
+							action: 'wpbsl_get_calendar_availability',
+							nonce: wpbsFrontend.nonce,
+							start: fetchInfo.startStr,
+							end: fetchInfo.endStr
+						};
 					},
 					success: function(response) {
 						if (response.success) { successCallback(response.data); }
@@ -412,8 +457,9 @@
 			},
 			datesSet: function() { paintRange(); },
 			eventDisplay: 'background',
-			eventBackgroundColor: '#8B0000',
-			eventBorderColor: '#8B0000'
+			// Booked days use the plugin colour, which follows the theme palette.
+			eventBackgroundColor: 'var(--wpbs-booked, #8B0000)',
+			eventBorderColor: 'var(--wpbs-booked, #8B0000)'
 		});
 		calendar.render();
 
@@ -467,14 +513,16 @@
 	 * Check availability
 	 */
 	function checkAvailability(checkIn, checkOut) {
-		$.ajax({
+		ajaxWithNonce({
 			url: wpbsFrontend.ajaxUrl,
 			type: 'POST',
-			data: {
-				action: 'wpbsl_check_availability',
-				nonce: wpbsFrontend.nonce,
-				check_in: checkIn,
-				check_out: checkOut
+			data: function() {
+				return {
+					action: 'wpbsl_check_availability',
+					nonce: wpbsFrontend.nonce,
+					check_in: checkIn,
+					check_out: checkOut
+				};
 			},
 			success: function(response) {
 				if (response.success) {
@@ -505,16 +553,18 @@
 			return;
 		}
 
-		$.ajax({
+		ajaxWithNonce({
 			url: wpbsFrontend.ajaxUrl,
 			type: 'POST',
-			data: {
-				action: 'wpbsl_calculate_price',
-				nonce: wpbsFrontend.nonce,
-				check_in: checkIn,
-				check_out: checkOut,
-				adults: adults,
-				kids: kids
+			data: function() {
+				return {
+					action: 'wpbsl_calculate_price',
+					nonce: wpbsFrontend.nonce,
+					check_in: checkIn,
+					check_out: checkOut,
+					adults: adults,
+					kids: kids
+				};
 			},
 			beforeSend: function() {
 				$('#wpbs-total-price').text(wpbsFrontend.i18n.calculating);
@@ -553,10 +603,14 @@
 
 		submitButton.prop('disabled', true).text(wpbsFrontend.i18n.submitting);
 
-		$.ajax({
+		const elapsed = Math.round((Date.now() - shownAt) / 1000);
+
+		ajaxWithNonce({
 			url: wpbsFrontend.ajaxUrl,
 			type: 'POST',
-			data: formData + '&action=wpbsl_submit_booking&nonce=' + wpbsFrontend.nonce,
+			data: function() {
+				return formData + '&wpbs_elapsed=' + elapsed + '&action=wpbsl_submit_booking&nonce=' + encodeURIComponent(wpbsFrontend.nonce);
+			},
 			success: function(response) {
 				if (response.success) {
 					showBookingSuccess(response.data.message, response.data.payment);
@@ -627,13 +681,15 @@
 
 		button.prop('disabled', true);
 
-		$.ajax({
+		ajaxWithNonce({
 			url: wpbsFrontend.ajaxUrl,
 			type: 'POST',
-			data: {
-				action: 'wpbsl_cancel_booking',
-				nonce: wpbsFrontend.nonce,
-				token: token
+			data: function() {
+				return {
+					action: 'wpbsl_cancel_booking',
+					nonce: wpbsFrontend.nonce,
+					token: token
+				};
 			},
 			success: function(response) {
 				if (response.success) {
