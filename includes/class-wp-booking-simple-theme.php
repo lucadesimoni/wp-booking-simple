@@ -75,6 +75,29 @@ class WP_Booking_Simple_Theme {
 	}
 
 	/**
+	 * The theme's brand colour as hex, for places that cannot use CSS
+	 * variables (emails). Astra's active global palette, slot 0, while the
+	 * "Theme colors" scheme is on; otherwise ''.
+	 *
+	 * @return string
+	 */
+	public static function brand_hex() {
+		if ( ! self::uses_theme_colors() ) {
+			return '';
+		}
+
+		$palettes = get_option( 'astra-color-palettes', array() );
+		if ( is_array( $palettes ) && isset( $palettes['currentPalette'], $palettes['palettes'][ $palettes['currentPalette'] ][0] ) ) {
+			$hex = sanitize_hex_color( (string) $palettes['palettes'][ $palettes['currentPalette'] ][0] );
+			if ( $hex ) {
+				return $hex;
+			}
+		}
+
+		return '';
+	}
+
+	/**
 	 * Accept a CSS color from an editor color picker, or return ''.
 	 *
 	 * Theme palettes hand out CSS variables rather than hex values - Astra's

@@ -421,6 +421,32 @@
 	});
 
 	/**
+	 * Settings > Email: send one template with an example booking.
+	 */
+	$(document).on('click', '#wpbs-send-preview', function() {
+		var btn = this;
+		var i18n = (window.wpbsAdmin && wpbsAdmin.i18n) || {};
+		var out = document.getElementById('wpbs-preview-result');
+		btn.disabled = true;
+		out.style.color = '#666';
+		out.textContent = i18n.sending;
+		$.post(wpbsAdmin.ajaxUrl, {
+			action: 'wpbsl_send_preview',
+			nonce: btn.getAttribute('data-nonce'),
+			email: document.getElementById('wpbsl_test_email_to').value,
+			type: document.getElementById('wpbsl_preview_type').value
+		}).done(function(res) {
+			out.style.color = res.success ? '#0a7d28' : '#b32d2e';
+			out.textContent = (res.data && res.data.message) ? res.data.message : '';
+		}).fail(function() {
+			out.style.color = '#b32d2e';
+			out.textContent = i18n.requestFailed;
+		}).always(function() {
+			btn.disabled = false;
+		});
+	});
+
+	/**
 	 * Settings > Email Templates: pick attachments from the media library.
 	 */
 	$(document).on('click', '.wpbs-pick-files', function(e) {

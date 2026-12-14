@@ -67,7 +67,9 @@ class WP_Booking_Simple_Admin {
 			$pstat  = isset( $b->payment_status ) ? $b->payment_status : 'unpaid';
 			fputcsv(
 				$out,
-				array(
+				array_map(
+					array( 'WP_Booking_Simple_Helpers', 'csv_safe' ),
+					array(
 					$b->id,
 					$b->first_name,
 					$b->last_name,
@@ -87,6 +89,7 @@ class WP_Booking_Simple_Admin {
 					isset( $pay_statuses[ $pstat ] ) ? $pay_statuses[ $pstat ] : $pstat,
 					( '' !== $method && isset( $pay_methods[ $method ] ) ) ? $pay_methods[ $method ] : '',
 					isset( $b->created_at ) ? $b->created_at : '',
+					)
 				)
 			);
 		}
@@ -824,6 +827,10 @@ class WP_Booking_Simple_Admin {
 	 * Render settings page.
 	 */
 	public function render_settings_page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Unauthorized.', 'wp-booking-simple' ) );
+		}
+
 		if ( isset( $_POST['wpbsl_save_settings'] ) && check_admin_referer( 'wpbsl_settings' ) ) {
 			// Validate and sanitize input.
 			$price_adult              = isset( $_POST['wpbsl_price_adult'] ) ? floatval( $_POST['wpbsl_price_adult'] ) : 0;
@@ -1408,6 +1415,19 @@ class WP_Booking_Simple_Admin {
 						<input type="email" id="wpbsl_test_email_to" value="<?php echo esc_attr( get_option( 'admin_email' ) ); ?>" class="regular-text" />
 						<button type="button" class="button button-secondary" id="wpbs-send-test-email" data-nonce="<?php echo esc_attr( wp_create_nonce( 'wp-booking-simple-admin' ) ); ?>"><?php esc_html_e( 'Send Test Email', 'wp-booking-simple' ); ?></button>
 						<span id="wpbs-test-email-result" class="wpbs-inline-msg"></span>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="wpbsl_preview_type"><?php esc_html_e( 'Preview an email', 'wp-booking-simple' ); ?></label></th>
+					<td>
+						<select id="wpbsl_preview_type">
+							<?php foreach ( WP_Booking_Simple_Email::preview_types() as $wpbs_ptype => $wpbs_plabel ) : ?>
+								<option value="<?php echo esc_attr( $wpbs_ptype ); ?>"><?php echo esc_html( $wpbs_plabel ); ?></option>
+							<?php endforeach; ?>
+						</select>
+						<button type="button" class="button button-secondary" id="wpbs-send-preview" data-nonce="<?php echo esc_attr( wp_create_nonce( 'wp-booking-simple-admin' ) ); ?>"><?php esc_html_e( 'Send preview', 'wp-booking-simple' ); ?></button>
+						<span id="wpbs-preview-result" class="wpbs-inline-msg"></span>
+						<p class="description"><?php esc_html_e( 'Sends the saved template with an example booking (dates next month, current prices, attachments included) to the address above. Nothing is stored and no guest is emailed.', 'wp-booking-simple' ); ?></p>
 					</td>
 				</tr>
 			</table>

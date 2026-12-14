@@ -320,6 +320,81 @@ class WP_Booking_Simple_Helpers {
 	}
 
 	/**
+	 * Whether a form submission looks automated: the hidden honeypot field
+	 * was filled in, or the form was sent faster than a person can type
+	 * (the script reports the seconds since the form was shown).
+	 *
+	 * @param mixed $honeypot Value of the hidden field.
+	 * @param mixed $elapsed  Seconds between showing and sending the form.
+	 * @param int   $min      Minimum plausible seconds.
+	 * @return bool
+	 */
+	public static function is_bot_submission( $honeypot, $elapsed, $min = 3 ) {
+		if ( '' !== trim( (string) $honeypot ) ) {
+			return true;
+		}
+
+		return ! is_numeric( $elapsed ) || (float) $elapsed < $min;
+	}
+
+	/**
+	 * Whether a guest may still cancel online: not cancelled yet and the
+	 * arrival day has not come. On or after arrival they contact the host.
+	 *
+	 * @param object   $booking      Booking.
+	 * @param int|null $reference_ts Reference timestamp (tests).
+	 * @return bool
+	 */
+	public static function can_cancel_online( $booking, $reference_ts = null ) {
+		if ( ! $booking || 'cancelled' === $booking->status ) {
+			return false;
+		}
+
+		$days = self::days_until( (string) $booking->check_in, $reference_ts );
+
+		return null !== $days && $days > 0;
+	}
+
+	/**
+	 * Neutralise a CSV cell that a spreadsheet would run as a formula.
+	 *
+	 * @param mixed $value Cell value.
+	 * @return mixed
+	 */
+	public static function csv_safe( $value ) {
+		if ( is_string( $value ) && '' !== $value && false !== strpos( "=+-@\t\r", $value[0] ) ) {
+			return "'" . $value;
+		}
+
+		return $value;
+	}
+
+	/**
+	 * Turn the date range a calendar asks for (dates or ISO date-times) into
+	 * two Y-m-d dates, refusing anything invalid or longer than about a year
+	 * and a half so a request cannot make the server walk years of data.
+	 *
+	 * @param string $start Range start.
+	 * @param string $end   Range end.
+	 * @param int    $max_days Longest allowed span.
+	 * @return array|null array( start, end ) or null.
+	 */
+	public static function calendar_range( $start, $end, $max_days = 550 ) {
+		$start = substr( (string) $start, 0, 10 );
+		$end   = substr( (string) $end, 0, 10 );
+
+		if ( ! self::is_valid_range( $start, $end ) ) {
+			return null;
+		}
+
+		if ( ( strtotime( $end ) - strtotime( $start ) ) / DAY_IN_SECONDS > $max_days ) {
+			return null;
+		}
+
+		return array( $start, $end );
+	}
+
+	/**
 	 * Whether the requested party exceeds the chalet capacity.
 	 *
 	 * @param int $adults       Number of adults.

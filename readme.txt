@@ -4,7 +4,7 @@ Tags: booking, calendar, reservation, booking-system
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 1.31.1
+Stable tag: 1.32.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -150,6 +150,18 @@ your site:
   configure under Settings > Email. The SMTP password is stored encrypted.
 
 == Changelog ==
+
+= 1.32.0 =
+* Security - Booking form: spam protection (hidden trap field, minimum fill time, at most 5 bookings per hour and visitor), so the form cannot be abused to send emails to strangers.
+* Security - Two guests sending the same dates at the same moment can no longer both get them (the check and the save run under a database lock).
+* Security - Guests can cancel online only until the day before arrival and only once; afterwards the page asks them to get in touch.
+* Security - The public calendar only accepts sensible date ranges and no longer reveals booking ids.
+* Security - CSV export neutralises cells a spreadsheet would run as formulas; settings saving checks the user's rights itself.
+* New - Email preview: send any email type (confirmation, admin notification, cancellation, payment reminder, arrival, departure) with an example booking to yourself (Settings > Email).
+* New - The admin notification has the guest as Reply-To, so answering goes straight to them.
+* Tweak - With "Theme colors", emails and booked days in the calendar use the Astra brand colour.
+* Tweak - Cached pages: the calendar and the form fetch a fresh security token when the cached one has expired, instead of failing.
+* Fix - Email subjects show names with "&" or quotes correctly.
 
 = 1.31.1 =
 * Tweak - Form field borders are stronger (better contrast) and the alternate surface colour is the same grey everywhere, in line with the site design system.

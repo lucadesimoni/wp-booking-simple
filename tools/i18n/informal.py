@@ -739,4 +739,9 @@ INFORMAL = {"A confirmation email with a link to manage your booking is on its w
  'Your booking is awaiting confirmation': 'Deine Buchung wartet auf Bestätigung',
  'Your booking is confirmed': 'Deine Buchung ist bestätigt',
  'Your stay is coming up': 'Dein Aufenthalt steht bevor',
- 'Your stay is coming up - {site_name}': 'Dein Aufenthalt steht bevor - {site_name}'}
+ 'Your stay is coming up - {site_name}': 'Dein Aufenthalt steht bevor - {site_name}',
+ "The preview could not be sent. Check your email settings.": "Die Vorschau konnte nicht gesendet werden. Bitte prüfe die E-Mail-Einstellungen.",
+ "The request could not be sent. Please reload the page and try again.": "Die Anfrage konnte nicht gesendet werden. Bitte lade die Seite neu und versuche es noch einmal.",
+ "This booking can no longer be cancelled online. Please contact us.": "Diese Buchung kann nicht mehr online storniert werden. Bitte kontaktiere uns.",
+ "To change or cancel this stay now, please contact us.": "Um diesen Aufenthalt jetzt noch zu ändern oder zu stornieren, kontaktiere uns bitte.",
+ "Too many requests. Please try again in an hour or contact us directly.": "Zu viele Anfragen. Bitte versuche es in einer Stunde noch einmal oder kontaktiere uns direkt."}

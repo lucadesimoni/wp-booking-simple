@@ -30,7 +30,7 @@
 
 	/* Neutrals and shape. */
 	--wpbs-text: #333333;
-	--wpbs-muted: #6b6b6b;
+	--wpbs-muted: #555d66;
 	--wpbs-border: #e3e3e3;
 	--wpbs-border-strong: #8a8f95;
 	--wpbs-surface: #ffffff;
@@ -751,4 +751,18 @@
 	height: 18px;
 	margin: 0;
 	accent-color: var(--wpbs-primary);
+}
+
+/* Spam trap: kept out of sight and out of the tab order. */
+.wpbs-hp {
+	position: absolute !important;
+	left: -9999px !important;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}
+
+.wpbs-manage-note {
+	margin: 16px 0 0;
+	color: var(--wpbs-muted);
 }
