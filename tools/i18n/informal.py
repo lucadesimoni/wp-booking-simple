@@ -1,6 +1,8 @@
 # Informal (du) variants of the German strings that differ from the formal (Sie) text.
 # Keyed by msgid; everything else is shared between both registers.
 INFORMAL = {
+    'For anything else about this stay, please contact us.': 'Für alles Weitere zu diesem Aufenthalt kontaktiere uns bitte.',
+    'Please keep this link: with it you can view or cancel your booking, and correct the number of guests from the day of arrival.': 'Bitte bewahre diesen Link auf: Damit kannst du deine Buchung ansehen oder stornieren und ab dem Anreisetag die Personenzahl korrigieren.',
     'Dear {guest_name},\n\nHere is an overview of your {year} bookings that are not fully paid yet.\n\n{open_bookings}\n\n{payment_info}\n\nIf you have paid in the meantime, please ignore this message.\n\nThank you,\n{site_name}': 'Hallo {first_name},\n\nhier eine Übersicht deiner Buchungen {year}, die noch nicht vollständig bezahlt sind.\n\n{open_bookings}\n\n{payment_info}\n\nFalls du in der Zwischenzeit bezahlt hast, betrachte diese Nachricht bitte als erledigt.\n\nVielen Dank und herzliche Grüße\n{site_name}',
     'Nothing is unpaid here any more. Please reload the page.': 'Hier ist nichts mehr offen. Bitte lade die Seite neu.',
     'The overview could not be sent. Check your email settings.': 'Die Übersicht konnte nicht gesendet werden. Bitte prüfe die E-Mail-Einstellungen.',

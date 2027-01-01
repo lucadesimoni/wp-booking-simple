@@ -539,6 +539,9 @@ msgstr "Aktuell und kommend"
 msgid "Customise the wording of the automatic emails. Clear a field and save to restore its default. You can use these merge tags, which are replaced with each booking's details:"
 msgstr "Passen Sie den Wortlaut der automatischen E-Mails an. Leeren Sie ein Feld und speichern Sie, um die Standardvorgabe wiederherzustellen. Sie können diese Platzhalter verwenden, die durch die Details der jeweiligen Buchung ersetzt werden:"
 
+msgid "D, M j"
+msgstr "D, j.n."
+
 msgid "Dashboard"
 msgstr "Dashboard"
 
@@ -700,6 +703,9 @@ msgstr "Vorname"
 
 msgid "For Gmail: host smtp.gmail.com, port 587 (TLS), your full address as the username, and a Google \"App Password\" (not your normal password) as the password."
 msgstr "Für Gmail: Host smtp.gmail.com, Port 587 (TLS), Ihre vollständige Adresse als Benutzername und ein Google-„App-Passwort“ (nicht Ihr normales Passwort) als Passwort."
+
+msgid "For anything else about this stay, please contact us."
+msgstr "Für alles Weitere zu diesem Aufenthalt kontaktieren Sie uns bitte."
 
 msgid "For the calendar, form, booking page and standard emails. The rest of the site stays as it is."
 msgstr "Gilt für Kalender, Formular, Buchungsseite und Standard-E-Mails. Der Rest der Website bleibt unverändert."
@@ -1208,8 +1214,8 @@ msgstr "Bitte füllen Sie alle Pflichtfelder aus."
 msgid "Please fill in this field."
 msgstr "Bitte ausfüllen."
 
-msgid "Please keep this link: with it you can view, change or cancel your booking."
-msgstr "Bitte bewahren Sie diesen Link auf: Damit können Sie Ihre Buchung ansehen, ändern oder stornieren."
+msgid "Please keep this link: with it you can view or cancel your booking, and correct the number of guests from the day of arrival."
+msgstr "Bitte bewahren Sie diesen Link auf: Damit können Sie Ihre Buchung ansehen oder stornieren und ab dem Anreisetag die Personenzahl korrigieren."
 
 msgid "Please select a valid date range (check-out after check-in)."
 msgstr "Bitte wählen Sie einen gültigen Datumsbereich (Abreise nach Anreise)."

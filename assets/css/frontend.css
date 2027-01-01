@@ -934,3 +934,8 @@
 	.wpbs-nights-table thead th { font-size: 0.75em; overflow-wrap: anywhere; hyphens: auto; }
 	.wpbs-nights-form .wpbs-nights-save { width: 100%; }
 }
+
+/* Booking page: one line per night, and short dates that do not wrap. */
+.wpbs-night-line { display: block; }
+.wpbs-night-line + .wpbs-night-line { margin-top: 6px; }
+.wpbs-booking-manage-wrapper .wpbs-nights-form tr > :first-child { white-space: nowrap; }

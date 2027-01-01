@@ -132,7 +132,7 @@ class WP_Booking_Simple_Frontend {
 					'calculating'   => __( 'Calculating price...', 'wp-booking-simple' ),
 					'submitting'    => __( 'Submitting...', 'wp-booking-simple' ),
 					'submittedNote' => __( 'A confirmation email with a link to manage your booking is on its way. If you don\'t see it shortly, please check your spam folder.', 'wp-booking-simple' ),
-					'keepLink'      => __( 'Please keep this link: with it you can view, change or cancel your booking.', 'wp-booking-simple' ),
+					'keepLink'      => __( 'Please keep this link: with it you can view or cancel your booking, and correct the number of guests from the day of arrival.', 'wp-booking-simple' ),
 					'openBooking'   => __( 'Open my booking', 'wp-booking-simple' ),
 					'bookAnother'   => __( 'Book another stay', 'wp-booking-simple' ),
 					'payTitle'      => __( 'Pay now', 'wp-booking-simple' ),
@@ -445,7 +445,7 @@ class WP_Booking_Simple_Frontend {
 					<tbody>
 						<?php foreach ( $nights as $date => $row ) : ?>
 							<tr>
-								<th scope="row"><?php echo esc_html( date_i18n( 'D, ' . get_option( 'date_format' ), strtotime( $date ) ) ); ?></th>
+								<th scope="row"><?php echo esc_html( date_i18n( /* translators: short date of a night: weekday, day, month */ __( 'D, M j', 'wp-booking-simple' ), strtotime( $date ) ) ); ?></th>
 								<td><input type="number" inputmode="numeric" min="1" max="<?php echo esc_attr( $capacity ); ?>" data-price="<?php echo esc_attr( $p_adult ); ?>" name="nightly[<?php echo esc_attr( $date ); ?>][adults]" value="<?php echo esc_attr( $row[0] ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: date */ __( 'Adults on %s', 'wp-booking-simple' ), $date ) ); ?>" /></td>
 								<?php $children = isset( $row[2] ) ? $row[2] : WP_Booking_Simple_Helpers::split_kids( $row[1], array() ); ?>
 								<?php foreach ( $groups as $group_key => $group ) : ?>
@@ -523,7 +523,7 @@ class WP_Booking_Simple_Frontend {
 				<div><dt><?php esc_html_e( 'Guests:', 'wp-booking-simple' ); ?></dt><dd><?php echo esc_html( WP_Booking_Simple_Helpers::guests_label( $booking ) ); ?></dd></div>
 				<?php $wpbs_per_night = WP_Booking_Simple_Helpers::nightly_summary( $booking ); ?>
 				<?php if ( '' !== $wpbs_per_night ) : ?>
-					<div><dt><?php esc_html_e( 'Per night:', 'wp-booking-simple' ); ?></dt><dd><?php echo esc_html( $wpbs_per_night ); ?></dd></div>
+					<div><dt><?php esc_html_e( 'Per night:', 'wp-booking-simple' ); ?></dt><dd><?php echo '<span class="wpbs-night-line">' . str_replace( ' · ', '</span><span class="wpbs-night-line">', esc_html( $wpbs_per_night ) ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped, one line per night. ?></dd></div>
 				<?php endif; ?>
 				<div><dt><?php esc_html_e( 'Total Price:', 'wp-booking-simple' ); ?></dt><dd><?php echo esc_html( number_format( $booking->total_price, 2 ) . ' ' . $currency ); ?></dd></div>
 				<div><dt><?php esc_html_e( 'Payment:', 'wp-booking-simple' ); ?></dt><dd>
@@ -567,7 +567,7 @@ class WP_Booking_Simple_Frontend {
 			<?php endif; ?>
 
 			<?php if ( 'cancelled' !== $booking->status && ! WP_Booking_Simple_Helpers::can_cancel_online( $booking ) ) : ?>
-				<p class="wpbs-manage-note"><?php esc_html_e( 'To change or cancel this stay now, please contact us.', 'wp-booking-simple' ); ?></p>
+				<p class="wpbs-manage-note"><?php echo esc_html( WP_Booking_Simple_Helpers::guest_can_edit_nights( $booking ) ? __( 'For anything else about this stay, please contact us.', 'wp-booking-simple' ) : __( 'To change or cancel this stay now, please contact us.', 'wp-booking-simple' ) ); ?></p>
 			<?php endif; ?>
 
 			<?php if ( WP_Booking_Simple_Helpers::can_cancel_online( $booking ) ) : ?>

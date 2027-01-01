@@ -1405,7 +1405,7 @@ class WP_Booking_Simple_Email {
 				$name
 			)
 		) . '</p>';
-		$body .= '<p>' . esc_html( '' !== $summary ? $summary : WP_Booking_Simple_Helpers::guests_label( $booking ) ) . '</p>';
+		$body .= '<p>' . str_replace( ' · ', '<br />', esc_html( '' !== $summary ? $summary : WP_Booking_Simple_Helpers::guests_label( $booking ) ) ) . '</p>';
 		$body .= '<p>' . esc_html(
 			sprintf(
 				/* translators: 1: old price, 2: new price */
