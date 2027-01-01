@@ -139,6 +139,7 @@ class WP_Booking_Simple_Block {
 				),
 				'showTitle'   => array( 'type' => 'boolean', 'default' => true ),
 				'showNavigation' => array( 'type' => 'boolean', 'default' => true ),
+				'showMonthList' => array( 'type' => 'boolean', 'default' => false ),
 				'accentColor' => array( 'type' => 'string', 'default' => '' ),
 				'bookedColor' => array( 'type' => 'string', 'default' => '' ),
 			),
@@ -206,6 +207,7 @@ class WP_Booking_Simple_Block {
 			array(
 				'title'      => isset( $attributes['showTitle'] ) && ! $attributes['showTitle'] ? '' : $title,
 				'navigation' => isset( $attributes['showNavigation'] ) && ! $attributes['showNavigation'] ? 'no' : 'yes',
+				'dropdown'   => ! empty( $attributes['showMonthList'] ) ? 'yes' : 'no',
 			)
 		);
 

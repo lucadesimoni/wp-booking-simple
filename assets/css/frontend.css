@@ -490,17 +490,40 @@
 	color: var(--wpbs-text);
 }
 
-.wpbs-calendar-jump {
+/* Month list: reads like the month title, with a small arrow. */
+.wpbs-calendar-box { position: relative; min-width: 0; }
+
+.wpbs-calendar-shortcode-wrapper .wpbs-calendar-jump {
 	display: block;
-	width: 100%;
-	max-width: 280px;
-	margin: 0 auto var(--wpbs-gap);
-	padding: 8px 12px;
-	background: var(--wpbs-surface);
-	border: 1px solid var(--wpbs-border-strong);
-	border-radius: var(--wpbs-radius-sm);
-	font: inherit;
+	box-sizing: border-box;
+	width: auto;
+	field-sizing: content; /* as wide as the shown month, where supported */
+	max-width: calc(100% - 100px);
+	height: 36px;
+	min-height: 0;
+	margin: 0 auto 12px;
+	padding: 0 34px 0 16px;
+	appearance: none;
+	-webkit-appearance: none;
+	background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23777777' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E") no-repeat right 14px center / 11px;
+	border: 0;
+	border-radius: 999px;
+	box-shadow: none;
+	color: var(--wpbs-heading-color);
+	font-family: inherit;
+	font-size: max(1.1em, 16px);
+	font-weight: 600;
+	line-height: 36px;
+	text-align: center;
+	text-align-last: center;
+	cursor: pointer;
 }
+
+.wpbs-calendar-shortcode-wrapper .wpbs-calendar-jump:hover { background-color: color-mix(in srgb, var(--wpbs-primary) 7%, transparent); }
+.wpbs-calendar-shortcode-wrapper .wpbs-calendar-jump:focus-visible { outline: 2px solid var(--wpbs-primary); outline-offset: 2px; }
+
+.wpbs-has-jump .wpbs-calendar-jump { position: absolute; top: 0; left: 50%; z-index: 3; margin: 0; transform: translateX(-50%); }
+.wpbs-has-jump .fc-toolbar-title { visibility: hidden; }
 
 /* Legend: sits inside the card, below the calendar; beside it when asked. */
 .wpbs-calendar-legend {
@@ -717,6 +740,7 @@
 	.wpbs-calendar-shortcode .fc-toolbar.fc-header-toolbar { margin-bottom: 10px; }
 	.wpbs-calendar-shortcode .fc-toolbar-title { font-size: 1.1em; }
 	.wpbs-calendar-shortcode .fc-button { width: 42px; height: 42px; }
+	.wpbs-has-jump .wpbs-calendar-jump { top: 3px; }
 	.wpbs-calendar-shortcode .fc-multimonth-month { padding: 0 0 14px; }
 	.wpbs-calendar-shortcode .fc-multimonth-title { padding: 4px 0 8px; font-size: 1.05em; }
 	.wpbs-calendar-shortcode .fc-col-header-cell-cushion { padding: 6px 0; font-size: 0.72em; }

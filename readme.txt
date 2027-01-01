@@ -156,6 +156,7 @@ your site:
 * Improved - Booking calendar in the admin: on phones and tablets the month stands above the arrows and the view buttons, and everything lines up on every screen size.
 * Improved - Larger arrows in the public calendar on phones.
 * Improved - The bookings list turns into cards while the table does not fit, and the dashboard and import page no longer cut off or overlap anything on small screens.
+* Improved - The month dropdown of the public calendar now looks like the month title and sits between the arrows. It stays optional: a switch in the block, or dropdown="yes" / "no" in the shortcode.
 * Fixed - The month list of the public calendar always shows the month on display.
 
 = 1.34.1 =

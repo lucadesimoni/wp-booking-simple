@@ -90,7 +90,9 @@
 					}),
 					toggle(props, 'showTitle', __('Show title', 'wp-booking-simple')),
 					attributes.showNavigation === undefined ? null
-						: toggle(props, 'showNavigation', __('Show month and arrows', 'wp-booking-simple'))
+						: toggle(props, 'showNavigation', __('Show month and arrows', 'wp-booking-simple')),
+					attributes.showMonthList === undefined ? null
+						: toggle(props, 'showMonthList', __('Show month dropdown', 'wp-booking-simple'))
 				)
 			];
 
@@ -147,6 +149,7 @@
 			title: { type: 'string', default: __('Booking Calendar', 'wp-booking-simple') },
 			showTitle: { type: 'boolean', default: true },
 			showNavigation: { type: 'boolean', default: true },
+			showMonthList: { type: 'boolean', default: false },
 			accentColor: { type: 'string', default: '' },
 			bookedColor: { type: 'string', default: '' }
 		},

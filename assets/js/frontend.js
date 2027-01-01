@@ -533,7 +533,13 @@
 				select.appendChild(opt);
 			}
 			select.addEventListener('change', function() { calendar.gotoDate(select.value); });
-			calendarEl.parentNode.insertBefore(select, calendarEl);
+			// The list takes the place of the month title between the arrows.
+			const box = document.createElement('div');
+			box.className = 'wpbs-calendar-box' + (calendarEl.dataset.navigation === '0' ? '' : ' wpbs-has-jump');
+			calendarEl.parentNode.insertBefore(box, calendarEl);
+			box.appendChild(select);
+			box.appendChild(calendarEl);
+			calendar.updateSize();
 			jump = select;
 			syncJump();
 		}
