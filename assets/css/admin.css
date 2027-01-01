@@ -128,6 +128,9 @@
 }
 
 /* FullCalendar inside the admin: native buttons in the admin accent colour. */
+#wpbs-calendar a { color: #2c3338; }
+#wpbs-calendar .fc-day-today .fc-daygrid-day-number { color: var(--wpbs-a-accent); font-weight: 700; }
+#wpbs-calendar .fc-event, #wpbs-calendar .fc-event .fc-event-main { color: var(--fc-event-text-color); }
 #wpbs-calendar.fc,
 #wpbs-calendar .fc { font-family: inherit; }
 

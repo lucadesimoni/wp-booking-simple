@@ -592,6 +592,7 @@ if ( ! function_exists( 'astra_get_option' ) ) {
 }
 $scheme = WP_Booking_Simple_Theme::scheme_css();
 check( false !== strpos( $scheme, '--wpbs-button-radius:20px 20px 20px 20px' ), 'Astra button radius is used' );
+check( false !== strpos( $scheme, '--wpbs-surface:var(--ast-global-color-4' ), 'the calendar background follows Astra' );
 check( false !== strpos( $scheme, '--wpbs-button-bg:var(--ast-global-color-1)' ), 'Astra button colour is used' );
 check( false === strpos( $scheme, 'nope' ), 'invalid Astra colour is ignored' );
 check( false !== strpos( $scheme, "--wpbs-heading-font:'Lora', serif" ), 'Astra heading font is used' );

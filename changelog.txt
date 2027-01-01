@@ -1,5 +1,8 @@
 *** WP Booking Simple Changelog ***
 
+2027.01.01 - version 1.34.1
+ * Improved - With "Theme colors" the public calendar and form also follow Astra's background, text and border tones, not only its brand colour. The admin keeps its own colours.
+
 2027.01.01 - version 1.34.0
  * New - Age groups for kids: set up as many as you need (up to eight) under Settings > General, each with its own name, price per night (0 = free), default number and whether it needs a bed. The booking form, guests per night, admin editor, emails, dashboard and export follow. Without groups everything stays as it was.
  * New - Bookings list rebuilt: tabs (upcoming, past, open balance, pending, confirmed, cancelled), search, year and owner filters, sortable columns, pages, bulk actions, and cards on phones.

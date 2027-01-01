@@ -230,7 +230,10 @@ class WP_Booking_Simple_Theme {
 			'--wpbs-heading-color'   => 'var(--ast-global-color-2, var(--wp--preset--color--contrast, inherit))',
 			'--wpbs-heading-font'    => 'var(--e-global-typography-primary-font-family, inherit)',
 			'--wpbs-text'            => 'var(--ast-global-color-3, inherit)',
+			'--wpbs-surface'         => 'var(--ast-global-color-4, #ffffff)',
 			'--wpbs-surface-alt'     => 'var(--ast-global-color-5, #f7f7f7)',
+			'--wpbs-muted'           => 'color-mix(in srgb, var(--wpbs-text) 78%, var(--wpbs-surface))',
+			'--wpbs-border'          => 'color-mix(in srgb, var(--wpbs-text) 14%, var(--wpbs-surface))',
 		);
 
 		// Astra's Customizer button settings, when set.

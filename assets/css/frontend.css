@@ -655,8 +655,8 @@
 .wpbs-calendar-shortcode .fc-daygrid-day:not(.wpbs-unavailable-date):not(.wpbs-past-date):not(.fc-day-disabled):not(.fc-day-today) { background-color: color-mix(in srgb, var(--wpbs-available) 11%, transparent); }
 
 /* Past days. */
-.wpbs-calendar-shortcode .wpbs-past-date { background-color: #fafafa; cursor: not-allowed; }
-.wpbs-calendar-shortcode .wpbs-past-date .fc-daygrid-day-number { color: #c2c2c2 !important; }
+.wpbs-calendar-shortcode .wpbs-past-date { background-color: var(--wpbs-surface-alt); cursor: not-allowed; }
+.wpbs-calendar-shortcode .wpbs-past-date .fc-daygrid-day-number { color: color-mix(in srgb, var(--wpbs-text) 32%, var(--wpbs-surface)) !important; }
 
 /* Booked days: tint plus a struck-through number, so colour is not the only cue. */
 .wpbs-unavailable-date {
