@@ -17,7 +17,6 @@
 	--wpbs-primary: #8B0000;
 	--wpbs-primary-dark: #6B0000;
 	--wpbs-booked: var(--wpbs-primary);
-	--wpbs-available: #4f9d62;
 	--wpbs-button-bg: var(--wpbs-primary);
 	--wpbs-button-bg-hover: var(--wpbs-primary-dark);
 	--wpbs-button-color: #ffffff;
@@ -527,7 +526,7 @@
 	box-sizing: border-box;
 }
 
-.wpbs-legend-available { background: color-mix(in srgb, var(--wpbs-available) 18%, #ffffff); border: 1px solid color-mix(in srgb, var(--wpbs-available) 45%, #ffffff); }
+.wpbs-legend-available { background: var(--wpbs-surface); border: 1px solid var(--wpbs-border-strong); }
 .wpbs-legend-booked { background: color-mix(in srgb, var(--wpbs-booked) 18%, #ffffff); border: 1px solid color-mix(in srgb, var(--wpbs-booked) 45%, #ffffff); }
 
 @media (min-width: 782px) {
@@ -638,7 +637,7 @@
 .wpbs-calendar-shortcode .fc-daygrid-day:not(.wpbs-unavailable-date):not(.wpbs-past-date) { cursor: pointer; }
 
 .wpbs-calendar-shortcode .fc-daygrid-day:not(.wpbs-unavailable-date):not(.wpbs-past-date):not(.fc-day-disabled):not(.wpbs-selected-edge):hover {
-	background-color: color-mix(in srgb, var(--wpbs-available) 24%, transparent) !important;
+	background-color: color-mix(in srgb, var(--wpbs-primary) 7%, transparent);
 }
 
 .wpbs-widget-calendar .fc-day-today,
@@ -650,9 +649,6 @@
 	font-weight: 700;
 	color: var(--wpbs-primary) !important;
 }
-
-/* Free days: a soft green. */
-.wpbs-calendar-shortcode .fc-daygrid-day:not(.wpbs-unavailable-date):not(.wpbs-past-date):not(.fc-day-disabled):not(.fc-day-today) { background-color: color-mix(in srgb, var(--wpbs-available) 11%, transparent); }
 
 /* Past days. */
 .wpbs-calendar-shortcode .wpbs-past-date { background-color: var(--wpbs-surface-alt); cursor: not-allowed; }
