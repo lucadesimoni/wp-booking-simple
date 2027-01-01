@@ -137,6 +137,8 @@ class WP_Booking_Simple_Block {
 					'type'    => 'string',
 					'default' => __( 'Booking Calendar', 'wp-booking-simple' ),
 				),
+				'showTitle'   => array( 'type' => 'boolean', 'default' => true ),
+				'showNavigation' => array( 'type' => 'boolean', 'default' => true ),
 				'accentColor' => array( 'type' => 'string', 'default' => '' ),
 				'bookedColor' => array( 'type' => 'string', 'default' => '' ),
 			),
@@ -156,6 +158,7 @@ class WP_Booking_Simple_Block {
 					'type'    => 'string',
 					'default' => __( 'Book Your Stay', 'wp-booking-simple' ),
 				),
+				'showTitle'     => array( 'type' => 'boolean', 'default' => true ),
 				'accentColor'   => array( 'type' => 'string', 'default' => '' ),
 				'buttonBg'      => array( 'type' => 'string', 'default' => '' ),
 				'buttonColor'   => array( 'type' => 'string', 'default' => '' ),
@@ -199,7 +202,12 @@ class WP_Booking_Simple_Block {
 	 */
 	public function render_calendar_block( $attributes ) {
 		$title = isset( $attributes['title'] ) ? $attributes['title'] : __( 'Booking Calendar', 'wp-booking-simple' );
-		$html  = wp_booking_simple()->frontend->render_booking_calendar( array( 'title' => $title ) );
+		$html  = wp_booking_simple()->frontend->render_booking_calendar(
+			array(
+				'title'      => isset( $attributes['showTitle'] ) && ! $attributes['showTitle'] ? '' : $title,
+				'navigation' => isset( $attributes['showNavigation'] ) && ! $attributes['showNavigation'] ? 'no' : 'yes',
+			)
+		);
 
 		$accent = $this->sanitize_css_color( isset( $attributes['accentColor'] ) ? $attributes['accentColor'] : '' );
 		$booked = $this->sanitize_css_color( isset( $attributes['bookedColor'] ) ? $attributes['bookedColor'] : '' );
@@ -210,11 +218,10 @@ class WP_Booking_Simple_Block {
 			$rules[] = '.wpbs-calendar-shortcode .fc-button:hover{color:' . $accent . ';border-color:' . $accent . '}';
 			$rules[] = '.wpbs-calendar-shortcode .fc-col-header-cell-cushion{color:' . $accent . ' !important}';
 			$rules[] = '.wpbs-calendar-shortcode .fc-day-today .fc-daygrid-day-number{color:' . $accent . ' !important}';
-			$rules[] = '.wpbs-calendar-shortcode .wpbs-selected-edge{background-color:' . $accent . ' !important}';
+			$rules[] = '.wpbs-calendar-shortcode{--wpbs-selected:' . $accent . '}';
 		}
 		if ( '' !== $booked ) {
-			$rules[] = '.wpbs-calendar-shortcode .wpbs-unavailable-date{background-color:' . $booked . ' !important}';
-			$rules[] = '.wpbs-legend-booked{background-color:' . $booked . '}';
+			$rules[] = '.wpbs-calendar-shortcode-wrapper{--wpbs-booked-tint:' . $booked . '}';
 		}
 
 		return $this->wrap_with_styles( $html, $rules, $attributes );
@@ -228,7 +235,7 @@ class WP_Booking_Simple_Block {
 	 */
 	public function render_form_block( $attributes ) {
 		$title = isset( $attributes['title'] ) ? $attributes['title'] : __( 'Book Your Stay', 'wp-booking-simple' );
-		$html  = wp_booking_simple()->frontend->render_booking_form( array( 'title' => $title ) );
+		$html  = wp_booking_simple()->frontend->render_booking_form( array( 'title' => isset( $attributes['showTitle'] ) && ! $attributes['showTitle'] ? '' : $title ) );
 
 		$accent     = $this->sanitize_css_color( isset( $attributes['accentColor'] ) ? $attributes['accentColor'] : '' );
 		$btn_bg     = $this->sanitize_css_color( isset( $attributes['buttonBg'] ) ? $attributes['buttonBg'] : '' );

@@ -518,6 +518,7 @@
 .wpbs-legend-item { display: flex; align-items: center; gap: 8px; }
 
 .wpbs-legend-available,
+.wpbs-legend-half,
 .wpbs-legend-booked {
 	display: inline-block;
 	width: 16px;
@@ -527,7 +528,8 @@
 }
 
 .wpbs-legend-available { background: var(--wpbs-surface); border: 1px solid var(--wpbs-border-strong); }
-.wpbs-legend-booked { background: color-mix(in srgb, var(--wpbs-booked) 18%, #ffffff); border: 1px solid color-mix(in srgb, var(--wpbs-booked) 45%, #ffffff); }
+.wpbs-legend-booked { background: var(--wpbs-booked-tint, color-mix(in srgb, var(--wpbs-booked) 18%, #ffffff)); border: 1px solid color-mix(in srgb, var(--wpbs-booked) 45%, #ffffff); }
+.wpbs-legend-half { background: linear-gradient(to bottom right, var(--wpbs-surface) 50%, var(--wpbs-booked-tint, color-mix(in srgb, var(--wpbs-booked) 18%, #ffffff)) 50%); border: 1px solid color-mix(in srgb, var(--wpbs-booked) 45%, #ffffff); }
 
 @media (min-width: 782px) {
 	.wpbs-legend-side {
@@ -636,13 +638,13 @@
 
 .wpbs-calendar-shortcode .fc-daygrid-day:not(.wpbs-unavailable-date):not(.wpbs-past-date) { cursor: pointer; }
 
-.wpbs-calendar-shortcode .fc-daygrid-day:not(.wpbs-unavailable-date):not(.wpbs-past-date):not(.fc-day-disabled):not(.wpbs-selected-edge):hover {
+.wpbs-calendar-shortcode .fc-daygrid-day:not(.wpbs-pm-booked):not(.wpbs-past-date):not(.fc-day-disabled):not(.wpbs-selected-edge):hover {
 	background-color: color-mix(in srgb, var(--wpbs-primary) 7%, transparent);
 }
 
 .wpbs-widget-calendar .fc-day-today,
 .wpbs-calendar-shortcode .fc-day-today {
-	background: color-mix(in srgb, var(--wpbs-primary) 6%, transparent) !important;
+	background-color: color-mix(in srgb, var(--wpbs-primary) 6%, transparent) !important;
 }
 
 .wpbs-calendar-shortcode .fc-day-today .fc-daygrid-day-number {
@@ -654,25 +656,46 @@
 .wpbs-calendar-shortcode .wpbs-past-date { background-color: var(--wpbs-surface-alt); cursor: not-allowed; }
 .wpbs-calendar-shortcode .wpbs-past-date .fc-daygrid-day-number { color: color-mix(in srgb, var(--wpbs-text) 32%, var(--wpbs-surface)) !important; }
 
-/* Booked days: tint plus a struck-through number, so colour is not the only cue. */
-.wpbs-unavailable-date {
-	background-color: color-mix(in srgb, var(--wpbs-booked) 18%, transparent) !important;
-	cursor: not-allowed !important;
+/* A stay runs from the afternoon of arrival to the morning of departure, so a
+   day has two halves: morning (top left) and afternoon (bottom right). */
+.wpbs-calendar-shortcode .fc-daygrid-day,
+.wpbs-flatpickr .flatpickr-day {
+	background-image: linear-gradient(to bottom right, var(--wpbs-am, transparent) 50%, var(--wpbs-pm, transparent) 50%);
+	background-origin: border-box;
+	background-repeat: no-repeat;
 }
 
-.wpbs-unavailable-date:hover { background-color: color-mix(in srgb, var(--wpbs-booked) 24%, transparent) !important; }
+.wpbs-am-booked { --wpbs-am: var(--wpbs-booked-tint, color-mix(in srgb, var(--wpbs-booked) 18%, transparent)); }
+.wpbs-pm-booked { --wpbs-pm: var(--wpbs-booked-tint, color-mix(in srgb, var(--wpbs-booked) 18%, transparent)); }
+
+.wpbs-calendar-shortcode .fc-day-disabled { background: transparent; }
+
+/* Taken all day: also a struck-through number, so colour is not the only cue. */
+.wpbs-unavailable-date { cursor: not-allowed !important; }
+.wpbs-calendar-shortcode .fc-day-today.wpbs-unavailable-date { background-color: transparent !important; }
 
 .wpbs-calendar-shortcode .wpbs-unavailable-date .fc-daygrid-day-number {
 	color: var(--wpbs-muted) !important;
 	text-decoration: line-through !important;
 }
 
-/* The chosen stay. */
-.wpbs-calendar-shortcode .wpbs-selected-range { background-color: color-mix(in srgb, var(--wpbs-primary) 14%, transparent) !important; }
-.wpbs-calendar-shortcode .wpbs-selected-edge { background-color: var(--wpbs-primary) !important; }
+/* The chosen stay: half a day at each end, too. */
+.wpbs-calendar-shortcode { --wpbs-selected: var(--wpbs-primary); }
+
+.wpbs-calendar-shortcode .wpbs-selected-range {
+	--wpbs-am: color-mix(in srgb, var(--wpbs-selected) 45%, transparent);
+	--wpbs-pm: color-mix(in srgb, var(--wpbs-selected) 45%, transparent);
+}
+
+.wpbs-calendar-shortcode .wpbs-selected-in { --wpbs-pm: var(--wpbs-selected); }
+.wpbs-calendar-shortcode .wpbs-selected-out { --wpbs-am: var(--wpbs-selected); }
 
 .wpbs-calendar-shortcode .wpbs-selected-edge .fc-daygrid-day-number {
-	color: #ffffff !important;
+	margin: 4px;
+	padding: 2px 6px;
+	background: var(--wpbs-surface);
+	border-radius: var(--wpbs-radius-sm);
+	color: var(--wpbs-text) !important;
 	font-weight: 700;
 	text-decoration: none !important;
 }
@@ -684,6 +707,7 @@
    bar across the whole stay is not drawn. */
 .wpbs-widget-calendar,
 .wpbs-calendar-shortcode { --fc-bg-event-opacity: 0; }
+.wpbs-calendar-shortcode .fc-bg-event { pointer-events: none; }
 
 @media (max-width: 599px) {
 	.wpbs-calendar-shortcode { font-size: 0.85em; }

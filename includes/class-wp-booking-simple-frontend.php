@@ -118,6 +118,8 @@ class WP_Booking_Simple_Frontend {
 					'unavailable'   => __( 'Unavailable', 'wp-booking-simple' ),
 					'tipAvailable'  => __( 'Available — click to select your dates', 'wp-booking-simple' ),
 					'tipBooked'     => __( 'Already booked', 'wp-booking-simple' ),
+					'tipArrival'    => __( 'Free from the afternoon: arrival possible', 'wp-booking-simple' ),
+					'tipDeparture'  => __( 'Free until the morning: only departure possible', 'wp-booking-simple' ),
 					'tipPast'       => __( 'This date has already passed', 'wp-booking-simple' ),
 					'selectDates'   => __( 'Please select check-in and check-out dates', 'wp-booking-simple' ),
 					'invalidDates'  => __( 'Check-out date must be after check-in date', 'wp-booking-simple' ),
@@ -247,7 +249,9 @@ class WP_Booking_Simple_Frontend {
 		ob_start();
 		?>
 		<div class="wpbs-booking-form-wrapper">
+			<?php if ( ! self::is_off( $atts['title'] ) ) : ?>
 			<h2 class="wpbs-form-title"><?php echo esc_html( $atts['title'] ); ?></h2>
+			<?php endif; ?>
 			<form id="wpbs-booking-form" class="wpbs-booking-form">
 				<div class="wpbs-hp" aria-hidden="true">
 					<label for="wpbs-website"><?php esc_html_e( 'Leave this field empty', 'wp-booking-simple' ); ?></label>
@@ -257,10 +261,12 @@ class WP_Booking_Simple_Frontend {
 					<div class="wpbs-form-group">
 						<label for="wpbs-check-in"><?php esc_html_e( 'Check-in', 'wp-booking-simple' ); ?></label>
 						<input type="text" id="wpbs-check-in" name="check_in" class="wpbs-date-input" placeholder="<?php esc_attr_e( 'Select a date', 'wp-booking-simple' ); ?>" required readonly />
+						<span class="wpbs-field-hint"><?php esc_html_e( 'From the afternoon', 'wp-booking-simple' ); ?></span>
 					</div>
 					<div class="wpbs-form-group">
 						<label for="wpbs-check-out"><?php esc_html_e( 'Check-out', 'wp-booking-simple' ); ?></label>
 						<input type="text" id="wpbs-check-out" name="check_out" class="wpbs-date-input" placeholder="<?php esc_attr_e( 'Select a date', 'wp-booking-simple' ); ?>" required readonly />
+						<span class="wpbs-field-hint"><?php esc_html_e( 'Until the morning', 'wp-booking-simple' ); ?></span>
 					</div>
 				</div>
 
@@ -571,6 +577,17 @@ class WP_Booking_Simple_Frontend {
 	}
 
 	/**
+	 * Whether a shortcode attribute switches something off: empty, "no", "0"
+	 * or "false".
+	 *
+	 * @param mixed $value Attribute value.
+	 * @return bool
+	 */
+	public static function is_off( $value ) {
+		return in_array( strtolower( trim( (string) $value ) ), array( '', 'no', '0', 'false' ), true );
+	}
+
+	/**
 	 * Render booking calendar shortcode.
 	 *
 	 * @param array $atts Shortcode attributes.
@@ -583,6 +600,7 @@ class WP_Booking_Simple_Frontend {
 			array(
 				'title'           => __( 'Booking Calendar', 'wp-booking-simple' ),
 				'months'          => 1,
+				'navigation'      => 'yes',
 				'legend'          => 'yes',
 				'legend_position' => 'bottom',
 				'first_day'       => 1,
@@ -607,15 +625,19 @@ class WP_Booking_Simple_Frontend {
 		ob_start();
 		?>
 		<div class="<?php echo esc_attr( $wrapper_classes ); ?>">
-			<?php if ( ! empty( $atts['title'] ) ) : ?>
+			<?php if ( ! self::is_off( $atts['title'] ) ) : ?>
 				<h3 class="wpbs-calendar-title"><?php echo esc_html( $atts['title'] ); ?></h3>
 			<?php endif; ?>
-			<div id="<?php echo esc_attr( $cal_id ); ?>" class="wpbs-calendar-shortcode" data-months="<?php echo esc_attr( $months ); ?>" data-first-day="<?php echo esc_attr( $first_day ); ?>" data-dropdown="<?php echo $dropdown ? '1' : '0'; ?>" data-history="<?php echo esc_attr( $history ); ?>"></div>
+			<div id="<?php echo esc_attr( $cal_id ); ?>" class="wpbs-calendar-shortcode" data-months="<?php echo esc_attr( $months ); ?>" data-first-day="<?php echo esc_attr( $first_day ); ?>" data-navigation="<?php echo self::is_off( $atts['navigation'] ) ? '0' : '1'; ?>" data-dropdown="<?php echo $dropdown ? '1' : '0'; ?>" data-history="<?php echo esc_attr( $history ); ?>"></div>
 			<?php if ( $show_legend ) : ?>
 			<div class="wpbs-calendar-legend">
 				<span class="wpbs-legend-item">
 					<span class="wpbs-legend-available"></span>
 					<?php esc_html_e( 'Available', 'wp-booking-simple' ); ?>
+				</span>
+				<span class="wpbs-legend-item">
+					<span class="wpbs-legend-half"></span>
+					<?php esc_html_e( 'Arrival or departure day', 'wp-booking-simple' ); ?>
 				</span>
 				<span class="wpbs-legend-item">
 					<span class="wpbs-legend-booked"></span>

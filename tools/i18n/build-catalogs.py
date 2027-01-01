@@ -33,6 +33,13 @@ DOMAIN = "wp-booking-simple"
 from informal import INFORMAL  # noqa: E402
 
 NEW_TRANSLATIONS = {
+    "From the afternoon": "Ab Nachmittag",
+    "Until the morning": "Bis Vormittag",
+    "Arrival or departure day": "An- oder Abreisetag",
+    "Free from the afternoon: arrival possible": "Ab Nachmittag frei: Anreise möglich",
+    "Free until the morning: only departure possible": "Nur bis Vormittag frei: nur Abreise möglich",
+    "Show title": "Titel anzeigen",
+    "Show month and arrows": "Monat und Pfeile anzeigen",
     "Enter the owner names in the settings": "Eigentümernamen in den Einstellungen erfassen",
     "Imported: a single day in WP Booking System, taken over as one night.": "Importiert: im WP Booking System nur ein Tag, als eine Nacht übernommen.",
     "%1$s on %2$s": "%1$s am %2$s",

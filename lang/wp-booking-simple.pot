@@ -177,6 +177,9 @@ msgstr ""
 msgid "Arrival Reminder"
 msgstr ""
 
+msgid "Arrival or departure day"
+msgstr ""
+
 msgid "Arrival reminder"
 msgstr ""
 
@@ -650,7 +653,16 @@ msgstr ""
 msgid "Free"
 msgstr ""
 
+msgid "Free from the afternoon: arrival possible"
+msgstr ""
+
+msgid "Free until the morning: only departure possible"
+msgstr ""
+
 msgid "From"
+msgstr ""
+
+msgid "From the afternoon"
 msgstr ""
 
 msgid "General"
@@ -1241,6 +1253,9 @@ msgstr ""
 msgid "Show legend"
 msgstr ""
 
+msgid "Show month and arrows"
+msgstr ""
+
 msgid "Show month dropdown"
 msgstr ""
 
@@ -1257,6 +1272,9 @@ msgid "Show the optional notes field on the booking form."
 msgstr ""
 
 msgid "Show the phone field on the booking form."
+msgstr ""
+
+msgid "Show title"
 msgstr ""
 
 msgid "Shown as the location of the calendar file (.ics) attached to booking emails."
@@ -1454,6 +1472,9 @@ msgid "Unpaid"
 msgstr ""
 
 msgid "Unspecified"
+msgstr ""
+
+msgid "Until the morning"
 msgstr ""
 
 msgid "Upcoming stays"

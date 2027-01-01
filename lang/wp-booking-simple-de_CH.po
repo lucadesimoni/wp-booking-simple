@@ -177,6 +177,9 @@ msgstr "Möchten Sie diese Buchung wirklich löschen?"
 msgid "Arrival Reminder"
 msgstr "Erinnerung vor der Anreise"
 
+msgid "Arrival or departure day"
+msgstr "An- oder Abreisetag"
+
 msgid "Arrival reminder"
 msgstr "Erinnerung vor der Anreise"
 
@@ -650,8 +653,17 @@ msgstr "Schatten des Formulars"
 msgid "Free"
 msgstr "Gratis"
 
+msgid "Free from the afternoon: arrival possible"
+msgstr "Ab Nachmittag frei: Anreise möglich"
+
+msgid "Free until the morning: only departure possible"
+msgstr "Nur bis Vormittag frei: nur Abreise möglich"
+
 msgid "From"
 msgstr "Von"
+
+msgid "From the afternoon"
+msgstr "Ab Nachmittag"
 
 msgid "General"
 msgstr "Allgemein"
@@ -1241,6 +1253,9 @@ msgstr "Gästenamen im Feed anzeigen (sonst nur „Gebucht“)"
 msgid "Show legend"
 msgstr "Legende anzeigen"
 
+msgid "Show month and arrows"
+msgstr "Monat und Pfeile anzeigen"
+
 msgid "Show month dropdown"
 msgstr "Monatsauswahl anzeigen"
 
@@ -1258,6 +1273,9 @@ msgstr "Das optionale Notizfeld im Buchungsformular anzeigen."
 
 msgid "Show the phone field on the booking form."
 msgstr "Das Feld „Telefon“ im Buchungsformular anzeigen."
+
+msgid "Show title"
+msgstr "Titel anzeigen"
 
 msgid "Shown as the location of the calendar file (.ics) attached to booking emails."
 msgstr "Wird als Ort der Kalenderdatei (.ics) angezeigt, die den Buchungs-E-Mails beiliegt."
@@ -1455,6 +1473,9 @@ msgstr "Unbezahlt"
 
 msgid "Unspecified"
 msgstr "Nicht angegeben"
+
+msgid "Until the morning"
+msgstr "Bis Vormittag"
 
 msgid "Upcoming stays"
 msgstr "Kommende Aufenthalte"

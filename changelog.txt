@@ -1,6 +1,10 @@
 *** WP Booking Simple Changelog ***
 
 2027.01.01 - version 1.34.1
+ * New - Stays run from the afternoon of arrival to the morning of departure, and the calendars show it: arrival and departure days are half coloured.
+ * Fixed - The form's date picker now offers the day on which the next guests arrive as a departure day.
+ * New - The title of the calendar and the booking form can be hidden, and so can the calendar's month bar: switches in the blocks, or title="no" and navigation="no" in the shortcodes.
+ * Improved - The calendar shows only the days and weeks of its month, and today is coloured like any other day when it is booked.
  * Improved - With "Theme colors" the public calendar and form also follow Astra's background, text and border tones, not only its brand colour. Free days are plain again (the theme's background) instead of green. The admin keeps its own colours.
 
 2027.01.01 - version 1.34.0
