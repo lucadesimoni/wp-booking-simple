@@ -503,7 +503,7 @@ check( WP_Booking_Simple_Helpers::is_valid_status( 'confirmed' ), 'confirmed is 
 check( ! WP_Booking_Simple_Helpers::is_valid_status( 'refunded' ), 'payment status is not a booking status' );
 
 echo "\nHelpers: IBAN normalization\n";
-check_equals( 'CH2080808007270588572', WP_Booking_Simple_Helpers::normalize_iban( ' ch20 8080 8007 2705 8857 2 ' ), 'normalize strips spaces and uppercases' );
+check_equals( 'CH9300762011623852957', WP_Booking_Simple_Helpers::normalize_iban( ' ch93 0076 2011 6238 5295 7 ' ), 'normalize strips spaces and uppercases' );
 check_equals( '', WP_Booking_Simple_Helpers::normalize_iban( '' ), 'empty IBAN normalizes to empty' );
 
 echo "\nHelpers: tracked fields\n";
@@ -656,6 +656,7 @@ check( ! preg_match( '/(?<![\w>:$])date\(/', $all_php ), 'no date() (gmdate()/wp
 // absint()/intval() need no unslashing (WPCS treats them as unslash-safe).
 check( ! preg_match( '/(sanitize_\w+|esc_url_raw)\(\s*\$_(POST|GET|REQUEST)\[/', $all_php ), 'request data is unslashed before sanitising' );
 check( ! preg_match( '/famiglia-desimoni|Raiffeisen|Alberto|Eggliweg|Engelberg|Sieben Quellen|De Simoni\b(?! ?\*)/i', preg_replace( '/^\s*\*\s*(Author|@author).*$/m', '', $all_php ) ), 'no family/site-specific strings outside the author credit' );
+check( ! preg_match( '/famiglia-desimoni|Raiffeisen|Eggliweg/i', file_get_contents( dirname( __DIR__, 2 ) . '/readme.txt' ) . file_get_contents( dirname( __DIR__, 2 ) . '/changelog.txt' ) ), 'readme and changelog hold no private details' );
 check( false === strpos( $all_php, "get_option( 'wpbsl_smtp_password'" ) || false !== strpos( $all_php, 'decrypt_secret( get_option( \'wpbsl_smtp_password\'' ), 'SMTP password is only read through decrypt_secret()' );
 $main_hdr = $php_src['main'];
 foreach ( array( 'Plugin Name', 'Version', 'Requires at least', 'Requires PHP', 'Author', 'License', 'License URI', 'Text Domain', 'Domain Path' ) as $h ) {
@@ -767,15 +768,15 @@ $feed = WP_Booking_Simple_Ical::build_feed(
 check( false !== strpos( $feed, 'UID:wpbs-5@example.test' ) && false === strpos( $feed, 'wpbs-6@' ), 'export lists live bookings, not cancelled ones' );
 check( false === strpos( $feed, 'Rossi' ), 'export hides guest names by default' );
 check( false !== strpos( WP_Booking_Simple_Ical::build_feed( array( (object) array( 'id' => 1, 'first_name' => 'Anna', 'last_name' => 'Rossi', 'check_in' => '2026-12-24', 'check_out' => '2026-12-27', 'status' => 'pending' ) ), true, 'h', 'S' ), 'SUMMARY:Anna Rossi' ), 'export can include guest names' );
-check_equals( 'Elettra, Lino', WP_Booking_Simple_Helpers::clean_owners( array( 'Lino', 'Elettra', 'Hacker' ), array( 'Elettra', 'Lino', 'Alberto' ) ), 'owners: only configured names, in configured order' );
-check_equals( 'Alberto', WP_Booking_Simple_Helpers::clean_owners( 'Alberto', array( 'Elettra', 'Alberto' ) ), 'owners: a single name string still works' );
+check_equals( 'Beat, Carla', WP_Booking_Simple_Helpers::clean_owners( array( 'Carla', 'Beat', 'Hacker' ), array( 'Beat', 'Carla', 'Anna' ) ), 'owners: only configured names, in configured order' );
+check_equals( 'Anna', WP_Booking_Simple_Helpers::clean_owners( 'Anna', array( 'Beat', 'Anna' ) ), 'owners: a single name string still works' );
 
 
 echo "\nImporter: WP Booking System rows\n";
 require_once dirname( __DIR__, 2 ) . '/includes/class-wp-booking-simple-importer.php';
 $wpbs_fields = wp_json_encode(
 	array(
-		array( 'type' => 'checkbox', 'id' => '6', 'values' => array( 'default' => array( 'label' => 'Besitzer' ) ), 'user_value' => array( 'Lino', 'Elettra' ) ),
+		array( 'type' => 'checkbox', 'id' => '6', 'values' => array( 'default' => array( 'label' => 'Besitzer' ) ), 'user_value' => array( 'Carla', 'Beat' ) ),
 		array( 'type' => 'text', 'id' => '3', 'values' => array( 'default' => array( 'label' => 'Vorname' ) ), 'user_value' => 'Anna' ),
 		array( 'type' => 'text', 'id' => '4', 'values' => array( 'default' => array( 'label' => 'Nachname' ) ), 'user_value' => 'Rossi' ),
 		array( 'type' => 'email', 'id' => '1', 'values' => array( 'default' => array( 'label' => 'Mail' ) ), 'user_value' => 'anna@example.test' ),
@@ -792,7 +793,7 @@ check_equals( 'confirmed', $mapped['data']['status'], 'accepted becomes confirme
 check_equals( 'Anna', $mapped['data']['first_name'], 'first name found by its label' );
 check_equals( 'anna@example.test', $mapped['data']['email'], 'email found by field type' );
 check_equals( 5, $mapped['data']['adults'], 'guest count becomes adults' );
-check_equals( 'Lino, Elettra', $mapped['data']['owner'], 'several owners are joined' );
+check_equals( 'Carla, Beat', $mapped['data']['owner'], 'several owners are joined' );
 check_equals( 1, $mapped['data']['visitors_welcome'], '"Ja" means visitors welcome' );
 check_equals( '2026-12-20', $mapped['data']['check_in'], 'check-in is the start date' );
 check_equals( '2026-12-27', $mapped['data']['check_out'], 'check-out is the end date' );
