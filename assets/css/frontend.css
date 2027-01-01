@@ -21,6 +21,8 @@
 	--wpbs-button-bg-hover: var(--wpbs-primary-dark);
 	--wpbs-button-color: #ffffff;
 	--wpbs-button-radius: 6px;
+	--wpbs-button-size: 1em;
+	--wpbs-button-weight: 600;
 	--wpbs-heading-color: #222222;
 	--wpbs-heading-font: inherit;
 	--wpbs-font-size: inherit;
@@ -37,6 +39,9 @@
 	--wpbs-surface-alt: #f7f7f7;
 	--wpbs-radius: 10px;
 	--wpbs-radius-sm: 6px;
+	--wpbs-field-bg: var(--wpbs-surface);
+	--wpbs-field-border: var(--wpbs-border-strong);
+	--wpbs-field-radius: var(--wpbs-radius-sm);
 	--wpbs-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.05);
 	--wpbs-pad: 20px;
 	--wpbs-gap: 16px;
@@ -164,10 +169,10 @@
 	box-sizing: border-box;
 	margin: 0;
 	padding: 12px 14px;
-	background: var(--wpbs-surface);
+	background: var(--wpbs-field-bg);
 	color: var(--wpbs-text);
-	border: 1px solid var(--wpbs-border-strong);
-	border-radius: var(--wpbs-radius-sm);
+	border: 1px solid var(--wpbs-field-border);
+	border-radius: var(--wpbs-field-radius);
 	box-shadow: none;
 	font-family: inherit;
 	font-size: max(1em, 16px); /* never below 16px: stops iOS zooming into the field. */
@@ -258,8 +263,8 @@
 	border-radius: var(--wpbs-button-radius);
 	box-shadow: none;
 	font-family: inherit;
-	font-size: 1em;
-	font-weight: 600;
+	font-size: var(--wpbs-button-size);
+	font-weight: var(--wpbs-button-weight);
 	line-height: 1.3;
 	text-align: center;
 	text-decoration: none;
@@ -958,10 +963,10 @@
 	height: 44px;
 	box-sizing: border-box;
 	padding: 8px 10px;
-	background: var(--wpbs-surface);
+	background: var(--wpbs-field-bg);
 	color: var(--wpbs-text);
-	border: 1px solid var(--wpbs-border-strong);
-	border-radius: var(--wpbs-radius-sm);
+	border: 1px solid var(--wpbs-field-border);
+	border-radius: var(--wpbs-field-radius);
 	font-family: inherit;
 	font-size: max(1em, 16px);
 }

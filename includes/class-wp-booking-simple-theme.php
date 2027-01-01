@@ -234,6 +234,8 @@ class WP_Booking_Simple_Theme {
 			'--wpbs-surface-alt'     => 'var(--ast-global-color-5, #f7f7f7)',
 			'--wpbs-muted'           => 'color-mix(in srgb, var(--wpbs-text) 78%, var(--wpbs-surface))',
 			'--wpbs-border'          => 'color-mix(in srgb, var(--wpbs-text) 14%, var(--wpbs-surface))',
+			'--wpbs-field-bg'        => 'var(--ast-comment-inputs-background, var(--wpbs-surface))',
+			'--wpbs-field-border'    => 'var(--ast-border-color, var(--wpbs-border-strong))',
 			// Status colours from the same palette: calm for "fine", brand for "to do".
 			'--wpbs-ok-bg'           => 'var(--wpbs-surface-alt)',
 			'--wpbs-ok-fg'           => 'var(--wpbs-heading-color)',
@@ -252,6 +254,10 @@ class WP_Booking_Simple_Theme {
 			'--wpbs-button-bg-hover' => self::sanitize_color( self::astra_option( 'button-bg-h-color' ) ),
 			'--wpbs-button-color'    => self::sanitize_color( self::astra_option( 'button-color' ) ),
 			'--wpbs-button-radius'   => self::astra_button_radius(),
+			'--wpbs-button-size'     => self::astra_font_size( 'font-size-button' ),
+			'--wpbs-button-weight'   => self::astra_text_value( 'font-weight-button' ),
+			// Astra's own fields have fixed 2px corners.
+			'--wpbs-field-radius'    => function_exists( 'astra_get_option' ) ? '2px' : '',
 			'--wpbs-heading-font'    => self::astra_heading_font(),
 			'--wpbs-font-size'       => self::astra_font_size( 'font-size-body' ),
 			'--wpbs-title-size'      => self::astra_font_size( 'font-size-h2' ),
@@ -285,8 +291,9 @@ class WP_Booking_Simple_Theme {
 		foreach ( $responsive as $device => $query ) {
 			$rules = '';
 			foreach ( array(
-				'--wpbs-font-size'  => 'font-size-body',
-				'--wpbs-title-size' => 'font-size-h2',
+				'--wpbs-font-size'   => 'font-size-body',
+				'--wpbs-title-size'  => 'font-size-h2',
+				'--wpbs-button-size' => 'font-size-button',
 			) as $prop => $key ) {
 				$size = self::astra_font_size( $key, $device );
 				if ( '' !== $size ) {

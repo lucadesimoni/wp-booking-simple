@@ -1,5 +1,8 @@
 *** WP Booking Simple Changelog ***
 
+2027.01.01 - version 1.36.6
+ * Improved - With "Theme colors", form fields and button text follow Astra too (background, border, corners, size and weight).
+
 2027.01.01 - version 1.36.5
  * Improved - The calendar tooltip uses the colors and look of the calendar and your theme.
 

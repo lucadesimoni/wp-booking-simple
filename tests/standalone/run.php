@@ -637,6 +637,8 @@ if ( ! function_exists( 'astra_get_option' ) ) {
 			'button-radius-fields' => array( 'desktop' => array( 'top' => 20, 'right' => 20, 'bottom' => 20, 'left' => 20 ), 'desktop-unit' => 'px' ),
 			'button-bg-color'      => 'var(--ast-global-color-1)',
 			'button-color'         => 'nope;}',
+			'font-size-button'     => array( 'desktop' => '14', 'desktop-unit' => 'px' ),
+			'font-weight-button'   => '700',
 			'headings-font-family' => "'Lora', serif",
 		);
 		return isset( $o[ $key ] ) ? $o[ $key ] : $default;
@@ -644,6 +646,7 @@ if ( ! function_exists( 'astra_get_option' ) ) {
 }
 $scheme = WP_Booking_Simple_Theme::scheme_css();
 check( false !== strpos( $scheme, '--wpbs-button-radius:20px 20px 20px 20px' ), 'Astra button radius is used' );
+check( false !== strpos( $scheme, '--wpbs-field-bg:var(--ast-comment-inputs-background' ) && false !== strpos( $scheme, '--wpbs-field-radius:2px;' ) && false !== strpos( $scheme, '--wpbs-button-size:14px;--wpbs-button-weight:700;' ), 'fields and button text follow Astra' );
 check( false !== strpos( $scheme, '--wpbs-surface:var(--ast-global-color-4' ), 'the calendar background follows Astra' );
 check( false !== strpos( $scheme, '--wpbs-button-bg:var(--ast-global-color-1)' ), 'Astra button colour is used' );
 check( false === strpos( $scheme, 'nope' ), 'invalid Astra colour is ignored' );
