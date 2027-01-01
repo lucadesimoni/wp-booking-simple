@@ -20,6 +20,9 @@ msgstr "%1$d Buchungen gefunden: %2$d würden importiert, %3$d wurden bereits fr
 msgid "%1$s - Booking #%2$d"
 msgstr "%1$s – Buchung #%2$d"
 
+msgid "%1$s of %2$s paid"
+msgstr "%1$s von %2$s bezahlt"
+
 msgid "%1$s on %2$s"
 msgstr "%1$s am %2$s"
 
@@ -201,6 +204,9 @@ msgstr "Anhänge"
 msgid "Authentication"
 msgstr "Authentifizierung"
 
+msgid "Automatic emails"
+msgstr "Automatische E-Mails"
+
 msgid "Availability"
 msgstr "Verfügbarkeit"
 
@@ -327,6 +333,9 @@ msgstr "Buchungsseite"
 msgid "Booking status updated."
 msgstr "Buchungsstatus aktualisiert."
 
+msgid "Booking submitted successfully!"
+msgstr "Buchung erfolgreich übermittelt!"
+
 msgid "Booking submitted successfully! Check your email for confirmation."
 msgstr "Buchung erfolgreich übermittelt! Bitte prüfe deine E-Mails auf die Bestätigung."
 
@@ -335,6 +344,9 @@ msgstr "Buchung aktualisiert."
 
 msgid "Bookings"
 msgstr "Buchungen"
+
+msgid "Bookings %1$d %2$s"
+msgstr "Buchungen %1$d %2$s"
 
 msgid "Bookings %d"
 msgstr "Buchungen %d"
@@ -418,6 +430,9 @@ msgstr "Buchung stornieren"
 
 msgid "Cancel this booking and email the guest?"
 msgstr "Diese Buchung stornieren und den Gast per E-Mail benachrichtigen?"
+
+msgid "Cancel this booking? The guest is not emailed (switched off in the settings)."
+msgstr "Diese Buchung stornieren? Der Gast erhält keine E-Mail (in den Einstellungen ausgeschaltet)."
 
 msgid "Cancellation"
 msgstr "Stornierung"
@@ -536,6 +551,9 @@ msgstr "Höhe der Tageszelle"
 msgid "Days"
 msgstr "Tage"
 
+msgid "Dear {guest_name},\n\nHere is an overview of your {year} bookings that are not fully paid yet.\n\n{open_bookings}\n\n{payment_info}\n\nIf you have paid in the meantime, please ignore this message.\n\nThank you,\n{site_name}"
+msgstr "Hallo {first_name},\n\nhier eine Übersicht deiner Buchungen {year}, die noch nicht vollständig bezahlt sind.\n\n{open_bookings}\n\n{payment_info}\n\nFalls du in der Zwischenzeit bezahlt hast, betrachte diese Nachricht bitte als erledigt.\n\nVielen Dank und herzliche Grüsse\n{site_name}"
+
 msgid "Dear {guest_name},\n\nThank you for your booking! We are pleased to confirm your reservation.\n\n{booking_details}\n\n{payment_info}\n\nYou can manage or cancel your booking using the link below:\n\n{manage_link}\n\nWe look forward to welcoming you!\n\nBest regards,\n{site_name}"
 msgstr "Hallo {first_name},\n\nvielen Dank für deine Buchung! Wir freuen uns, deine Reservierung zu bestätigen.\n\n{booking_details}\n\n{payment_info}\n\nDu kannst deine Buchung über den folgenden Link verwalten oder stornieren:\n\n{manage_link}\n\nWir freuen uns darauf, dich zu begrüssen!\n\nHerzliche Grüsse,\n{site_name}"
 
@@ -590,11 +608,17 @@ msgstr "PDF herunterladen"
 msgid "Drag to reorder"
 msgstr "Zum Umsortieren ziehen"
 
+msgid "Each person gets one email with all unpaid bookings of a year. Choose the year:"
+msgstr "Jede Person erhält eine E-Mail mit allen offenen Buchungen eines Jahres. Jahr wählen:"
+
 msgid "Earliest a guest may check in, in days from today. 0 = today allowed."
 msgstr "Frühestmögliche Anreise eines Gastes, in Tagen ab heute. 0 = heute erlaubt."
 
 msgid "Email"
 msgstr "E-Mail"
+
+msgid "Email %1$s the overview %2$d (%3$s, %4$s)?"
+msgstr "Übersicht %2$d an %1$s senden (%3$s, %4$s)?"
 
 msgid "Email Delivery"
 msgstr "E-Mail-Versand"
@@ -983,6 +1007,9 @@ msgstr "Noch keine Daten."
 msgid "No email"
 msgstr "Ohne E-Mail"
 
+msgid "No email address"
+msgstr "Keine E-Mail-Adresse"
+
 msgid "No name"
 msgstr "Ohne Namen"
 
@@ -1007,11 +1034,23 @@ msgstr "Notizfeld"
 msgid "Notes:"
 msgstr "Notizen:"
 
+msgid "Nothing is unpaid here any more. Please reload the page."
+msgstr "Hier ist nichts mehr offen. Bitte lade die Seite neu."
+
 msgid "Offer TWINT / QR-bill payment on the manage-booking page."
 msgstr "TWINT-/QR-Rechnung-Zahlung auf der Buchungsverwaltungsseite anbieten."
 
+msgid "One email per person with all unpaid bookings of %d, the total and the payment details. Nothing is sent before you click."
+msgstr "Eine E-Mail pro Person mit allen offenen Buchungen %d, dem Total und den Zahlungsangaben. Verschickt wird erst, wenn du klickst."
+
 msgid "Only attach while the booking still has an outstanding balance"
 msgstr "Nur anhängen, solange die Buchung noch einen offenen Betrag hat"
+
+msgid "Only in the overview of unpaid bookings:"
+msgstr "Nur in der Übersicht der offenen Buchungen:"
+
+msgid "Only ticked emails are sent. Payment reminders and the overview of unpaid bookings are never sent on their own, only when you click Send."
+msgstr "Nur angekreuzte E-Mails werden verschickt. Zahlungserinnerungen und die Übersicht der offenen Buchungen gehen nie von selbst raus, sondern nur, wenn du auf Senden klickst."
 
 msgid "Only without age groups; each group has its own default number."
 msgstr "Gilt nur ohne Altersgruppen; jede Gruppe hat ihre eigene Vorgabe."
@@ -1021,6 +1060,9 @@ msgstr "Offen"
 
 msgid "Open (%s)"
 msgstr "Offen (%s)"
+
+msgid "Open my booking"
+msgstr "Meine Buchung öffnen"
 
 msgid "Optional, up to eight. Each group gets its own field on the booking form and its own price; 0 means free. Without groups the form has one \"Kids\" field. \"Needs a bed\" decides whether the group counts towards the maximum capacity."
 msgstr "Optional, bis zu acht. Jede Gruppe erhält ein eigenes Feld im Buchungsformular und einen eigenen Preis; 0 bedeutet gratis. Ohne Gruppen hat das Formular ein einziges Feld «Kinder». «Braucht ein Bett» legt fest, ob die Gruppe zur maximalen Kapazität zählt."
@@ -1036,6 +1078,9 @@ msgstr "Sonstiges"
 
 msgid "Outstanding"
 msgstr "Offen"
+
+msgid "Overview of unpaid bookings"
+msgstr "Übersicht der offenen Buchungen"
 
 msgid "Owner"
 msgstr "Eigentümer"
@@ -1162,6 +1207,9 @@ msgstr "Bitte fülle alle Pflichtfelder aus."
 
 msgid "Please fill in this field."
 msgstr "Bitte ausfüllen."
+
+msgid "Please keep this link: with it you can view, change or cancel your booking."
+msgstr "Bitte bewahre diesen Link auf: Damit kannst du deine Buchung ansehen, ändern oder stornieren."
 
 msgid "Please select a valid date range (check-out after check-in)."
 msgstr "Bitte wähle einen gültigen Datumsbereich (Abreise nach Anreise)."
@@ -1304,11 +1352,14 @@ msgstr "Test-E-Mail senden"
 msgid "Send a Test Email"
 msgstr "Test-E-Mail senden"
 
-msgid "Send automatically"
-msgstr "Automatisch senden"
+msgid "Send an overview per person"
+msgstr "Übersicht pro Person senden"
 
 msgid "Send emails through an external SMTP server."
 msgstr "E-Mails über einen externen SMTP-Server senden."
+
+msgid "Send overview"
+msgstr "Übersicht senden"
 
 msgid "Send payment reminder"
 msgstr "Zahlungserinnerung senden"
@@ -1330,6 +1381,12 @@ msgstr "Wird gesendet …"
 
 msgid "Sends the saved template with an example booking (dates next month, current prices, attachments included) to the address above. Nothing is stored and no guest is emailed."
 msgstr "Sendet die gespeicherte Vorlage mit einer Beispielbuchung (Daten im nächsten Monat, aktuelle Preise, mit Anhängen) an die Adresse oben. Es wird nichts gespeichert und kein Gast angeschrieben."
+
+msgid "Sent on %s"
+msgstr "Gesendet am %s"
+
+msgid "Sent to %s."
+msgstr "An %s gesendet."
 
 msgid "Sent to the guest a number of days before check-in, with the calendar file attached."
 msgstr "Wird dem Gast einige Tage vor dem Check-in gesendet, mit der Kalenderdatei im Anhang."
@@ -1424,6 +1481,9 @@ msgstr "Abonniere diese Adresse in Google Kalender, Apple Kalender oder Outlook,
 msgid "Swiss QR payment code"
 msgstr "Schweizer QR-Zahlungscode"
 
+msgid "Switched off at the moment: turn it on under Email."
+msgstr "Zurzeit ausgeschaltet: unter «E-Mail» einschalten."
+
 msgid "System"
 msgstr "System"
 
@@ -1479,6 +1539,9 @@ msgstr[1] "Der Maximalaufenthalt beträgt %d Nächte."
 
 msgid "The number of beds: adults plus kids per night. Age groups without \"Needs a bed\" do not count."
 msgstr "Die Anzahl Betten: Erwachsene plus Kinder pro Nacht. Altersgruppen ohne «Braucht ein Bett» zählen nicht."
+
+msgid "The overview could not be sent. Check your email settings."
+msgstr "Die Übersicht konnte nicht gesendet werden. Bitte prüfe die E-Mail-Einstellungen."
 
 msgid "The owner choice only appears when at least one name is listed; guests can tick several. Available in emails as {owner}."
 msgstr "Die Auswahl der Besitzer erscheint nur, wenn mindestens ein Name eingetragen ist; Gäste können mehrere ankreuzen. In E-Mails verfügbar als {owner}."
@@ -1549,6 +1612,12 @@ msgstr "Bis"
 msgid "To change or cancel this stay now, please contact us."
 msgstr "Um diesen Aufenthalt jetzt noch zu ändern oder zu stornieren, kontaktiere uns bitte."
 
+msgid "To the guest"
+msgstr "An den Gast"
+
+msgid "To you"
+msgstr "An dich"
+
 msgid "Today"
 msgstr "Heute"
 
@@ -1597,6 +1666,9 @@ msgstr "Unbezahlt"
 msgid "Unpaid bookings"
 msgstr "Unbezahlte Buchungen"
 
+msgid "Unpaid bookings {year} - {site_name}"
+msgstr "Offene Buchungen {year} - {site_name}"
+
 msgid "Unspecified"
 msgstr "Nicht angegeben"
 
@@ -1626,6 +1698,9 @@ msgstr "Wird nur verwendet, wenn oben keine Inhaltsblöcke hinzugefügt wurden."
 
 msgid "Used only when no content blocks are added above. Send reminders from any booking via \"View / Edit\"."
 msgstr "Wird nur verwendet, wenn oben keine Inhaltsblöcke hinzugefügt wurden. Erinnerungen können bei jeder Buchung über „Ansehen / Bearbeiten“ gesendet werden."
+
+msgid "Used only when no content blocks are added above. Sent from the dashboard, per person and year."
+msgstr "Wird nur verwendet, wenn oben keine Inhaltsblöcke hinzugefügt sind. Versand über das Dashboard, pro Person und Jahr."
 
 msgid "View / Edit"
 msgstr "Ansehen / Bearbeiten"
@@ -1665,6 +1740,9 @@ msgstr "WP Booking Simple benötigt WordPress 6.5 oder neuer (diese Website nutz
 
 msgid "We arrive in the evening."
 msgstr "Wir kommen am Abend an."
+
+msgid "When"
+msgstr "Zeitpunkt"
 
 msgid "Who stayed each night?"
 msgstr "Wer hat pro Nacht übernachtet?"
@@ -1765,6 +1843,15 @@ msgstr "anderer Kalender"
 msgid "reservation"
 msgstr "Reservation"
 
+msgid "right after the booking"
+msgstr "direkt nach der Buchung"
+
+msgid "some days before check-in"
+msgstr "einige Tage vor der Anreise"
+
+msgid "some days before check-out"
+msgstr "einige Tage vor der Abreise"
+
 msgid "trashed"
 msgstr "gelöscht"
 
@@ -1776,6 +1863,12 @@ msgstr "über SMTP-Host %s"
 
 msgid "via the default WordPress mailer"
 msgstr "über den Standard-WordPress-Mailer"
+
+msgid "when a booking is cancelled"
+msgstr "wenn eine Buchung storniert wird"
+
+msgid "when a guest corrects the numbers"
+msgstr "wenn ein Gast die Personenzahl korrigiert"
 
 msgid "•••••••• (saved — leave blank to keep)"
 msgstr "•••••••• (gespeichert – leer lassen, um es beizubehalten)"

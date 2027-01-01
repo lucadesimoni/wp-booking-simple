@@ -1,5 +1,12 @@
 *** WP Booking Simple Changelog ***
 
+2027.01.01 - version 1.36.0
+ * New - Every automatic email has its own switch under Settings > Email: booking confirmation, cancellation, arrival reminder and departure note for the guest, new booking and corrected guest numbers for you.
+ * New - Dashboard: send a person one email with all their unpaid bookings of a year, the total and the payment details. It is only sent when you click, and its text can be edited.
+ * Improved - Without the confirmation email the guest sees the link to their booking right after sending the form.
+ * Improved - Entering a booking yourself no longer sends you a notification about it.
+ * Fixed - Bookings list: cards fell apart on phones while WP Booking System was active, because both plugins used the same style names.
+
 2027.01.01 - version 1.35.0
  * New - Dashboard statistics by owner, booking email, person and month, with nights, days, guest nights, expected, received and open amounts.
  * New - Booking form: required fields are marked with *, and every empty or wrong field is shown at once when sending. Which fields are required can be chosen in the settings.

@@ -84,7 +84,15 @@ class WP_Booking_Simple_Abilities {
 			'wpbsl_qr_twint_paylink'         => 'url',
 		);
 
-		foreach ( array( 'confirmation', 'cancellation', 'reminder', 'admin' ) as $slug ) {
+		foreach ( array_keys( WP_Booking_Simple_Email::automatic() ) as $slug ) {
+			$settings[ 'wpbsl_mail_' . $slug . '_enabled' ] = 'bool';
+		}
+		foreach ( array_keys( WP_Booking_Simple_Scheduler::types() ) as $slug ) {
+			$settings[ 'wpbsl_mail_' . $slug . '_days' ] = 'int';
+			$settings[ 'wpbsl_mail_' . $slug . '_hour' ] = 'int';
+		}
+
+		foreach ( array( 'confirmation', 'cancellation', 'reminder', 'open', 'admin', 'arrival', 'departure' ) as $slug ) {
 			$settings[ 'wpbsl_email_' . $slug . '_subject' ] = 'text';
 			$settings[ 'wpbsl_email_' . $slug . '_body' ]    = 'html';
 		}

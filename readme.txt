@@ -4,7 +4,7 @@ Tags: booking, calendar, reservation, booking-system
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 1.35.0
+Stable tag: 1.36.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -151,6 +151,13 @@ your site:
   configure under Settings > Email. The SMTP password is stored encrypted.
 
 == Changelog ==
+
+= 1.36.0 =
+* New - Every automatic email has its own switch under Settings > Email: booking confirmation, cancellation, arrival reminder and departure note for the guest, new booking and corrected guest numbers for you.
+* New - Dashboard: send a person one email with all their unpaid bookings of a year, the total and the payment details. It is only sent when you click, and its text can be edited.
+* Improved - Without the confirmation email the guest sees the link to their booking right after sending the form.
+* Improved - Entering a booking yourself no longer sends you a notification about it.
+* Fixed - Bookings list: cards fell apart on phones while WP Booking System was active, because both plugins used the same style names.
 
 = 1.35.0 =
 * New - Dashboard statistics by owner, booking email, person and month, with nights, days, guest nights, expected, received and open amounts.

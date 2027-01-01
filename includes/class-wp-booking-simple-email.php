@@ -36,7 +36,68 @@ class WP_Booking_Simple_Email {
 			'reminder'     => __( 'Payment reminder', 'wp-booking-simple' ),
 			'arrival'      => __( 'Arrival reminder', 'wp-booking-simple' ),
 			'departure'    => __( 'Departure note', 'wp-booking-simple' ),
+			'open'         => __( 'Overview of unpaid bookings', 'wp-booking-simple' ),
 		);
+	}
+
+	/**
+	 * The automatic emails that can be switched on and off one by one
+	 * (option `wpbsl_mail_{slug}_enabled`). Emails an admin sends by hand, such
+	 * as payment reminders, need no switch.
+	 *
+	 * @return array Slug => label, to (guest|admin), when, default (0|1).
+	 */
+	public static function automatic() {
+		return array(
+			'confirmation' => array(
+				'label'   => __( 'Booking confirmation', 'wp-booking-simple' ),
+				'to'      => 'guest',
+				'when'    => __( 'right after the booking', 'wp-booking-simple' ),
+				'default' => 1,
+			),
+			'cancellation' => array(
+				'label'   => __( 'Cancellation', 'wp-booking-simple' ),
+				'to'      => 'guest',
+				'when'    => __( 'when a booking is cancelled', 'wp-booking-simple' ),
+				'default' => 1,
+			),
+			'arrival'      => array(
+				'label'   => __( 'Arrival reminder', 'wp-booking-simple' ),
+				'to'      => 'guest',
+				'when'    => __( 'some days before check-in', 'wp-booking-simple' ),
+				'default' => 0,
+			),
+			'departure'    => array(
+				'label'   => __( 'Departure note', 'wp-booking-simple' ),
+				'to'      => 'guest',
+				'when'    => __( 'some days before check-out', 'wp-booking-simple' ),
+				'default' => 0,
+			),
+			'admin'        => array(
+				'label'   => __( 'New booking', 'wp-booking-simple' ),
+				'to'      => 'admin',
+				'when'    => __( 'right after the booking', 'wp-booking-simple' ),
+				'default' => 1,
+			),
+			'nights'       => array(
+				'label'   => __( 'Guests per night updated', 'wp-booking-simple' ),
+				'to'      => 'admin',
+				'when'    => __( 'when a guest corrects the numbers', 'wp-booking-simple' ),
+				'default' => 1,
+			),
+		);
+	}
+
+	/**
+	 * Whether an automatic email is switched on.
+	 *
+	 * @param string $slug Key of automatic().
+	 * @return bool
+	 */
+	public static function is_on( $slug ) {
+		$all = self::automatic();
+
+		return isset( $all[ $slug ] ) && (bool) get_option( 'wpbsl_mail_' . $slug . '_enabled', $all[ $slug ]['default'] );
 	}
 
 	/**
@@ -118,6 +179,16 @@ class WP_Booking_Simple_Email {
 				break;
 			case 'departure':
 				$sent = $this->send_departure_reminder( $booking );
+				break;
+			case 'open':
+				$second                 = clone $booking;
+				$second->check_in       = gmdate( 'Y-m-d', strtotime( $booking->check_in . ' -60 days' ) );
+				$second->check_out      = gmdate( 'Y-m-d', strtotime( $second->check_in . ' +2 days' ) );
+				$second->total_price    = WP_Booking_Simple_Helpers::current_price( $second );
+				$second->payment_status = 'partial';
+				$second->amount_paid    = round( $second->total_price / 2, 2 );
+				$people                 = WP_Booking_Simple_Stats::open_by_email( WP_Booking_Simple_Stats::payments( array( $second, $booking ), current_time( 'Y-m-d' ) ) );
+				$sent                   = $people && $this->send_open_overview( $people[0], (int) substr( $booking->check_in, 0, 4 ) );
 				break;
 			default:
 				$sent = $this->send_booking_confirmation( $booking );
@@ -269,7 +340,7 @@ class WP_Booking_Simple_Email {
 	 * @param string $token Booking token.
 	 * @return string
 	 */
-	private function get_manage_url( $token ) {
+	public function get_manage_url( $token ) {
 		$manage_page_id = (int) get_option( 'wpbsl_manage_page_id', 0 );
 
 		if ( $manage_page_id && 'publish' === get_post_status( $manage_page_id ) ) {
@@ -287,20 +358,22 @@ class WP_Booking_Simple_Email {
 	 * @param object $booking Booking object.
 	 * @return bool
 	 */
-	private function do_send_booking_confirmation( $booking ) {
+	private function do_send_booking_confirmation( $booking, $by_hand = false ) {
+		// An admin who enters a booking and ticks "email the guest" wants that
+		// one email, whatever the switches say, and no notification about it.
+		if ( ! $this->preview && ! $by_hand ) {
+			$this->send_admin_notification( $booking );
+			if ( ! self::is_on( 'confirmation' ) ) {
+				return false;
+			}
+		}
+
 		$to      = $booking->email;
 		$subject = $this->render_subject( 'wpbsl_email_confirmation_subject', $this->default_confirmation_subject(), $booking );
 		$body    = $this->compose_body( 'confirmation', $this->default_confirmation_body(), $booking );
 		$message = $this->wrap_email( __( 'Booking Confirmation', 'wp-booking-simple' ), $body );
 
-		$result = $this->send_with_files( 'confirmation', $booking, $to, $subject, $message, $this->build_ics_attachment( $booking ) );
-
-		// Send admin notification (not for previews).
-		if ( ! $this->preview ) {
-			$this->send_admin_notification( $booking );
-		}
-
-		return $result;
+		return $this->send_with_files( 'confirmation', $booking, $to, $subject, $message, $this->build_ics_attachment( $booking ) );
 	}
 
 	/**
@@ -310,6 +383,10 @@ class WP_Booking_Simple_Email {
 	 * @return bool
 	 */
 	private function do_send_admin_notification( $booking ) {
+		if ( ! $this->preview && ! self::is_on( 'admin' ) ) {
+			return false;
+		}
+
 		$admin_email = get_option( 'wpbsl_admin_notification_email', get_option( 'admin_email' ) );
 
 		if ( empty( $admin_email ) || ! is_email( $admin_email ) ) {
@@ -585,7 +662,10 @@ class WP_Booking_Simple_Email {
 
 		$guests = WP_Booking_Simple_Helpers::guests_label( $booking );
 
-		return array(
+		// Values that replace the ones of a single booking (see open_booking()).
+		$own = isset( $booking->merge_vars ) ? (array) $booking->merge_vars : array();
+
+		return $own + array(
 			'{site_name}'       => esc_html( get_bloginfo( 'name' ) ),
 			'{first_name}'      => esc_html( $booking->first_name ),
 			'{last_name}'       => esc_html( $booking->last_name ),
@@ -709,7 +789,7 @@ class WP_Booking_Simple_Email {
 		$cur = in_array( $cur, array( 'CHF', 'EUR' ), true ) ? $cur : 'CHF';
 		// Goes into the QR bill's message field and the payment details the guest
 		// reads, so it follows the site language like the rest of the email.
-		$ref = trim(
+		$ref = ! empty( $booking->payment_reference ) ? $booking->payment_reference : trim(
 			sprintf(
 				/* translators: 1: booking id, 2: guest first name, 3: guest last name */
 				__( 'Booking #%1$d %2$s %3$s', 'wp-booking-simple' ),
@@ -722,7 +802,7 @@ class WP_Booking_Simple_Email {
 		// Banks refuse a QR bill without name, postal code and town: then only
 		// the bank details are shown.
 		$town    = WP_Booking_Simple_Helpers::split_town( get_option( 'wpbsl_qr_creditor_city', '' ) );
-		$can_qr  = '' !== trim( (string) get_option( 'wpbsl_qr_creditor_name', '' ) ) && '' !== $town[0] && '' !== $town[1];
+		$can_qr  = empty( $booking->payment_reference ) && '' !== trim( (string) get_option( 'wpbsl_qr_creditor_name', '' ) ) && '' !== $town[0] && '' !== $town[1];
 		$payload = ! $can_qr ? '' : WP_Booking_Simple_Helpers::build_swiss_qr_payload(
 			array(
 				'iban'     => $iban,
@@ -744,7 +824,7 @@ class WP_Booking_Simple_Email {
 			'reference'  => $ref,
 			'paylink'    => (string) get_option( 'wpbsl_qr_twint_paylink', '' ),
 			'qr_payload' => base64_encode( $payload ),
-			'manage_url' => $this->get_manage_url( $booking->booking_token ),
+			'manage_url' => '' !== (string) $booking->booking_token ? $this->get_manage_url( $booking->booking_token ) : '',
 		);
 	}
 
@@ -1211,6 +1291,10 @@ class WP_Booking_Simple_Email {
 	 * @return bool
 	 */
 	private function do_send_booking_cancellation( $booking ) {
+		if ( ! $this->preview && ! self::is_on( 'cancellation' ) ) {
+			return false;
+		}
+
 		$to      = $booking->email;
 		$subject = $this->render_subject( 'wpbsl_email_cancellation_subject', $this->default_cancellation_subject(), $booking );
 		$body    = $this->compose_body( 'cancellation', $this->default_cancellation_body(), $booking );
@@ -1299,6 +1383,10 @@ class WP_Booking_Simple_Email {
 	 * @return bool
 	 */
 	private function do_send_nights_notice( $booking, $before ) {
+		if ( ! self::is_on( 'nights' ) ) {
+			return false;
+		}
+
 		$to = get_option( 'wpbsl_admin_notification_email', get_option( 'admin_email' ) );
 		if ( empty( $to ) || ! is_email( $to ) ) {
 			return false;
@@ -1351,6 +1439,121 @@ class WP_Booking_Simple_Email {
 		return $this->send_with_files( 'reminder', $booking, $to, $subject, $message, array() );
 	}
 
+	/**
+	 * Default subject of the overview of unpaid bookings.
+	 *
+	 * @return string
+	 */
+	public function default_open_subject() {
+		return __( 'Unpaid bookings {year} - {site_name}', 'wp-booking-simple' );
+	}
+
+	/**
+	 * Default body of the overview of unpaid bookings.
+	 *
+	 * @return string
+	 */
+	public function default_open_body() {
+		return __(
+			"Dear {guest_name},\n\nHere is an overview of your {year} bookings that are not fully paid yet.\n\n{open_bookings}\n\n{payment_info}\n\nIf you have paid in the meantime, please ignore this message.\n\nThank you,\n{site_name}",
+			'wp-booking-simple'
+		);
+	}
+
+	/**
+	 * Send one person the list of all their unpaid bookings of a year. Only
+	 * ever sent by hand, from the dashboard.
+	 *
+	 * @param array $person Entry of WP_Booking_Simple_Stats::open_by_email().
+	 * @param int   $year   Year.
+	 * @return bool
+	 */
+	private function do_send_open_overview( $person, $year ) {
+		if ( empty( $person['rows'] ) || ! is_email( $person['email'] ) ) {
+			return false;
+		}
+
+		$booking = $this->open_booking( $person, $year );
+		$subject = $this->render_subject( 'wpbsl_email_open_subject', $this->default_open_subject(), $booking );
+		$body    = $this->compose_body( 'open', $this->default_open_body(), $booking );
+		$message = $this->wrap_email( __( 'Overview of unpaid bookings', 'wp-booking-simple' ), $body );
+
+		return $this->send_with_files( 'open', $booking, $person['email'], $subject, $message, array() );
+	}
+
+	/**
+	 * The unpaid bookings of one person as a single stand-in booking, so the
+	 * templates, tags and payment details work as in every other email.
+	 *
+	 * @param array $person Entry of WP_Booking_Simple_Stats::open_by_email().
+	 * @param int   $year   Year.
+	 * @return object
+	 */
+	private function open_booking( $person, $year ) {
+		$last    = end( $person['rows'] );
+		$booking = clone $last['booking'];
+		$list    = $this->render_open_bookings( $person );
+		$total   = number_format( $person['open'], 2 ) . ' ' . get_option( 'wpbsl_currency', 'CHF' );
+
+		$booking->id                = 0;
+		$booking->booking_token     = '';
+		$booking->status            = 'confirmed';
+		$booking->payment_status    = 'unpaid';
+		$booking->total_price       = $person['open'];
+		$booking->amount_paid       = 0;
+		/* translators: 1: year, 2: guest name */
+		$booking->payment_reference = trim( sprintf( __( 'Bookings %1$d %2$s', 'wp-booking-simple' ), $year, $person['name'] ) );
+		$booking->merge_vars        = array(
+			'{guest_name}'      => esc_html( $person['name'] ),
+			'{first_name}'      => esc_html( $person['first_name'] ),
+			'{year}'            => (int) $year,
+			'{open_bookings}'   => $list,
+			'{open_total}'      => esc_html( $total ),
+			'{booking_details}' => $list,
+			'{manage_url}'      => '',
+			'{manage_link}'     => '',
+		);
+
+		return $booking;
+	}
+
+	/**
+	 * The {open_bookings} list: stay, guests and open amount of each booking,
+	 * and the total.
+	 *
+	 * @param array $person Entry of WP_Booking_Simple_Stats::open_by_email().
+	 * @return string
+	 */
+	private function render_open_bookings( $person ) {
+		$color = $this->brand_color();
+		$cur   = ' ' . get_option( 'wpbsl_currency', 'CHF' );
+		$font  = 'font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#222222;';
+		$small = '<br /><span style="font-size:13px;color:#666666;">';
+		$rows  = '';
+
+		foreach ( $person['rows'] as $row ) {
+			$b      = $row['booking'];
+			/* translators: date format of short dates in lists */
+			$format = __( 'Y-m-d', 'wp-booking-simple' );
+			$stay   = esc_html( date_i18n( $format, strtotime( $b->check_in ) ) . ' – ' . date_i18n( $format, strtotime( $b->check_out ) ) );
+			if ( ! $this->preview && ! empty( $b->booking_token ) ) {
+				$stay = '<a href="' . esc_url( $this->get_manage_url( $b->booking_token ) ) . '" style="color:' . esc_attr( $color ) . ';">' . $stay . '</a>';
+			}
+			$info = WP_Booking_Simple_Helpers::guests_label( $b );
+			if ( ! $row['over'] ) {
+				$info .= ' · ' . __( 'Stay not over yet', 'wp-booking-simple' );
+			}
+			$paid = '';
+			if ( $row['received'] > 0 ) {
+				/* translators: 1: amount already paid, 2: full price */
+				$paid = $small . esc_html( sprintf( __( '%1$s of %2$s paid', 'wp-booking-simple' ), number_format( $row['received'], 2 ), number_format( $row['expected'], 2 ) ) ) . '</span>';
+			}
+			$rows .= '<tr><td style="padding:8px 12px 8px 0;border-bottom:1px solid #e4dfd8;vertical-align:top;' . $font . '">' . $stay . $small . esc_html( $info ) . '</span></td><td align="right" style="padding:8px 0;border-bottom:1px solid #e4dfd8;vertical-align:top;white-space:nowrap;' . $font . '">' . esc_html( number_format( $row['open'], 2 ) . $cur ) . $paid . '</td></tr>';
+		}
+		$rows .= '<tr><td style="padding:10px 12px 0 0;font-weight:bold;' . $font . '">' . esc_html__( 'Total', 'wp-booking-simple' ) . '</td><td align="right" style="padding:10px 0 0;font-weight:bold;white-space:nowrap;' . $font . '">' . esc_html( number_format( $person['open'], 2 ) . $cur ) . '</td></tr>';
+
+		return '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0;background-color:#f7f5f2;border-left:4px solid ' . esc_attr( $color ) . ';border-radius:4px;"><tr><td style="padding:12px 18px 16px;"><table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">' . $rows . '</table></td></tr></table>';
+	}
 
 	/**
 	 * Run a sender in the site's language, so a guest gets German mail on a
@@ -1396,7 +1599,7 @@ class WP_Booking_Simple_Email {
 	 *
 	 * @return mixed
 	 */
-	public function send_booking_confirmation( $booking ) {
+	public function send_booking_confirmation( $booking, $by_hand = false ) {
 		return $this->in_site_locale( array( $this, 'do_send_booking_confirmation' ), func_get_args() );
 	}
 
@@ -1452,5 +1655,14 @@ class WP_Booking_Simple_Email {
 	 */
 	public function send_nights_notice( $booking, $before ) {
 		return $this->in_site_locale( array( $this, 'do_send_nights_notice' ), func_get_args() );
+	}
+
+	/**
+	 * Public entry, written in the site language (see in_site_locale()).
+	 *
+	 * @return mixed
+	 */
+	public function send_open_overview( $person, $year ) {
+		return $this->in_site_locale( array( $this, 'do_send_open_overview' ), func_get_args() );
 	}
 }

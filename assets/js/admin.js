@@ -21,14 +21,14 @@
 		$('.wpbs-set-status').on('click', handleStatusChange);
 
 		// Booking edit modal
-		$(document).on('click', '.wpbs-modal-close, .wpbs-modal-backdrop', closeModal);
+		$(document).on('click', '.wpbsl-modal-close, .wpbsl-modal-backdrop', closeModal);
 		$(document).on('keydown', function(e) {
 			if (e.key === 'Escape') { closeModal(); }
 		});
 		$('#wpbs-recalc-price').on('click', recalcPrice);
 		$('#wpbs-edit-form').on('submit', saveBooking);
 		$('#wpbs-send-reminder').on('click', sendReminder);
-		$('.wpbs-add-booking').on('click', function(e) { e.preventDefault(); openNewBooking(); });
+		$('.wpbsl-add-booking').on('click', function(e) { e.preventDefault(); openNewBooking(); });
 		$('#wpbs-bulk-form').on('submit', checkBulk);
 		initChildGroups();
 
@@ -267,7 +267,7 @@
 	 * Open the booking view/edit modal and populate it.
 	 */
 	function viewBookingDetails(bookingId) {
-		const $modal = $('#wpbs-modal');
+		const $modal = $('#wpbsl-modal');
 		if (!$modal.length) {
 			return;
 		}
@@ -337,13 +337,13 @@
 		$('.wpbs-only-new').toggle(isNew);
 		$('.wpbs-only-edit').toggle(!isNew);
 		$('#wpbs-f-create').val(isNew ? '1' : '');
-		$('#wpbs-modal-kind').text(isNew ? wpbsAdmin.i18n.newBooking : wpbsAdmin.i18n.booking);
+		$('#wpbsl-modal-kind').text(isNew ? wpbsAdmin.i18n.newBooking : wpbsAdmin.i18n.booking);
 		$('#wpbs-edit-msg').text('');
 	}
 
 	function openNewBooking(checkIn, checkOut) {
 		populateModal({ id: '', adults: 1, kids: 0, status: wpbsAdmin.newStatus, payment_status: 'unpaid', total_price: '0.00', amount_paid: '0.00', check_in: checkIn || '', check_out: checkOut || '' });
-		$('#wpbs-modal-id').text('');
+		$('#wpbsl-modal-id').text('');
 		$('input[name="notify_guest"]').prop('checked', false);
 		setMode(true);
 		openModal();
@@ -352,7 +352,7 @@
 
 	function populateModal(b) {
 		setMode(false);
-		$('#wpbs-modal-id').text('#' + b.id);
+		$('#wpbsl-modal-id').text('#' + b.id);
 		['id','first_name','last_name','email','phone','check_in','check_out','adults',
 		 'total_price','status','payment_status','payment_method','amount_paid','paid_on','notes'].forEach(function(f) {
 			setVal(f, b[f]);
@@ -473,11 +473,11 @@
 	}
 
 	function openModal() {
-		$('#wpbs-modal').css('display', 'block').attr('aria-hidden', 'false');
+		$('#wpbsl-modal').css('display', 'block').attr('aria-hidden', 'false');
 	}
 
 	function closeModal() {
-		$('#wpbs-modal').css('display', 'none').attr('aria-hidden', 'true');
+		$('#wpbsl-modal').css('display', 'none').attr('aria-hidden', 'true');
 	}
 
 	function recalcPrice() {
@@ -631,6 +631,32 @@
 		}).fail(function() {
 			out.style.color = '#b32d2e';
 			out.textContent = i18n.requestFailed;
+		}).always(function() {
+			btn.disabled = false;
+		});
+	});
+
+	/**
+	 * Dashboard: email one person the overview of their unpaid bookings.
+	 */
+	$(document).on('click', '.wpbs-send-open', function() {
+		var btn = this;
+		var out = btn.parentNode.querySelector('[role="status"]');
+		if (!window.confirm(btn.getAttribute('data-ask'))) { return; }
+		btn.disabled = true;
+		out.style.color = '';
+		out.textContent = wpbsAdmin.i18n.sending;
+		$.post(wpbsAdmin.ajaxUrl, {
+			action: 'wpbsl_send_open_overview',
+			nonce: wpbsAdmin.nonce,
+			email: btn.getAttribute('data-email'),
+			year: btn.getAttribute('data-year')
+		}).done(function(res) {
+			out.style.color = res.success ? '#0a7d28' : '#b32d2e';
+			out.textContent = (res.data && res.data.message) || wpbsAdmin.i18n.genericError;
+		}).fail(function() {
+			out.style.color = '#b32d2e';
+			out.textContent = wpbsAdmin.i18n.requestFailed;
 		}).always(function() {
 			btn.disabled = false;
 		});

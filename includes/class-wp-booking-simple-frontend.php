@@ -132,6 +132,8 @@ class WP_Booking_Simple_Frontend {
 					'calculating'   => __( 'Calculating price...', 'wp-booking-simple' ),
 					'submitting'    => __( 'Submitting...', 'wp-booking-simple' ),
 					'submittedNote' => __( 'A confirmation email with a link to manage your booking is on its way. If you don\'t see it shortly, please check your spam folder.', 'wp-booking-simple' ),
+					'keepLink'      => __( 'Please keep this link: with it you can view, change or cancel your booking.', 'wp-booking-simple' ),
+					'openBooking'   => __( 'Open my booking', 'wp-booking-simple' ),
 					'bookAnother'   => __( 'Book another stay', 'wp-booking-simple' ),
 					'payTitle'      => __( 'Pay now', 'wp-booking-simple' ),
 					'payIntro'      => __( 'Scan the QR code with TWINT or your banking app to pay.', 'wp-booking-simple' ),
@@ -663,15 +665,15 @@ class WP_Booking_Simple_Frontend {
 			<div id="<?php echo esc_attr( $cal_id ); ?>" class="wpbs-calendar-shortcode" data-months="<?php echo esc_attr( $months ); ?>" data-first-day="<?php echo esc_attr( $first_day ); ?>" data-navigation="<?php echo self::is_off( $atts['navigation'] ) ? '0' : '1'; ?>" data-dropdown="<?php echo $dropdown ? '1' : '0'; ?>" data-history="<?php echo esc_attr( $history ); ?>"></div>
 			<?php if ( $show_legend ) : ?>
 			<div class="wpbs-calendar-legend">
-				<span class="wpbs-legend-item">
+				<span class="wpbsl-legend-item">
 					<span class="wpbs-legend-available"></span>
 					<?php esc_html_e( 'Available', 'wp-booking-simple' ); ?>
 				</span>
-				<span class="wpbs-legend-item">
+				<span class="wpbsl-legend-item">
 					<span class="wpbs-legend-half"></span>
 					<?php esc_html_e( 'Arrival or departure day', 'wp-booking-simple' ); ?>
 				</span>
-				<span class="wpbs-legend-item">
+				<span class="wpbsl-legend-item">
 					<span class="wpbs-legend-booked"></span>
 					<?php esc_html_e( 'Booked', 'wp-booking-simple' ); ?>
 				</span>
