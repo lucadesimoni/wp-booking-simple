@@ -43,6 +43,21 @@
 		);
 	}
 
+	/** A switch for one boolean attribute. */
+	function toggle(props, attr, label) {
+		return el(components.ToggleControl, {
+			__nextHasNoMarginBottom: true,
+			key: attr,
+			label: label,
+			checked: props.attributes[attr] !== false,
+			onChange: function (value) {
+				var update = {};
+				update[attr] = !!value;
+				props.setAttributes(update);
+			}
+		});
+	}
+
 	/**
 	 * Build an edit() with a "title" text control, optional colour pickers
 	 * (fed by the theme palette, e.g. Astra's global colours) and a preview.
@@ -72,7 +87,10 @@
 						onChange: function (value) {
 							setAttributes({ title: value });
 						}
-					})
+					}),
+					toggle(props, 'showTitle', __('Show title', 'wp-booking-simple')),
+					attributes.showNavigation === undefined ? null
+						: toggle(props, 'showNavigation', __('Show month and arrows', 'wp-booking-simple'))
 				)
 			];
 
@@ -108,7 +126,7 @@
 					// wrapper; sending them as well would apply them twice.
 					skipBlockSupportAttributes: true
 				}))
-				: preview(icon, attributes.title, previewText);
+				: preview(icon, attributes.showTitle === false ? '' : attributes.title, previewText);
 
 			return el(
 				'div',
@@ -127,6 +145,8 @@
 		keywords: [__('booking', 'wp-booking-simple'), __('calendar', 'wp-booking-simple'), __('availability', 'wp-booking-simple')],
 		attributes: {
 			title: { type: 'string', default: __('Booking Calendar', 'wp-booking-simple') },
+			showTitle: { type: 'boolean', default: true },
+			showNavigation: { type: 'boolean', default: true },
 			accentColor: { type: 'string', default: '' },
 			bookedColor: { type: 'string', default: '' }
 		},
@@ -154,6 +174,7 @@
 		keywords: [__('booking', 'wp-booking-simple'), __('reservation', 'wp-booking-simple'), __('form', 'wp-booking-simple')],
 		attributes: {
 			title: { type: 'string', default: __('Book Your Stay', 'wp-booking-simple') },
+			showTitle: { type: 'boolean', default: true },
 			accentColor: { type: 'string', default: '' },
 			buttonBg: { type: 'string', default: '' },
 			buttonColor: { type: 'string', default: '' },

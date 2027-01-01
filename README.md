@@ -79,6 +79,7 @@ category and render the same calendar as the block.
 ```
 [wp_booking_form_simple title="Book your stay"]
 [wp_booking_calendar_simple months="2" legend_position="side" dropdown="yes"]
+[wp_booking_calendar_simple title="no" navigation="no"]
 [wp_booking_manage_simple]
 ```
 

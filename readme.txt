@@ -4,7 +4,7 @@ Tags: booking, calendar, reservation, booking-system
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 1.34.0
+Stable tag: 1.34.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -151,6 +151,13 @@ your site:
   configure under Settings > Email. The SMTP password is stored encrypted.
 
 == Changelog ==
+
+= 1.34.1 =
+* New - Stays run from the afternoon of arrival to the morning of departure, and the calendars show it: arrival and departure days are half coloured.
+* Fixed - The form's date picker now offers the day on which the next guests arrive as a departure day.
+* New - The title of the calendar and the booking form can be hidden, and so can the calendar's month bar: switches in the blocks, or title="no" and navigation="no" in the shortcodes.
+* Improved - The calendar shows only the days and weeks of its month, and today is coloured like any other day when it is booked.
+* Improved - With "Theme colors" the public calendar and form also follow Astra's background, text and border tones, not only its brand colour. Free days are plain again (the theme's background) instead of green. The admin keeps its own colours.
 
 = 1.34.0 =
 * New - Age groups for kids: set up as many as you need (up to eight) under Settings > General, each with its own name, price per night (0 = free), default number and whether it needs a bed. The booking form, guests per night, admin editor, emails, dashboard and export follow. Without groups everything stays as it was.

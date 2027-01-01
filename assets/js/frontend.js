@@ -162,6 +162,13 @@
 		const earliestCheckIn = addDays(new Date(), minAdvanceDays);
 		const latestCheckIn = maxAdvanceDays > 0 ? addDays(new Date(), maxAdvanceDays) : undefined;
 
+		// Show half days in the pickers, like in the calendar.
+		const markHalves = function(selectedDates, dateStr, instance, dayElem) {
+			const halves = bookedHalves(dayElem.dateObj);
+			dayElem.classList.toggle('wpbs-am-booked', halves.am);
+			dayElem.classList.toggle('wpbs-pm-booked', halves.pm);
+		};
+
 		// Tag our pickers so the plugin's styles never restyle another
 		// plugin's flatpickr calendars (they are appended to <body>).
 		const markCalendar = function(selectedDates, dateStr, instance) {
@@ -174,16 +181,22 @@
 			maxDate: latestCheckIn,
 			dateFormat: 'Y-m-d',
 			disable: unavailableDates,
+			onDayCreate: markHalves,
 			onChange: function(selectedDates) {
 				if (selectedDates.length) {
 					const checkIn = selectedDates[0];
 					// Check-out must be at least the minimum number of nights later.
 					checkOutPicker.set('minDate', addDays(checkIn, minNights));
+					let last;
 					if (maxNights > 0) {
-						checkOutPicker.set('maxDate', addDays(checkIn, maxNights));
+						last = addDays(checkIn, maxNights);
 					} else if (latestCheckIn) {
-						checkOutPicker.set('maxDate', addDays(latestCheckIn, 1));
+						last = addDays(latestCheckIn, 1);
 					}
+					// The next guests' day of arrival is the last possible departure.
+					const next = unavailableDates.filter(function(d) { return d >= toYmd(checkIn); }).sort()[0];
+					if (next && (!last || next < toYmd(last))) { last = next; }
+					checkOutPicker.set('maxDate', last);
 					handleDateChange();
 				}
 			}
@@ -194,7 +207,9 @@
 			minDate: addDays(earliestCheckIn, minNights),
 			maxDate: latestCheckIn ? addDays(latestCheckIn, 1) : undefined,
 			dateFormat: 'Y-m-d',
-			disable: unavailableDates,
+			// Leaving in the morning only needs the night before to be free.
+			disable: [function(date) { return bookedHalves(date).am; }],
+			onDayCreate: markHalves,
 			onChange: function() {
 				handleDateChange();
 			}
@@ -316,6 +331,21 @@
 		return (wpbsFrontend && wpbsFrontend.unavailableDates) || [];
 	}
 
+	/** Date → Y-m-d in the visitor's time zone. */
+	function toYmd(d) {
+		return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+	}
+
+	/**
+	 * Which halves of a day are taken. A booked night starts in the afternoon
+	 * of its date and ends in the morning of the next one.
+	 */
+	function bookedHalves(date) {
+		const nights = getUnavailableDates();
+		const before = new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1);
+		return { am: nights.indexOf(toYmd(before)) !== -1, pm: nights.indexOf(toYmd(date)) !== -1 };
+	}
+
 	/**
 	 * Turn the availability calendar into an interactive date selector:
 	 * click a check-in day, then a check-out day, and the stay is highlighted
@@ -341,11 +371,9 @@
 		const unavailableDates = getUnavailableDates();
 		const cfg = (wpbsFrontend && wpbsFrontend.config) || {};
 		const minNights = parseInt(cfg.minNights, 10) || 1;
-		const todayStr = new Date().toISOString().split('T')[0];
-
-		const ymd = function(d) {
-			return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-		};
+		const ymd = toYmd;
+		// The visitor's own date, not UTC (which is yesterday just after midnight).
+		const todayStr = ymd(new Date());
 		const addDays = function(str, n) {
 			const d = new Date(str + 'T00:00:00');
 			d.setDate(d.getDate() + n);
@@ -371,7 +399,9 @@
 			const co = (document.getElementById('wpbs-check-out') || {}).value || '';
 			calendarEl.querySelectorAll('.fc-daygrid-day').forEach(function(cell) {
 				const d = cell.getAttribute('data-date');
-				cell.classList.toggle('wpbs-selected-range', !!(ci && co && d >= ci && d <= co));
+				cell.classList.toggle('wpbs-selected-range', !!(ci && co && d > ci && d < co));
+				cell.classList.toggle('wpbs-selected-in', !!(ci && d === ci));
+				cell.classList.toggle('wpbs-selected-out', !!(co && d === co));
 				cell.classList.toggle('wpbs-selected-edge', !!(d === ci || (co && d === co)));
 			});
 		};
@@ -395,7 +425,10 @@
 			validRange: validRange,
 			firstDay: isNaN(firstDay) ? 1 : firstDay,
 			titleFormat: { month: window.innerWidth < 600 ? 'short' : 'long', year: 'numeric' },
-			headerToolbar: { left: 'prev', center: 'title', right: 'next' },
+			headerToolbar: calendarEl.dataset.navigation === '0' ? false : { left: 'prev', center: 'title', right: 'next' },
+			// Only the days of the month itself, and only the weeks it has.
+			fixedWeekCount: false,
+			showNonCurrentDates: false,
 			height: 'auto',
 			events: function(fetchInfo, successCallback, failureCallback) {
 				ajaxWithNonce({
@@ -419,7 +452,10 @@
 			dayCellClassNames: function(arg) {
 				const dateStr = ymd(arg.date);
 				const classes = [];
-				if (unavailableDates.indexOf(dateStr) !== -1) { classes.push('wpbs-unavailable-date'); }
+				const halves = bookedHalves(arg.date);
+				if (halves.am) { classes.push('wpbs-am-booked'); }
+				if (halves.pm) { classes.push('wpbs-pm-booked'); }
+				if (halves.am && halves.pm) { classes.push('wpbs-unavailable-date'); }
 				if (dateStr < todayStr) { classes.push('wpbs-past-date'); }
 				return classes;
 			},
@@ -427,11 +463,16 @@
 				if (!arg.el) { return; }
 				const dateStr = ymd(arg.date);
 				const i18n = (wpbsFrontend && wpbsFrontend.i18n) || {};
+				const halves = bookedHalves(arg.date);
 				let tip;
 				if (dateStr < todayStr) {
 					tip = i18n.tipPast;
-				} else if (unavailableDates.indexOf(dateStr) !== -1) {
+				} else if (halves.am && halves.pm) {
 					tip = i18n.tipBooked;
+				} else if (halves.am) {
+					tip = i18n.tipArrival;
+				} else if (halves.pm) {
+					tip = i18n.tipDeparture;
 				} else {
 					tip = i18n.tipAvailable;
 				}
@@ -439,10 +480,13 @@
 			},
 			dateClick: function(info) {
 				const dateStr = info.dateStr;
-				if (dateStr < todayStr || unavailableDates.indexOf(dateStr) !== -1) { return; }
-
 				const ci = (document.getElementById('wpbs-check-in') || {}).value || '';
 				const co = (document.getElementById('wpbs-check-out') || {}).value || '';
+				if (dateStr < todayStr) { return; }
+
+				// Taken from the afternoon on: fine to leave, but not to arrive.
+				if (unavailableDates.indexOf(dateStr) !== -1
+					&& (!ci || co || rangeHasBooked(ci, dateStr) || dateStr < addDays(ci, minNights))) { return; }
 
 				if (!ci || (ci && co) || dateStr <= ci) {
 					// Begin a new selection.

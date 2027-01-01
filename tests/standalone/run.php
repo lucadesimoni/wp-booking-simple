@@ -592,6 +592,7 @@ if ( ! function_exists( 'astra_get_option' ) ) {
 }
 $scheme = WP_Booking_Simple_Theme::scheme_css();
 check( false !== strpos( $scheme, '--wpbs-button-radius:20px 20px 20px 20px' ), 'Astra button radius is used' );
+check( false !== strpos( $scheme, '--wpbs-surface:var(--ast-global-color-4' ), 'the calendar background follows Astra' );
 check( false !== strpos( $scheme, '--wpbs-button-bg:var(--ast-global-color-1)' ), 'Astra button colour is used' );
 check( false === strpos( $scheme, 'nope' ), 'invalid Astra colour is ignored' );
 check( false !== strpos( $scheme, "--wpbs-heading-font:'Lora', serif" ), 'Astra heading font is used' );
@@ -967,6 +968,17 @@ foreach ( glob( $plugin_dir . '/includes/class-*.php' ) as $file ) {
 	$missing = array_filter( array_unique( $used[1] ), function ( $m ) use ( $class ) { return ! method_exists( $class[1], $m ); } );
 	check_equals( array(), array_values( $missing ), $class[1] . ': every callback is a real method' );
 }
+
+echo "\nHidden headers\n";
+foreach ( array( '', 'no', 'No', '0', 'false' ) as $v ) {
+	check( WP_Booking_Simple_Frontend::is_off( $v ), "'{$v}' hides the header" );
+}
+check( ! WP_Booking_Simple_Frontend::is_off( 'Notes' ), 'a real title stays' );
+
+echo "\nHalf days\n";
+$front_js = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/frontend.js' );
+check( false !== strpos( $front_js, 'disable: [function(date) { return bookedHalves(date).am; }]' ), 'the next arrival day can be chosen as departure' );
+check( false === strpos( $front_js, 'toISOString' ), "today is the visitor's date, not UTC" );
 
 /* --------------------------------------------------------------------------
  * Summary.
