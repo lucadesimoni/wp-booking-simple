@@ -1,5 +1,8 @@
 *** WP Booking Simple Changelog ***
 
+2027.01.01 - version 1.36.5
+ * Improved - The calendar tooltip uses the colors and look of the calendar and your theme.
+
 2027.01.01 - version 1.36.4
  * New - Tooltip for booked days with your own text and placeholders, e.g. who is staying and for how long (Settings > Form). Empty by default.
  * New - Calendar hints also appear when you tap a day, in the date fields too, and say when a date is too soon to book online.
