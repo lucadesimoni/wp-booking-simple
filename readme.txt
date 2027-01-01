@@ -4,7 +4,7 @@ Tags: booking, calendar, reservation, booking-system
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 1.36.5
+Stable tag: 1.36.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -151,6 +151,10 @@ your site:
   configure under Settings > Email. The SMTP password is stored encrypted.
 
 == Changelog ==
+
+= 1.36.6 =
+* Improved - With "Theme colors", form fields and button text follow Astra too (background, border, corners, size and weight).
+* Improved - The date picker uses the site's colors and heading font instead of its own greys.
 
 = 1.36.5 =
 * Improved - The calendar tooltip uses the colors and look of the calendar and your theme.
