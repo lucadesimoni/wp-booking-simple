@@ -300,8 +300,8 @@
 }
 
 .wpbs-booking-form-wrapper .wpbs-submit-button:disabled {
-	background: #c9c9c9;
-	color: #ffffff;
+	background: color-mix(in srgb, var(--wpbs-text) 28%, var(--wpbs-surface));
+	color: var(--wpbs-button-color);
 	cursor: not-allowed;
 }
 
@@ -579,8 +579,8 @@
 }
 
 .wpbs-legend-available { background: var(--wpbs-surface); border: 1px solid var(--wpbs-border-strong); }
-.wpbs-legend-booked { background: var(--wpbs-booked-tint, color-mix(in srgb, var(--wpbs-booked) 18%, #ffffff)); border: 1px solid color-mix(in srgb, var(--wpbs-booked) 45%, #ffffff); }
-.wpbs-legend-half { background: linear-gradient(to bottom right, var(--wpbs-surface) 50%, var(--wpbs-booked-tint, color-mix(in srgb, var(--wpbs-booked) 18%, #ffffff)) 50%); border: 1px solid color-mix(in srgb, var(--wpbs-booked) 45%, #ffffff); }
+.wpbs-legend-booked { background: var(--wpbs-booked-tint, color-mix(in srgb, var(--wpbs-booked) 18%, var(--wpbs-surface))); border: 1px solid color-mix(in srgb, var(--wpbs-booked) 45%, var(--wpbs-surface)); }
+.wpbs-legend-half { background: linear-gradient(to bottom right, var(--wpbs-surface) 50%, var(--wpbs-booked-tint, color-mix(in srgb, var(--wpbs-booked) 18%, var(--wpbs-surface))) 50%); border: 1px solid color-mix(in srgb, var(--wpbs-booked) 45%, var(--wpbs-surface)); }
 
 @media (min-width: 782px) {
 	.wpbs-legend-side {
@@ -608,7 +608,7 @@
 
 .wpbs-calendar-shortcode .fc-toolbar-title {
 	font-size: 1.1em;
-	font-weight: 600;
+	font-weight: var(--wpbs-title-weight);
 	color: var(--wpbs-heading-color);
 }
 
@@ -660,7 +660,8 @@
 .wpbs-calendar-shortcode .fc-multimonth-title {
 	padding: 6px 0 10px;
 	font-size: 1em;
-	font-weight: 600;
+	font-family: var(--wpbs-heading-font);
+	font-weight: var(--wpbs-title-weight);
 	color: var(--wpbs-heading-color);
 }
 
@@ -741,7 +742,7 @@
 .wpbs-calendar-shortcode .wpbs-selected-in { --wpbs-pm: var(--wpbs-selected); }
 .wpbs-calendar-shortcode .wpbs-selected-out { --wpbs-am: var(--wpbs-selected); }
 
-.wpbs-calendar-shortcode .wpbs-selected-range .fc-daygrid-day-number { color: #ffffff !important; }
+.wpbs-calendar-shortcode .wpbs-selected-range .fc-daygrid-day-number { color: var(--wpbs-button-color) !important; }
 
 /* The number sits on the diagonal, so it gets a plain background. */
 .wpbs-calendar-shortcode .wpbs-selected-edge .fc-daygrid-day-number {
@@ -805,6 +806,30 @@
 	border-color: color-mix(in srgb, var(--wpbs-primary) 10%, transparent);
 	box-shadow: -5px 0 0 color-mix(in srgb, var(--wpbs-primary) 10%, transparent), 5px 0 0 color-mix(in srgb, var(--wpbs-primary) 10%, transparent);
 }
+
+/* The library's own greys and thin month name give way to the site's look. */
+.wpbs-flatpickr.flatpickr-calendar { background: var(--wpbs-surface); color: var(--wpbs-text); }
+.wpbs-flatpickr .flatpickr-months .flatpickr-month,
+.wpbs-flatpickr .flatpickr-current-month .flatpickr-monthDropdown-months,
+.wpbs-flatpickr .flatpickr-current-month input.cur-year {
+	color: var(--wpbs-heading-color);
+	font-family: var(--wpbs-heading-font);
+	font-weight: var(--wpbs-title-weight);
+}
+.wpbs-flatpickr .flatpickr-current-month { font-size: 115%; }
+.wpbs-flatpickr .flatpickr-months .flatpickr-prev-month,
+.wpbs-flatpickr .flatpickr-months .flatpickr-next-month { color: var(--wpbs-text); fill: var(--wpbs-text); }
+.wpbs-flatpickr .flatpickr-months .flatpickr-prev-month:hover svg,
+.wpbs-flatpickr .flatpickr-months .flatpickr-next-month:hover svg { fill: var(--wpbs-primary); }
+.wpbs-flatpickr span.flatpickr-weekday { color: var(--wpbs-muted); font-weight: 600; }
+.wpbs-flatpickr .flatpickr-day { color: var(--wpbs-text); }
+.wpbs-flatpickr .flatpickr-day.flatpickr-disabled { color: color-mix(in srgb, var(--wpbs-text) 32%, var(--wpbs-surface)); }
+.wpbs-flatpickr .flatpickr-day.today { border-color: var(--wpbs-primary); }
+.wpbs-flatpickr .flatpickr-day:not(.flatpickr-disabled):not(.selected):hover {
+	background-color: color-mix(in srgb, var(--wpbs-primary) 7%, transparent);
+	border-color: transparent;
+}
+.wpbs-flatpickr .flatpickr-day.selected { color: var(--wpbs-button-color); }
 
 /* Days fill their column, so a booked stay is one band instead of circles. */
 .wpbs-flatpickr .flatpickr-day {

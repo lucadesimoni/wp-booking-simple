@@ -234,6 +234,7 @@ class WP_Booking_Simple_Theme {
 			'--wpbs-surface-alt'     => 'var(--ast-global-color-5, #f7f7f7)',
 			'--wpbs-muted'           => 'color-mix(in srgb, var(--wpbs-text) 78%, var(--wpbs-surface))',
 			'--wpbs-border'          => 'color-mix(in srgb, var(--wpbs-text) 14%, var(--wpbs-surface))',
+			'--wpbs-border-strong'   => 'color-mix(in srgb, var(--wpbs-text) 50%, var(--wpbs-surface))',
 			'--wpbs-field-bg'        => 'var(--ast-comment-inputs-background, var(--wpbs-surface))',
 			'--wpbs-field-border'    => 'var(--ast-border-color, var(--wpbs-border-strong))',
 			// Status colours from the same palette: calm for "fine", brand for "to do".
