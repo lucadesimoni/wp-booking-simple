@@ -69,6 +69,7 @@ class WP_Booking_Simple_Abilities {
 			'wpbsl_show_notes'               => 'bool',
 			'wpbsl_color_scheme'             => 'text',
 			'wpbsl_form_of_address'          => 'form_of_address',
+			'wpbsl_tooltip'                  => 'textarea',
 			'wpbsl_email_from'               => 'email',
 			'wpbsl_email_from_name'          => 'text',
 			'wpbsl_admin_notification_email' => 'email',

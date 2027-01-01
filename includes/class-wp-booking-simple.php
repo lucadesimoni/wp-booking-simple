@@ -214,6 +214,7 @@ class WP_Booking_Simple {
 			// Appearance: the plugin's own palette, or the theme's.
 			'wpbsl_color_scheme'             => 'plugin',
 			'wpbsl_form_of_address'          => '',
+			'wpbsl_tooltip'                  => '',
 			// Email delivery (SMTP).
 			'wpbsl_smtp_enabled'             => 0,
 			'wpbsl_smtp_host'                => '',

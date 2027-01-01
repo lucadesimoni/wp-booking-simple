@@ -1060,6 +1060,59 @@ class WP_Booking_Simple_Helpers {
 	}
 
 	/**
+	 * What the calendar tooltip may show. Contact details, notes and payments
+	 * are left out on purpose: the calendar is public.
+	 *
+	 * @param object|null $booking Booking, or null for just the names.
+	 * @return array Placeholder => plain text.
+	 */
+	public static function tooltip_vars( $booking = null ) {
+		$names = array( '{first_name}', '{last_name}', '{owner}', '{check_in}', '{check_out}', '{nights}', '{guests}', '{visitors_welcome}' );
+		if ( ! $booking ) {
+			return array_fill_keys( $names, '' );
+		}
+		$nights = self::calculate_nights( $booking->check_in, $booking->check_out );
+		$short  = __( 'D, M j', 'wp-booking-simple' );
+
+		return array_combine(
+			$names,
+			array(
+				(string) $booking->first_name,
+				(string) $booking->last_name,
+				isset( $booking->owner ) ? (string) $booking->owner : '',
+				date_i18n( $short, strtotime( $booking->check_in ) ),
+				date_i18n( $short, strtotime( $booking->check_out ) ),
+				/* translators: %d: number of nights */
+				sprintf( _n( '%d night', '%d nights', $nights, 'wp-booking-simple' ), $nights ),
+				self::guests_label( $booking ),
+				empty( $booking->visitors_welcome ) ? __( 'No', 'wp-booking-simple' ) : __( 'Yes', 'wp-booking-simple' ),
+			)
+		);
+	}
+
+	/**
+	 * The tooltip text of a booking. Lines and brackets without a value go.
+	 *
+	 * @param string $template Text with placeholders.
+	 * @param object $booking  Booking.
+	 * @return string Plain text.
+	 */
+	public static function tooltip_text( $template, $booking ) {
+		$vars  = self::tooltip_vars( $booking );
+		$lines = array();
+		foreach ( preg_split( '/\R/', (string) $template ) as $line ) {
+			preg_match_all( '/\{[a-z_]+\}/', $line, $used );
+			$values = array_intersect_key( $vars, array_flip( $used[0] ) );
+			if ( $values && '' === implode( '', $values ) ) {
+				continue;
+			}
+			$line    = str_replace( array( '()', '[]' ), '', strtr( $line, $vars ) );
+			$lines[] = trim( preg_replace( '/^[\s:,·–-]+|[\s:,·–-]+$/u', '', $line ) );
+		}
+		return implode( "\n", array_filter( $lines, 'strlen' ) );
+	}
+
+	/**
 	 * Parse a configured owners list (newline or comma separated) into a
 	 * clean, de-duplicated array of names.
 	 *

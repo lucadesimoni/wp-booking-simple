@@ -33,6 +33,9 @@ DOMAIN = "wp-booking-simple"
 from informal import INFORMAL  # noqa: E402
 
 NEW_TRANSLATIONS = {
+    'Calendar tooltip for booked days': 'Kalender-Tooltip für belegte Tage',
+    'Shown when a visitor points at or taps a booked day. Everyone who can open the calendar page sees it. Leave empty to show only "Already booked".': 'Erscheint, wenn jemand auf einen belegten Tag zeigt oder tippt. Sichtbar für alle, die die Kalenderseite öffnen können. Leer lassen, um nur «Bereits gebucht» anzuzeigen.',
+    'Too short notice to book online: please contact us': 'Zu kurzfristig für die Online-Buchung: Bitte kontaktieren Sie uns',
     'New bookings': 'Neue Buchungen',
     'No new bookings': 'Keine neuen Buchungen',
     'Request': 'Anfrage',

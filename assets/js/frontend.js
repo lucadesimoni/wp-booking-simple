@@ -52,6 +52,7 @@
 		safely(initDatePicker);
 		safely(initAvailabilityCalendar);
 		safely(initQrPayment);
+		safely(initTips);
 	}
 
 	window.wpbsInit = init;
@@ -172,6 +173,10 @@
 			const halves = bookedHalves(dayElem.dateObj);
 			dayElem.classList.toggle('wpbs-am-booked', halves.am);
 			dayElem.classList.toggle('wpbs-pm-booked', halves.pm);
+			dayElem.classList.toggle('wpbs-unavailable-date', halves.am && halves.pm);
+			const soon = instance.element === checkInInput && dayElem.classList.contains('flatpickr-disabled');
+			const tip = halves.am || halves.pm || soon ? dayTip(dayElem.dateObj) : null;
+			if (tip) { setTip(dayElem, tip); }
 		};
 
 		// Tag our pickers so the plugin's styles never restyle another
@@ -349,6 +354,66 @@
 		return { am: nights.indexOf(toYmd(before)) !== -1, pm: nights.indexOf(toYmd(date)) !== -1 };
 	}
 
+	/** What a day means for the guest: [text, whether it is just a free day]. */
+	function dayTip(date) {
+		const i18n = wpbsFrontend.i18n || {};
+		const halves = bookedHalves(date);
+		const day = toYmd(date);
+		const now = new Date();
+		const today = toYmd(now);
+		const first = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (parseInt((wpbsFrontend.config || {}).minAdvanceDays, 10) || 0));
+
+		// Who is staying, if the site shows that; on a change-over day both.
+		const who = (wpbsFrontend.stays || []).filter(function(s) {
+			return s[2] && s[0] <= day && day <= s[1];
+		}).sort(function(a, b) { return a[0] < b[0] ? -1 : 1; }).map(function(s) { return s[2]; });
+		const withWho = function(text) { return [who.concat(text).join('\n\n')]; };
+
+		if (day < today) { return who.length ? withWho([]) : [i18n.tipPast]; }
+		if (halves.am && halves.pm) { return who.length ? withWho([]) : [i18n.tipBooked]; }
+		if (halves.pm) { return withWho(i18n.tipDeparture); }
+		if (day < toYmd(first)) { return withWho(i18n.tipSoon); }
+		return halves.am ? withWho(i18n.tipArrival) : [i18n.tipAvailable, true];
+	}
+
+	function setTip(el, tip) {
+		el.setAttribute('data-wpbs-tip', tip[0] || '');
+		el.setAttribute('aria-description', tip[0] || '');
+		if (tip[1]) { el.setAttribute('data-wpbs-free', ''); }
+	}
+
+	/**
+	 * Hints on the days: on hover with a mouse, on tap with a finger (the
+	 * browser's own tooltips never show on a phone).
+	 */
+	function initTips() {
+		if (document.querySelector('.wpbs-tip')) { return; }
+		const box = document.createElement('div');
+		box.className = 'wpbs-tip';
+		box.hidden = true;
+		document.body.appendChild(box);
+		let timer = 0;
+
+		const hide = function() { box.hidden = true; };
+		const show = function(e, touch) {
+			const el = e.target.closest ? e.target.closest('[data-wpbs-tip]') : null;
+			clearTimeout(timer);
+			if (!el || !el.dataset.wpbsTip || (touch && el.hasAttribute('data-wpbs-free'))) { hide(); return; }
+			box.textContent = el.dataset.wpbsTip;
+			box.hidden = false;
+			const day = el.getBoundingClientRect();
+			const left = day.left + (day.width - box.offsetWidth) / 2;
+			const above = day.top - box.offsetHeight - 6;
+			box.style.left = Math.max(8, Math.min(left, document.documentElement.clientWidth - box.offsetWidth - 8)) + 'px';
+			box.style.top = (above > 8 ? above : day.bottom + 6) + 'px';
+			if (touch) { timer = setTimeout(hide, 5000); }
+		};
+
+		document.addEventListener('pointerover', function(e) { if (e.pointerType === 'mouse') { show(e, false); } });
+		document.addEventListener('pointerup', function(e) { if (e.pointerType !== 'mouse') { show(e, true); } }, true);
+		window.addEventListener('scroll', hide, true);
+	}
+
 	/**
 	 * Turn the availability calendar into an interactive date selector:
 	 * click a check-in day, then a check-out day, and the stay is highlighted
@@ -471,22 +536,7 @@
 			},
 			dayCellDidMount: function(arg) {
 				if (!arg.el) { return; }
-				const dateStr = ymd(arg.date);
-				const i18n = (wpbsFrontend && wpbsFrontend.i18n) || {};
-				const halves = bookedHalves(arg.date);
-				let tip;
-				if (dateStr < todayStr) {
-					tip = i18n.tipPast;
-				} else if (halves.am && halves.pm) {
-					tip = i18n.tipBooked;
-				} else if (halves.am) {
-					tip = i18n.tipArrival;
-				} else if (halves.pm) {
-					tip = i18n.tipDeparture;
-				} else {
-					tip = i18n.tipAvailable;
-				}
-				arg.el.setAttribute('title', tip);
+				setTip(arg.el, dayTip(arg.date));
 			},
 			dateClick: function(info) {
 				const dateStr = info.dateStr;

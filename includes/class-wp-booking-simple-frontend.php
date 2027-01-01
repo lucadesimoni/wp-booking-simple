@@ -118,6 +118,7 @@ class WP_Booking_Simple_Frontend {
 					'maxAdvanceDays' => absint( get_option( 'wpbsl_max_advance_days', 0 ) ),
 				),
 				'unavailableDates' => $this->get_unavailable_dates(),
+				'stays'   => $this->get_stays(),
 				'i18n'    => array(
 					'checking'      => __( 'Checking availability...', 'wp-booking-simple' ),
 					'available'     => __( 'Available', 'wp-booking-simple' ),
@@ -126,6 +127,7 @@ class WP_Booking_Simple_Frontend {
 					'tipBooked'     => __( 'Already booked', 'wp-booking-simple' ),
 					'tipArrival'    => __( 'Free from the afternoon: arrival possible', 'wp-booking-simple' ),
 					'tipDeparture'  => __( 'Free until the morning: only departure possible', 'wp-booking-simple' ),
+					'tipSoon'       => __( 'Too short notice to book online: please contact us', 'wp-booking-simple' ),
 					'tipPast'       => __( 'This date has already passed', 'wp-booking-simple' ),
 					'selectDates'   => __( 'Please select check-in and check-out dates', 'wp-booking-simple' ),
 					'invalidDates'  => __( 'Check-out date must be after check-in date', 'wp-booking-simple' ),
@@ -610,6 +612,26 @@ class WP_Booking_Simple_Frontend {
 		}
 
 		return array_values( array_unique( array_merge( $dates, WP_Booking_Simple_Ical::blocked_dates() ) ) );
+	}
+
+	/**
+	 * Tooltip texts of current and coming stays: [check-in, check-out, text].
+	 * Empty unless a tooltip is set up, so no names leave the site by default.
+	 *
+	 * @return array
+	 */
+	private function get_stays() {
+		$template = trim( (string) get_option( 'wpbsl_tooltip', '' ) );
+		$stays    = array();
+		if ( '' === $template ) {
+			return $stays;
+		}
+		foreach ( wp_booking_simple()->database->get_bookings( array( 'status' => '' ) ) as $booking ) {
+			if ( 'cancelled' !== $booking->status && $booking->check_out >= current_time( 'Y-m-d' ) ) {
+				$stays[] = array( $booking->check_in, $booking->check_out, WP_Booking_Simple_Helpers::tooltip_text( $template, $booking ) );
+			}
+		}
+		return $stays;
 	}
 
 	/**

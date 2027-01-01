@@ -801,6 +801,53 @@
 	box-shadow: -5px 0 0 color-mix(in srgb, var(--wpbs-primary) 10%, transparent), 5px 0 0 color-mix(in srgb, var(--wpbs-primary) 10%, transparent);
 }
 
+/* Days fill their column, so a booked stay is one band instead of circles. */
+.wpbs-flatpickr .flatpickr-day {
+	max-width: none;
+	border-radius: var(--wpbs-radius-sm);
+	background-size: 100% calc(100% - 6px);
+	background-position: center;
+}
+
+.wpbs-flatpickr .flatpickr-day.wpbs-am-booked,
+.wpbs-flatpickr .flatpickr-day.wpbs-pm-booked {
+	border-radius: 0;
+	/* Kept under the pointer too: the library clears the background there. */
+	background-image: linear-gradient(to bottom right, var(--wpbs-am, transparent) 50%, var(--wpbs-pm, transparent) 50%) !important;
+	background-size: 100% calc(100% - 6px) !important;
+	background-origin: border-box !important;
+	border-color: transparent;
+	background-position: center !important;
+	background-repeat: no-repeat !important;
+}
+
+.wpbs-flatpickr .flatpickr-innerContainer { padding-bottom: 6px; }
+
+/* No line through a stay from one day to the next. */
+.wpbs-calendar-shortcode td.wpbs-am-booked { border-left-style: hidden; }
+
+.wpbs-flatpickr .flatpickr-day.wpbs-unavailable-date {
+	color: var(--wpbs-muted);
+	text-decoration: line-through;
+}
+
+/* Hint on a day (hover or tap). */
+.wpbs-tip {
+	position: fixed;
+	z-index: 100001;
+	max-width: 260px;
+	padding: 8px 12px;
+	white-space: pre-line;
+	background: var(--wpbs-text);
+	color: var(--wpbs-surface);
+	border-radius: var(--wpbs-radius-sm);
+	font-size: 13px;
+	line-height: 1.4;
+	text-align: center;
+	pointer-events: none;
+}
+.wpbs-tip[hidden] { display: none; }
+
 /* Inside a widget area the sidebar already is the card: no second one. */
 .wpbs-calendar-shortcode-wrapper.wpbs-calendar-plain {
 	margin: 0;

@@ -1,5 +1,10 @@
 *** WP Booking Simple Changelog ***
 
+2027.01.01 - version 1.36.4
+ * New - Tooltip for booked days with your own text and placeholders, e.g. who is staying and for how long (Settings > Form). Empty by default.
+ * New - Calendar hints also appear when you tap a day, in the date fields too, and say when a date is too soon to book online.
+ * Improved - A booked stay is drawn as one continuous band, in the date fields as well.
+
 2027.01.01 - version 1.36.3
  * Security - Booking form: odd email addresses and names with web links are refused, so the confirmation cannot be used for spam.
  * Security - The calendar file of a mail is kept under a random name until it is sent.
