@@ -44,6 +44,7 @@ class WP_Booking_Simple_Abilities {
 		$settings = array(
 			'wpbsl_price_adult'              => 'float',
 			'wpbsl_price_kid'                => 'float',
+			'wpbsl_price_min'                => 'float',
 			'wpbsl_child_groups'             => 'child_groups',
 			'wpbsl_currency'                 => 'text',
 			'wpbsl_chalet_capacity'          => 'int',
@@ -56,6 +57,10 @@ class WP_Booking_Simple_Abilities {
 			'wpbsl_owners'                   => 'textarea',
 			'wpbsl_auto_confirm'             => 'bool',
 			'wpbsl_require_phone'            => 'bool',
+			'wpbsl_require_owner'            => 'bool',
+			'wpbsl_require_last_name'        => 'bool',
+			'wpbsl_require_visitors'         => 'bool',
+			'wpbsl_require_notes'            => 'bool',
 			'wpbsl_show_last_name'           => 'bool',
 			'wpbsl_show_phone'               => 'bool',
 			'wpbsl_show_kids'                => 'bool',
@@ -63,6 +68,7 @@ class WP_Booking_Simple_Abilities {
 			'wpbsl_show_visitors'            => 'bool',
 			'wpbsl_show_notes'               => 'bool',
 			'wpbsl_color_scheme'             => 'text',
+			'wpbsl_form_of_address'          => 'form_of_address',
 			'wpbsl_email_from'               => 'email',
 			'wpbsl_email_from_name'          => 'text',
 			'wpbsl_admin_notification_email' => 'email',
@@ -99,6 +105,8 @@ class WP_Booking_Simple_Abilities {
 			'payment_status' => 'payment_status',
 			'payment_method' => 'text',
 			'amount_paid'    => 'float',
+			'total_price'    => 'float',
+			'paid_on'        => 'text',
 		);
 	}
 
@@ -221,7 +229,7 @@ class WP_Booking_Simple_Abilities {
 				$common,
 				array(
 					'label'               => __( 'Update a booking', 'wp-booking-simple' ),
-					'description'         => __( 'Changes a booking: status (pending, confirmed, cancelled), owner, notes, payment_status, payment_method, amount_paid, and nightly_guests (people who actually stayed each night: {"YYYY-MM-DD": {"adults": n, "kids": n}} or, with age groups, {"adults": n, "children": {"group key": n}}}; the price is recalculated from the current rates, and the global rules apply: at least one adult and at most the capacity per night). Cancelling emails the guest and the change is recorded in the booking history.', 'wp-booking-simple' ),
+					'description'         => __( 'Changes a booking: status (pending, confirmed, cancelled), owner, notes, payment_status, payment_method, amount_paid, paid_on (YYYY-MM-DD), total_price, and nightly_guests (people who actually stayed each night: {"YYYY-MM-DD": {"adults": n, "kids": n}} or, with age groups, {"adults": n, "children": {"group key": n}}}; the price is recalculated from the current rates, and the global rules apply: at least one adult and at most the capacity per night). Cancelling emails the guest and the change is recorded in the booking history.', 'wp-booking-simple' ),
 					'input_schema'        => array(
 						'type'       => 'object',
 						'properties' => array(
@@ -232,6 +240,8 @@ class WP_Booking_Simple_Abilities {
 							'payment_status' => array( 'type' => 'string' ),
 							'payment_method' => array( 'type' => 'string' ),
 							'amount_paid'    => array( 'type' => 'number' ),
+							'total_price'    => array( 'type' => 'number' ),
+							'paid_on'        => array( 'type' => 'string' ),
 							'nightly_guests' => array( 'type' => 'object' ),
 						),
 						'required'   => array( 'id' ),
@@ -315,6 +325,8 @@ class WP_Booking_Simple_Abilities {
 		switch ( $type ) {
 			case 'int':
 				return absint( $value );
+			case 'form_of_address':
+				return in_array( $value, array( 'du', 'sie' ), true ) ? $value : '';
 			case 'child_groups':
 				return WP_Booking_Simple_Helpers::sanitize_child_groups( $value );
 			case 'float':
@@ -462,6 +474,16 @@ class WP_Booking_Simple_Abilities {
 
 			if ( (string) $value !== (string) $booking->$field ) {
 				$data[ $field ] = $value;
+			}
+		}
+
+		// The day of payment follows the amount, as in the editor.
+		if ( isset( $data['amount_paid'] ) || isset( $data['paid_on'] ) ) {
+			$amount  = isset( $data['amount_paid'] ) ? $data['amount_paid'] : $booking->amount_paid;
+			$paid_on = WP_Booking_Simple_Helpers::paid_on( isset( $data['paid_on'] ) ? $data['paid_on'] : $booking->paid_on, $amount, $booking->amount_paid, current_time( 'Y-m-d' ) );
+			unset( $data['paid_on'] );
+			if ( (string) $paid_on !== (string) $booking->paid_on ) {
+				$data['paid_on'] = $paid_on;
 			}
 		}
 

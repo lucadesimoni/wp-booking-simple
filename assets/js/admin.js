@@ -354,7 +354,7 @@
 		setMode(false);
 		$('#wpbs-modal-id').text('#' + b.id);
 		['id','first_name','last_name','email','phone','check_in','check_out','adults',
-		 'total_price','status','payment_status','payment_method','amount_paid','notes'].forEach(function(f) {
+		 'total_price','status','payment_status','payment_method','amount_paid','paid_on','notes'].forEach(function(f) {
 			setVal(f, b[f]);
 		});
 		buildOwners(b.owner);
@@ -483,13 +483,15 @@
 	function recalcPrice() {
 		// Night by night: a corrected number where one was entered, else the booked one.
 		const $inputs = $('#wpbs-nightly-table input');
-		let price = 0;
+		const nights = {};
 		$inputs.each(function() {
 			const n = parseInt(this.value !== '' ? this.value : this.getAttribute('placeholder'), 10) || 0;
 			const kind = this.getAttribute('data-kind');
 			const group = childGroups()[kind.replace(/^c:/, '')];
-			price += n * (kind === 'adults' ? (wpbsAdmin.priceAdult || 0) : (group ? group.price : 0));
+			const night = $(this).closest('tr').index();
+			nights[night] = (nights[night] || 0) + n * (kind === 'adults' ? (wpbsAdmin.priceAdult || 0) : (group ? group.price : 0));
 		});
+		const price = Object.keys(nights).reduce(function(sum, k) { return sum + Math.max(nights[k], wpbsAdmin.priceMin || 0); }, 0);
 		$('#wpbs-f-total_price').val(price.toFixed(2));
 	}
 

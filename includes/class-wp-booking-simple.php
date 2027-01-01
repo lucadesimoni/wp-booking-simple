@@ -142,7 +142,8 @@ class WP_Booking_Simple {
 		// Block patterns.
 		new WP_Booking_Simple_Patterns();
 
-		// Load plugin textdomain.
+		// Load plugin textdomain, in the chosen form of address (du or Sie).
+		add_filter( 'load_textdomain_mofile', array( 'WP_Booking_Simple_Helpers', 'address_mofile' ), 10, 2 );
 		add_action( 'init', array( $this, 'load_plugin_textdomain' ), 0 );
 	}
 
@@ -178,6 +179,7 @@ class WP_Booking_Simple {
 		$defaults = array(
 			'wpbsl_price_adult'              => 50,
 			'wpbsl_price_kid'                => 25,
+			'wpbsl_price_min'                => 0,
 			'wpbsl_child_groups'             => array(),
 			'wpbsl_currency'                 => 'CHF',
 			'wpbsl_email_from'               => get_option( 'admin_email' ),
@@ -192,6 +194,10 @@ class WP_Booking_Simple {
 			'wpbsl_default_adults'           => 2,
 			'wpbsl_default_kids'             => 0,
 			'wpbsl_require_phone'            => 0,
+			'wpbsl_require_owner'            => 0,
+			'wpbsl_require_last_name'        => 1,
+			'wpbsl_require_visitors'         => 0,
+			'wpbsl_require_notes'            => 0,
 			// Removable form fields, all shown by default.
 			'wpbsl_show_last_name'           => 1,
 			'wpbsl_show_phone'               => 1,
@@ -204,6 +210,7 @@ class WP_Booking_Simple {
 			'wpbsl_show_visitors'            => 1,
 			// Appearance: the plugin's own palette, or the theme's.
 			'wpbsl_color_scheme'             => 'plugin',
+			'wpbsl_form_of_address'          => '',
 			// Email delivery (SMTP).
 			'wpbsl_smtp_enabled'             => 0,
 			'wpbsl_smtp_host'                => '',

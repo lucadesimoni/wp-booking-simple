@@ -23,6 +23,7 @@ class WP_Booking_Simple_Admin {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_scripts' ) );
 		add_action( 'admin_notices', array( $this, 'maybe_show_smtp_notice' ) );
 		add_action( 'admin_post_wpbsl_export_csv', array( $this, 'export_csv' ) );
+		add_action( 'admin_post_wpbsl_export_pdf', array( $this, 'export_pdf' ) );
 		add_action( 'admin_post_wpbsl_bulk', array( $this, 'handle_bulk' ) );
 	}
 
@@ -61,6 +62,235 @@ class WP_Booking_Simple_Admin {
 
 		fclose( $out );
 		exit;
+	}
+
+	/**
+	 * Send the statement of one year as a PDF file.
+	 */
+	public function export_pdf() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Unauthorized.', 'wp-booking-simple' ) );
+		}
+
+		check_admin_referer( 'wpbsl_export_pdf' );
+
+		$year = isset( $_GET['year'] ) ? absint( $_GET['year'] ) : 0;
+		$year = $year >= 1970 && $year <= 9999 ? $year : (int) current_time( 'Y' );
+		$pdf  = self::year_pdf( wp_booking_simple()->database->get_bookings(), $year, ! empty( $_GET['all'] ) );
+
+		nocache_headers();
+		header( 'Content-Type: application/pdf' );
+		header( 'Content-Disposition: attachment; filename=bookings-' . $year . '.pdf' );
+		header( 'Content-Length: ' . strlen( $pdf ) );
+		echo $pdf; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- binary file.
+		exit;
+	}
+
+	/**
+	 * The yearly statement: key figures, statistics, open payments and, if
+	 * wanted, every payment expected against received.
+	 *
+	 * @param array $bookings     Bookings of any year.
+	 * @param int   $year         Year of arrival.
+	 * @param bool  $all_payments Whether to list every payment.
+	 * @return string PDF file.
+	 */
+	public static function year_pdf( $bookings, $year, $all_payments ) {
+		$bookings = self::of_year( $bookings, $year );
+		$stats    = WP_Booking_Simple_Stats::summarize( $bookings );
+		$today    = current_time( 'Y-m-d' );
+		$cur      = get_option( 'wpbsl_currency', 'CHF' );
+		$t        = $stats['totals'];
+		$site     = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+		/* translators: date format of short dates in lists */
+		$format = __( 'Y-m-d', 'wp-booking-simple' );
+		$date   = static function ( $day ) use ( $format ) {
+			return date_i18n( $format, strtotime( $day ) );
+		};
+		$money  = static function ( $v ) {
+			return number_format_i18n( (float) $v, 2 );
+		};
+		/* translators: %d: year */
+		$title = sprintf( __( 'Bookings %d', 'wp-booking-simple' ), $year );
+		/* translators: 1: site name, 2: date */
+		$pdf = new WP_Booking_Simple_Pdf( $title . ' - ' . $site, sprintf( __( '%1$s · as of %2$s', 'wp-booking-simple' ), $site, $date( $today ) ), WP_Booking_Simple_Theme::brand_hex() );
+
+		$pdf->header( $title, $site );
+		$pdf->figures(
+			array(
+				__( 'Bookings', 'wp-booking-simple' )     => (string) $t['bookings'],
+				__( 'Nights', 'wp-booking-simple' )       => (string) $t['nights'],
+				__( 'Days', 'wp-booking-simple' )         => (string) $t['days'],
+				__( 'Guest nights', 'wp-booking-simple' ) => (string) $t['guest_nights'],
+			)
+		);
+		$pdf->figures(
+			array(
+				/* translators: %s: currency */
+				sprintf( __( 'Expected (%s)', 'wp-booking-simple' ), $cur ) => $money( $t['revenue'] ),
+				/* translators: %s: currency */
+				sprintf( __( 'Received (%s)', 'wp-booking-simple' ), $cur ) => $money( $t['collected'] ),
+				/* translators: %s: currency */
+				sprintf( __( 'Open (%s)', 'wp-booking-simple' ), $cur )     => $money( $t['outstanding'] ),
+			)
+		);
+
+		if ( ! $t['bookings'] ) {
+			$pdf->note( __( 'No bookings in this period.', 'wp-booking-simple' ) );
+
+			return $pdf->output();
+		}
+
+		foreach ( self::stat_groups() as $key => $group ) {
+			$rows = array();
+			$top  = max( 1, max( array_column( $stats[ 'by_' . $key ], 'nights' ) ) );
+			foreach ( $stats[ 'by_' . $key ] as $g ) {
+				$rows[] = array( self::group_label( $key, $g['label'] ), $g['nights'] / $top, $g['bookings'], $g['nights'], $g['days'], $g['guest_nights'], $money( $g['expected'] ), $money( $g['received'] ), $money( $g['open'] ) );
+			}
+			$shared = 'owner' === $key && array_sum( array_column( $stats['by_owner'], 'bookings' ) ) > $t['bookings'];
+			$pdf->heading( $group['title'], $shared ? self::shared_note() : '' );
+			$pdf->table(
+				array(
+					array( $group['column'], 122, 'left' ),
+					array( '', 42, 'bar' ),
+					array( __( 'Bookings', 'wp-booking-simple' ), 56, 'right' ),
+					array( __( 'Nights', 'wp-booking-simple' ), 41, 'right' ),
+					array( __( 'Days', 'wp-booking-simple' ), 36, 'right' ),
+					array( __( 'Guest nights', 'wp-booking-simple' ), 78, 'right' ),
+					array( __( 'Expected', 'wp-booking-simple' ), 50, 'right' ),
+					array( __( 'Received', 'wp-booking-simple' ), 50, 'right' ),
+					array( __( 'Open', 'wp-booking-simple' ), 50, 'right' ),
+				),
+				$rows,
+				array( __( 'Total', 'wp-booking-simple' ), 0, $t['bookings'], $t['nights'], $t['days'], $t['guest_nights'], $money( $t['revenue'] ), $money( $t['collected'] ), $money( $t['outstanding'] ) )
+			);
+		}
+
+		$open = WP_Booking_Simple_Stats::payments( $bookings, $today, true );
+		$pdf->heading( __( 'Unpaid bookings', 'wp-booking-simple' ) );
+
+		if ( $open ) {
+			$rows = array();
+			foreach ( $open as $p ) {
+				$rows[] = array( '#' . $p['booking']->id, $p['name'], $p['booking']->email, $date( $p['booking']->check_in ), $date( $p['booking']->check_out ), $money( $p['expected'] ), $money( $p['received'] ), $money( $p['open'] ) );
+			}
+			$pdf->table(
+				array(
+					array( __( 'No.', 'wp-booking-simple' ), 8, 'left' ),
+					array( __( 'Guest', 'wp-booking-simple' ), 20, 'left' ),
+					array( __( 'Email', 'wp-booking-simple' ), 27, 'left' ),
+					array( __( 'Check-in', 'wp-booking-simple' ), 13, 'left' ),
+					array( __( 'Check-out', 'wp-booking-simple' ), 13, 'left' ),
+					array( __( 'Expected', 'wp-booking-simple' ), 13, 'right' ),
+					array( __( 'Received', 'wp-booking-simple' ), 13, 'right' ),
+					array( __( 'Open', 'wp-booking-simple' ), 13, 'right' ),
+				),
+				$rows,
+				array( '', __( 'Total', 'wp-booking-simple' ), '', '', '', $money( array_sum( array_column( $open, 'expected' ) ) ), $money( array_sum( array_column( $open, 'received' ) ) ), $money( array_sum( array_column( $open, 'open' ) ) ) )
+			);
+		} else {
+			$pdf->note( __( 'Everything is paid.', 'wp-booking-simple' ) );
+		}
+
+		if ( $all_payments ) {
+			$methods = WP_Booking_Simple_Helpers::payment_methods();
+			$all     = WP_Booking_Simple_Stats::payments( $bookings, $today );
+			$rows    = array();
+			foreach ( $all as $p ) {
+				$method = (string) $p['booking']->payment_method;
+				$rows[] = array( '#' . $p['booking']->id, $p['name'], $date( $p['booking']->check_in ), (string) $p['booking']->owner, $p['booking']->paid_on ? $date( $p['booking']->paid_on ) : '', isset( $methods[ $method ] ) ? $methods[ $method ] : '', $money( $p['expected'] ), $money( $p['received'] ), $money( $p['difference'] ) );
+			}
+			$pdf->heading( __( 'Payments: expected and received', 'wp-booking-simple' ) );
+			$pdf->table(
+				array(
+					array( __( 'No.', 'wp-booking-simple' ), 8, 'left' ),
+					array( __( 'Guest', 'wp-booking-simple' ), 23, 'left' ),
+					array( __( 'Check-in', 'wp-booking-simple' ), 13, 'left' ),
+					array( __( 'Owner', 'wp-booking-simple' ), 16, 'left' ),
+					array( __( 'Paid on', 'wp-booking-simple' ), 13, 'left' ),
+					array( __( 'Paid by', 'wp-booking-simple' ), 15, 'left' ),
+					array( __( 'Expected', 'wp-booking-simple' ), 14, 'right' ),
+					array( __( 'Received', 'wp-booking-simple' ), 14, 'right' ),
+					array( __( 'Difference', 'wp-booking-simple' ), 14, 'right' ),
+				),
+				$rows,
+				array( '', __( 'Total', 'wp-booking-simple' ), '', '', '', '', $money( $t['revenue'] ), $money( $t['collected'] ), $money( $t['collected'] - $t['revenue'] ) )
+			);
+		}
+
+		return $pdf->output();
+	}
+
+	/**
+	 * The bookings that count for a year.
+	 *
+	 * @param array $bookings Bookings.
+	 * @param int   $year     Year.
+	 * @return array
+	 */
+	private static function of_year( $bookings, $year ) {
+		return array_values(
+			array_filter(
+				$bookings,
+				static function ( $b ) use ( $year ) {
+					return WP_Booking_Simple_Helpers::stay_year( $b->check_in, $b->check_out ) === (int) $year;
+				}
+			)
+		);
+	}
+
+	/**
+	 * The ways the statistics can be grouped.
+	 *
+	 * @return array[]
+	 */
+	private static function stat_groups() {
+		return array(
+			'owner'  => array(
+				'title'  => __( 'By owner', 'wp-booking-simple' ),
+				'column' => __( 'Owner', 'wp-booking-simple' ),
+				'none'   => __( 'Unassigned', 'wp-booking-simple' ),
+			),
+			'email'  => array(
+				'title'  => __( 'By booking email', 'wp-booking-simple' ),
+				'column' => __( 'Email', 'wp-booking-simple' ),
+				'none'   => __( 'No email', 'wp-booking-simple' ),
+			),
+			'person' => array(
+				'title'  => __( 'By person', 'wp-booking-simple' ),
+				'column' => __( 'Guest', 'wp-booking-simple' ),
+				'none'   => __( 'No name', 'wp-booking-simple' ),
+			),
+			'month'  => array(
+				'title'  => __( 'By month', 'wp-booking-simple' ),
+				'column' => __( 'Month of arrival', 'wp-booking-simple' ),
+				'none'   => '',
+			),
+		);
+	}
+
+	/**
+	 * Name of a group as shown.
+	 *
+	 * @param string $key   Kind of group.
+	 * @param string $label Stored label.
+	 * @return string
+	 */
+	private static function group_label( $key, $label ) {
+		if ( 'month' === $key ) {
+			return date_i18n( 'F Y', strtotime( $label . '-01' ) );
+		}
+
+		return '' !== $label ? $label : self::stat_groups()[ $key ]['none'];
+	}
+
+	/**
+	 * Why the owner figures add up to more than the total.
+	 *
+	 * @return string
+	 */
+	private static function shared_note() {
+		return __( 'A booking with several owners counts for each of them; its amounts are shared equally.', 'wp-booking-simple' );
 	}
 
 	/**
@@ -104,6 +334,7 @@ class WP_Booking_Simple_Admin {
 				__( 'Outstanding', 'wp-booking-simple' ) . ' (' . $currency . ')',
 				__( 'Payment status', 'wp-booking-simple' ),
 				__( 'Payment method', 'wp-booking-simple' ),
+				__( 'Paid on', 'wp-booking-simple' ),
 				__( 'Notes', 'wp-booking-simple' ),
 				__( 'Created', 'wp-booking-simple' ),
 			)
@@ -141,6 +372,7 @@ class WP_Booking_Simple_Admin {
 					number_format( WP_Booking_Simple_Helpers::amount_due( $b ), 2, '.', '' ),
 					isset( $pay_statuses[ $pstat ] ) ? $pay_statuses[ $pstat ] : $pstat,
 					isset( $pay_methods[ $method ] ) ? $pay_methods[ $method ] : $method,
+					isset( $b->paid_on ) ? (string) $b->paid_on : '',
 					isset( $b->notes ) ? $b->notes : '',
 					isset( $b->created_at ) ? $b->created_at : '',
 				)
@@ -265,6 +497,7 @@ class WP_Booking_Simple_Admin {
 				'nonce'      => wp_create_nonce( 'wp-booking-simple-admin' ),
 				'currency'   => get_option( 'wpbsl_currency', 'CHF' ),
 				'priceAdult' => floatval( get_option( 'wpbsl_price_adult', 50 ) ),
+				'priceMin'   => floatval( get_option( 'wpbsl_price_min', 0 ) ),
 				'childGroups' => WP_Booking_Simple_Helpers::child_groups(),
 				'newStatus'  => 'confirmed',
 				'i18n'    => array(
@@ -571,6 +804,7 @@ class WP_Booking_Simple_Admin {
 				$fields = array(
 					'payment_status' => 'paid',
 					'amount_paid'    => (float) $booking->total_price,
+					'paid_on'        => WP_Booking_Simple_Helpers::paid_on( $booking->paid_on, (float) $booking->total_price, 0, current_time( 'Y-m-d' ) ),
 				);
 			}
 
@@ -612,7 +846,7 @@ class WP_Booking_Simple_Admin {
 					++$counts[ $tab ];
 				}
 			}
-			$years[ substr( (string) $b->check_in, 0, 4 ) ] = true;
+			$years[ WP_Booking_Simple_Helpers::stay_year( $b->check_in, $b->check_out ) ] = true;
 		}
 		krsort( $years );
 
@@ -887,6 +1121,7 @@ class WP_Booking_Simple_Admin {
 									</select>
 								</label>
 								<label><?php echo esc_html( sprintf( /* translators: %s currency */ __( 'Amount paid (%s)', 'wp-booking-simple' ), $cur ) ); ?><input type="number" step="0.01" min="0" name="amount_paid" id="wpbs-f-amount_paid" /></label>
+								<label><?php esc_html_e( 'Paid on', 'wp-booking-simple' ); ?><input type="date" name="paid_on" id="wpbs-f-paid_on" /></label>
 							</div>
 						</fieldset>
 
@@ -921,13 +1156,38 @@ class WP_Booking_Simple_Admin {
 		$from = isset( $_GET['from'] ) ? sanitize_text_field( wp_unslash( $_GET['from'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$to   = isset( $_GET['to'] ) ? sanitize_text_field( wp_unslash( $_GET['to'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
+		$by     = isset( $_GET['by'] ) ? sanitize_key( wp_unslash( $_GET['by'] ) ) : 'owner'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$groups = self::stat_groups();
+		$by     = isset( $groups[ $by ] ) ? $by : 'owner';
+		$pay    = isset( $_GET['pay'] ) && 'all' === $_GET['pay'] ? 'all' : 'open'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
 		$bookings = wp_booking_simple()->database->get_bookings();
-		$bookings = WP_Booking_Simple_Helpers::filter_by_date_range( $bookings, $from, $to );
+		$years    = array();
+		foreach ( $bookings as $b ) {
+			$years[] = WP_Booking_Simple_Helpers::stay_year( $b->check_in, $b->check_out );
+		}
+		$years = array_unique( array_filter( $years ) );
+		rsort( $years );
+
+		// A year or a range of arrival days.
+		$year = isset( $_GET['year'] ) ? absint( $_GET['year'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$from = $year ? '' : $from;
+		$to   = $year ? '' : $to;
+
+		$bookings = $year ? self::of_year( $bookings, $year ) : WP_Booking_Simple_Helpers::filter_by_date_range( $bookings, $from, $to );
 		$stats    = WP_Booking_Simple_Stats::summarize( $bookings );
+		$payments = WP_Booking_Simple_Stats::payments( $bookings, current_time( 'Y-m-d' ) );
+		$open     = array_filter( array_column( $payments, 'open' ) );
+		$here     = static function ( $change ) use ( $year, $from, $to, $by, $pay ) {
+			return add_query_arg( array_filter( array_merge( array( 'page' => 'wp-booking-simple-dashboard', 'year' => $year, 'from' => $from, 'to' => $to, 'by' => $by, 'pay' => $pay ), $change ) ), admin_url( 'admin.php' ) );
+		};
 		$cur      = get_option( 'wpbsl_currency', 'CHF' );
 		$t        = $stats['totals'];
 
 		$export_args = array( 'action' => 'wpbsl_export_csv' );
+		if ( $year ) {
+			$export_args['year'] = $year;
+		}
 		if ( '' !== $from ) {
 			$export_args['from'] = $from;
 		}
@@ -937,21 +1197,13 @@ class WP_Booking_Simple_Admin {
 		$export_url = wp_nonce_url( add_query_arg( $export_args, admin_url( 'admin-post.php' ) ), 'wpbsl_export_csv' );
 
 		$money = function ( $v ) use ( $cur ) {
-			return number_format( (float) $v, 2 ) . ' ' . $cur;
+			return number_format_i18n( (float) $v, 2 ) . ' ' . $cur;
 		};
 		$pay_methods  = WP_Booking_Simple_Helpers::payment_methods();
-		$max_owner    = 1;
-		foreach ( $stats['by_owner'] as $row ) {
-			$max_owner = max( $max_owner, (int) $row['nights'] );
-		}
-		$max_month = 1;
-		foreach ( $stats['by_month'] as $count ) {
-			$max_month = max( $max_month, (int) $count );
-		}
-
 		$cards = array(
 			array( __( 'Bookings', 'wp-booking-simple' ), $t['bookings'], '#2271b1' ),
 			array( __( 'Nights booked', 'wp-booking-simple' ), $t['nights'], '#3858e9' ),
+			array( __( 'Days', 'wp-booking-simple' ), $t['days'], '#3858e9' ),
 			array( __( 'Guests', 'wp-booking-simple' ), $t['guests'], '#00a32a' ),
 			array( __( 'Guest nights', 'wp-booking-simple' ), $t['guest_nights'], '#007a7a' ),
 			array( __( 'Revenue', 'wp-booking-simple' ), $money( $t['revenue'] ), '#8B0000' ),
@@ -963,10 +1215,20 @@ class WP_Booking_Simple_Admin {
 			<h1 class="wp-heading-inline"><?php esc_html_e( 'Booking Dashboard', 'wp-booking-simple' ); ?></h1>
 			<a href="<?php echo esc_url( $export_url ); ?>" class="page-title-action"><?php esc_html_e( 'Export CSV', 'wp-booking-simple' ); ?></a>
 			<hr class="wp-header-end" />
-			<p class="description"><?php esc_html_e( 'Insights across all non-cancelled bookings. Filter by check-in date below; the export respects the same range.', 'wp-booking-simple' ); ?></p>
+			<p class="description"><?php esc_html_e( 'Insights across all non-cancelled bookings. A stay over New Year counts for the year with more of its nights. The CSV export follows the selection below.', 'wp-booking-simple' ); ?></p>
 
+			<nav class="wpbs-list-tabs" aria-label="<?php esc_attr_e( 'Year', 'wp-booking-simple' ); ?>">
+				<a href="<?php echo esc_url( $here( array( 'year' => 0, 'from' => '', 'to' => '' ) ) ); ?>"<?php echo ! $year && '' === $from . $to ? ' class="is-active" aria-current="page"' : ''; ?>><?php esc_html_e( 'All years', 'wp-booking-simple' ); ?></a>
+				<?php foreach ( $years as $y ) : ?>
+					<a href="<?php echo esc_url( $here( array( 'year' => $y, 'from' => '', 'to' => '' ) ) ); ?>"<?php echo $y === $year ? ' class="is-active" aria-current="page"' : ''; ?>><?php echo esc_html( $y ); ?></a>
+				<?php endforeach; ?>
+			</nav>
+
+			<div class="wpbs-dash-bar">
 			<form method="get" class="wpbs-dash-filter">
 				<input type="hidden" name="page" value="wp-booking-simple-dashboard" />
+				<input type="hidden" name="by" value="<?php echo esc_attr( $by ); ?>" />
+				<input type="hidden" name="pay" value="<?php echo esc_attr( $pay ); ?>" />
 				<label><?php esc_html_e( 'From', 'wp-booking-simple' ); ?>
 					<input type="date" name="from" value="<?php echo esc_attr( $from ); ?>" />
 				</label>
@@ -979,6 +1241,23 @@ class WP_Booking_Simple_Admin {
 				<?php endif; ?>
 			</form>
 
+			<?php if ( $years ) : ?>
+			<form method="get" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="wpbs-dash-filter">
+				<input type="hidden" name="action" value="wpbsl_export_pdf" />
+				<?php wp_nonce_field( 'wpbsl_export_pdf', '_wpnonce', false ); ?>
+				<label><?php esc_html_e( 'Year', 'wp-booking-simple' ); ?>
+					<select name="year">
+						<?php foreach ( $years as $y ) : ?>
+							<option value="<?php echo esc_attr( $y ); ?>" <?php selected( $year ? $year : (int) current_time( 'Y' ), $y ); ?>><?php echo esc_html( $y ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</label>
+				<label class="wpbs-dash-check"><input type="checkbox" name="all" value="1" checked /> <?php esc_html_e( 'List every payment', 'wp-booking-simple' ); ?></label>
+				<button type="submit" class="button button-primary"><?php esc_html_e( 'Download PDF', 'wp-booking-simple' ); ?></button>
+			</form>
+			<?php endif; ?>
+			</div>
+
 			<div class="wpbs-stat-cards">
 				<?php foreach ( $cards as $c ) : ?>
 					<div class="wpbs-stat-card" style="border-top:3px solid <?php echo esc_attr( $c[2] ); ?>;">
@@ -988,55 +1267,120 @@ class WP_Booking_Simple_Admin {
 				<?php endforeach; ?>
 			</div>
 
+			<div class="wpbs-dash-panel wpbs-dash-wide" id="wpbs-groups">
+				<h2><?php esc_html_e( 'Statistics', 'wp-booking-simple' ); ?></h2>
+				<nav class="wpbs-list-tabs" aria-label="<?php esc_attr_e( 'Statistics', 'wp-booking-simple' ); ?>">
+					<?php foreach ( $groups as $key => $group ) : ?>
+						<a href="<?php echo esc_url( $here( array( 'by' => $key ) ) . '#wpbs-groups' ); ?>"<?php echo $key === $by ? ' class="is-active" aria-current="page"' : ''; ?>><?php echo esc_html( $group['title'] ); ?> <span><?php echo esc_html( count( $stats[ 'by_' . $key ] ) ); ?></span></a>
+					<?php endforeach; ?>
+				</nav>
+				<?php if ( ! $t['bookings'] ) : ?>
+					<p class="description"><?php esc_html_e( 'No data yet.', 'wp-booking-simple' ); ?></p>
+				<?php else : ?>
+					<table class="widefat striped wpbs-dash-table">
+						<thead><tr>
+							<th colspan="2"><?php echo esc_html( $groups[ $by ]['column'] ); ?></th>
+							<th><?php esc_html_e( 'Bookings', 'wp-booking-simple' ); ?></th>
+							<th><?php esc_html_e( 'Nights', 'wp-booking-simple' ); ?></th>
+							<th><?php esc_html_e( 'Days', 'wp-booking-simple' ); ?></th>
+							<th><?php esc_html_e( 'Guest nights', 'wp-booking-simple' ); ?></th>
+							<th><?php esc_html_e( 'Expected', 'wp-booking-simple' ); ?></th>
+							<th><?php esc_html_e( 'Received', 'wp-booking-simple' ); ?></th>
+							<th><?php esc_html_e( 'Open', 'wp-booking-simple' ); ?></th>
+						</tr></thead>
+						<tbody>
+						<?php $top = max( 1, max( array_column( $stats[ 'by_' . $by ], 'nights' ) ) ); ?>
+						<?php foreach ( $stats[ 'by_' . $by ] as $g ) : ?>
+							<tr>
+								<td><strong><?php echo esc_html( self::group_label( $by, $g['label'] ) ); ?></strong><?php echo $g['details'] ? '<br /><small class="wpbs-muted">' . esc_html( implode( ', ', $g['details'] ) ) . '</small>' : ''; ?></td>
+								<td class="wpbs-dash-barcell"><span class="wpbs-bar-track"><span class="wpbs-bar-fill" style="width:<?php echo esc_attr( round( $g['nights'] / $top * 100 ) ); ?>%;"></span></span></td>
+								<td><?php echo esc_html( $g['bookings'] ); ?></td>
+								<td><?php echo esc_html( $g['nights'] ); ?></td>
+								<td><?php echo esc_html( $g['days'] ); ?></td>
+								<td><?php echo esc_html( $g['guest_nights'] ); ?></td>
+								<td><?php echo esc_html( $money( $g['expected'] ) ); ?></td>
+								<td><?php echo esc_html( $money( $g['received'] ) ); ?></td>
+								<td<?php echo $g['open'] > 0 ? ' class="wpbs-dash-open"' : ''; ?>><?php echo esc_html( $money( $g['open'] ) ); ?></td>
+							</tr>
+						<?php endforeach; ?>
+						</tbody>
+						<tfoot><tr>
+							<th colspan="2"><?php esc_html_e( 'Total', 'wp-booking-simple' ); ?></th>
+							<th><?php echo esc_html( $t['bookings'] ); ?></th>
+							<th><?php echo esc_html( $t['nights'] ); ?></th>
+							<th><?php echo esc_html( $t['days'] ); ?></th>
+							<th><?php echo esc_html( $t['guest_nights'] ); ?></th>
+							<th><?php echo esc_html( $money( $t['revenue'] ) ); ?></th>
+							<th><?php echo esc_html( $money( $t['collected'] ) ); ?></th>
+							<th><?php echo esc_html( $money( $t['outstanding'] ) ); ?></th>
+						</tr></tfoot>
+					</table>
+					<?php if ( 'owner' === $by && array_sum( array_column( $stats['by_owner'], 'bookings' ) ) > $t['bookings'] ) : ?>
+						<p class="description"><?php echo esc_html( self::shared_note() ); ?></p>
+					<?php endif; ?>
+				<?php endif; ?>
+			</div>
+
+			<div class="wpbs-dash-panel wpbs-dash-wide" id="wpbs-payments">
+				<h2><?php esc_html_e( 'Payments: expected and received', 'wp-booking-simple' ); ?></h2>
+				<nav class="wpbs-list-tabs" aria-label="<?php esc_attr_e( 'Payments', 'wp-booking-simple' ); ?>">
+					<a href="<?php echo esc_url( $here( array( 'pay' => 'open' ) ) . '#wpbs-payments' ); ?>"<?php echo 'open' === $pay ? ' class="is-active" aria-current="page"' : ''; ?>><?php esc_html_e( 'Unpaid', 'wp-booking-simple' ); ?> <span><?php echo esc_html( count( $open ) ); ?></span></a>
+					<a href="<?php echo esc_url( $here( array( 'pay' => 'all' ) ) . '#wpbs-payments' ); ?>"<?php echo 'all' === $pay ? ' class="is-active" aria-current="page"' : ''; ?>><?php esc_html_e( 'All', 'wp-booking-simple' ); ?> <span><?php echo esc_html( count( $payments ) ); ?></span></a>
+				</nav>
+				<?php
+				$listed = 'all' === $pay ? $payments : array_filter(
+					$payments,
+					static function ( $p ) {
+						return $p['open'] > 0;
+					}
+				);
+				?>
+				<?php if ( ! $listed ) : ?>
+					<p class="description"><?php echo esc_html( $payments ? __( 'Everything is paid.', 'wp-booking-simple' ) : __( 'No data yet.', 'wp-booking-simple' ) ); ?></p>
+				<?php else : ?>
+					<table class="widefat striped wpbs-dash-table wpbs-dash-pay">
+						<thead><tr>
+							<th><?php esc_html_e( 'Guest', 'wp-booking-simple' ); ?></th>
+							<th><?php esc_html_e( 'Stay', 'wp-booking-simple' ); ?></th>
+							<th><?php esc_html_e( 'Owner', 'wp-booking-simple' ); ?></th>
+							<th><?php esc_html_e( 'Payment', 'wp-booking-simple' ); ?></th>
+							<th><?php esc_html_e( 'Expected', 'wp-booking-simple' ); ?></th>
+							<th><?php esc_html_e( 'Received', 'wp-booking-simple' ); ?></th>
+							<th><?php esc_html_e( 'Difference', 'wp-booking-simple' ); ?></th>
+						</tr></thead>
+						<tbody>
+						<?php
+						$pay_labels = WP_Booking_Simple_Helpers::payment_statuses();
+						/* translators: date format of short dates in lists */
+						$short = __( 'Y-m-d', 'wp-booking-simple' );
+						foreach ( $listed as $p ) :
+							$b      = $p['booking'];
+							$state  = isset( $pay_labels[ $b->payment_status ] ) ? $b->payment_status : 'unpaid';
+							?>
+							<tr>
+								<td><a href="<?php echo esc_url( admin_url( 'admin.php?page=wp-booking-simple-list&view=all&s=' . rawurlencode( '#' . $b->id ) ) ); ?>"><strong><?php echo esc_html( '' !== $p['name'] ? $p['name'] : '#' . $b->id ); ?></strong></a><?php echo $b->email ? '<br /><small class="wpbs-muted">' . esc_html( $b->email ) . '</small>' : ''; ?></td>
+								<td><?php echo esc_html( date_i18n( $short, strtotime( $b->check_in ) ) . ' – ' . date_i18n( $short, strtotime( $b->check_out ) ) ); ?></td>
+								<td><?php echo esc_html( $b->owner ? $b->owner : '—' ); ?></td>
+								<td><span class="wpbs-pay wpbs-pay-<?php echo esc_attr( $state ); ?>"><?php echo esc_html( $pay_labels[ $state ] ); ?></span><?php echo $b->paid_on ? '<br /><small class="wpbs-muted">' . esc_html( date_i18n( $short, strtotime( $b->paid_on ) ) . ( isset( $pay_methods[ $b->payment_method ] ) ? ' · ' . $pay_methods[ $b->payment_method ] : '' ) ) . '</small>' : ''; ?><?php echo $p['open'] > 0 && ! $p['over'] ? '<br /><small class="wpbs-muted">' . esc_html__( 'Stay not over yet', 'wp-booking-simple' ) . '</small>' : ''; ?></td>
+								<td><?php echo esc_html( $money( $p['expected'] ) ); ?></td>
+								<td><?php echo esc_html( $money( $p['received'] ) ); ?></td>
+								<td<?php echo $p['open'] > 0 ? ' class="wpbs-dash-open"' : ''; ?>><?php echo esc_html( $money( $p['difference'] ) ); ?></td>
+							</tr>
+						<?php endforeach; ?>
+						</tbody>
+						<tfoot><tr>
+							<th colspan="4"><?php esc_html_e( 'Total', 'wp-booking-simple' ); ?></th>
+							<th><?php echo esc_html( $money( array_sum( array_column( $listed, 'expected' ) ) ) ); ?></th>
+							<th><?php echo esc_html( $money( array_sum( array_column( $listed, 'received' ) ) ) ); ?></th>
+							<th><?php echo esc_html( $money( array_sum( array_column( $listed, 'difference' ) ) ) ); ?></th>
+						</tr></tfoot>
+					</table>
+				<?php endif; ?>
+			</div>
+
 			<div class="wpbs-dash-grid">
 				<div class="wpbs-dash-panel">
-					<h2><?php esc_html_e( 'Bookings per guest', 'wp-booking-simple' ); ?></h2>
-					<?php if ( empty( $stats['by_guest'] ) ) : ?>
-						<p class="description"><?php esc_html_e( 'No data yet.', 'wp-booking-simple' ); ?></p>
-					<?php else : ?>
-						<table class="widefat striped">
-							<thead><tr>
-								<th><?php esc_html_e( 'Guest', 'wp-booking-simple' ); ?></th>
-								<th><?php esc_html_e( 'Bookings', 'wp-booking-simple' ); ?></th>
-								<th><?php esc_html_e( 'Nights', 'wp-booking-simple' ); ?></th>
-								<th><?php esc_html_e( 'Guests', 'wp-booking-simple' ); ?></th>
-								<th><?php esc_html_e( 'Revenue', 'wp-booking-simple' ); ?></th>
-							</tr></thead>
-							<tbody>
-							<?php foreach ( array_slice( $stats['by_guest'], 0, 15 ) as $g ) : ?>
-								<tr>
-									<td><strong><?php echo esc_html( $g['name'] ? $g['name'] : $g['email'] ); ?></strong><?php echo $g['email'] ? '<br /><small>' . esc_html( $g['email'] ) . '</small>' : ''; ?></td>
-									<td><?php echo esc_html( $g['bookings'] ); ?></td>
-									<td><?php echo esc_html( $g['nights'] ); ?></td>
-									<td><?php echo esc_html( $g['guests'] ); ?></td>
-									<td><?php echo esc_html( $money( $g['revenue'] ) ); ?></td>
-								</tr>
-							<?php endforeach; ?>
-							</tbody>
-						</table>
-					<?php endif; ?>
-				</div>
-
-				<div class="wpbs-dash-panel">
-					<h2><?php esc_html_e( 'Owner usage', 'wp-booking-simple' ); ?></h2>
-					<?php if ( empty( $stats['by_owner'] ) ) : ?>
-						<p class="description"><?php esc_html_e( 'No data yet.', 'wp-booking-simple' ); ?></p>
-					<?php else : ?>
-						<?php foreach ( $stats['by_owner'] as $o ) : ?>
-							<div class="wpbs-bar-row">
-								<span class="wpbs-bar-label"><?php echo esc_html( $o['owner'] ? $o['owner'] : __( 'Unassigned', 'wp-booking-simple' ) ); ?></span>
-								<span class="wpbs-bar-track"><span class="wpbs-bar-fill" style="width:<?php echo esc_attr( round( $o['nights'] / $max_owner * 100 ) ); ?>%;"></span></span>
-								<span class="wpbs-bar-value">
-									<?php
-									/* translators: 1: nights, 2: bookings */
-									echo esc_html( sprintf( __( '%1$d nights · %2$d bookings', 'wp-booking-simple' ), $o['nights'], $o['bookings'] ) );
-									?>
-								</span>
-							</div>
-						<?php endforeach; ?>
-					<?php endif; ?>
-
-					<h2 class="wpbs-dash-subhead"><?php esc_html_e( 'Payments by method', 'wp-booking-simple' ); ?></h2>
+					<h2><?php esc_html_e( 'Payments by method', 'wp-booking-simple' ); ?></h2>
 					<?php if ( empty( $stats['by_method'] ) ) : ?>
 						<p class="description"><?php esc_html_e( 'No payments recorded yet.', 'wp-booking-simple' ); ?></p>
 					<?php else : ?>
@@ -1055,20 +1399,7 @@ class WP_Booking_Simple_Admin {
 				</div>
 
 				<div class="wpbs-dash-panel">
-					<h2><?php esc_html_e( 'Bookings by month (check-in)', 'wp-booking-simple' ); ?></h2>
-					<?php if ( empty( $stats['by_month'] ) ) : ?>
-						<p class="description"><?php esc_html_e( 'No data yet.', 'wp-booking-simple' ); ?></p>
-					<?php else : ?>
-						<?php foreach ( $stats['by_month'] as $month => $count ) : ?>
-							<div class="wpbs-bar-row">
-								<span class="wpbs-bar-label"><?php echo esc_html( date_i18n( 'M Y', strtotime( $month . '-01' ) ) ); ?></span>
-								<span class="wpbs-bar-track"><span class="wpbs-bar-fill" style="width:<?php echo esc_attr( round( $count / $max_month * 100 ) ); ?>%;"></span></span>
-								<span class="wpbs-bar-value"><?php echo esc_html( $count ); ?></span>
-							</div>
-						<?php endforeach; ?>
-					<?php endif; ?>
-
-					<h2 class="wpbs-dash-subhead"><?php esc_html_e( 'Other', 'wp-booking-simple' ); ?></h2>
+					<h2><?php esc_html_e( 'Other', 'wp-booking-simple' ); ?></h2>
 					<ul class="wpbs-dash-list">
 						<li><?php echo esc_html( sprintf( /* translators: %d count */ __( 'Adults: %d', 'wp-booking-simple' ), $t['adults'] ) ); ?></li>
 						<li><?php echo esc_html( sprintf( /* translators: %d count */ __( 'Kids: %d', 'wp-booking-simple' ), $t['kids'] ) ); ?></li>
@@ -1157,6 +1488,7 @@ class WP_Booking_Simple_Admin {
 			// Validate and sanitize input.
 			$price_adult              = isset( $_POST['wpbsl_price_adult'] ) ? floatval( $_POST['wpbsl_price_adult'] ) : 0;
 			$price_kid                = isset( $_POST['wpbsl_price_kid'] ) ? floatval( $_POST['wpbsl_price_kid'] ) : 0;
+			$price_min                = isset( $_POST['wpbsl_price_min'] ) ? max( 0, floatval( $_POST['wpbsl_price_min'] ) ) : 0;
 			$child_groups             = WP_Booking_Simple_Helpers::sanitize_child_groups( isset( $_POST['wpbsl_child_groups'] ) ? wp_unslash( $_POST['wpbsl_child_groups'] ) : array() ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- cleaned field by field.
 			$currency                 = isset( $_POST['wpbsl_currency'] ) ? sanitize_text_field( wp_unslash( $_POST['wpbsl_currency'] ) ) : 'CHF';
 			$email_from               = isset( $_POST['wpbsl_email_from'] ) ? sanitize_email( wp_unslash( $_POST['wpbsl_email_from'] ) ) : '';
@@ -1172,7 +1504,6 @@ class WP_Booking_Simple_Admin {
 			$max_advance_days = isset( $_POST['wpbsl_max_advance_days'] ) ? absint( $_POST['wpbsl_max_advance_days'] ) : 0;
 			$default_adults   = isset( $_POST['wpbsl_default_adults'] ) ? max( 1, absint( $_POST['wpbsl_default_adults'] ) ) : 2;
 			$default_kids     = isset( $_POST['wpbsl_default_kids'] ) ? absint( $_POST['wpbsl_default_kids'] ) : 0;
-			$require_phone    = isset( $_POST['wpbsl_require_phone'] ) ? 1 : 0;
 			$show_last_name   = isset( $_POST['wpbsl_show_last_name'] ) ? 1 : 0;
 			$show_phone       = isset( $_POST['wpbsl_show_phone'] ) ? 1 : 0;
 			$show_kids        = isset( $_POST['wpbsl_show_kids'] ) ? 1 : 0;
@@ -1181,6 +1512,7 @@ class WP_Booking_Simple_Admin {
 			$show_owner       = isset( $_POST['wpbsl_show_owner'] ) ? 1 : 0;
 			$owners           = isset( $_POST['wpbsl_owners'] ) ? sanitize_textarea_field( wp_unslash( $_POST['wpbsl_owners'] ) ) : '';
 			$show_visitors    = isset( $_POST['wpbsl_show_visitors'] ) ? 1 : 0;
+			$form_of_address  = WP_Booking_Simple_Abilities::sanitize_value( isset( $_POST['wpbsl_form_of_address'] ) ? sanitize_key( wp_unslash( $_POST['wpbsl_form_of_address'] ) ) : '', 'form_of_address' );
 			$color_scheme     = ( isset( $_POST['wpbsl_color_scheme'] ) && 'theme' === $_POST['wpbsl_color_scheme'] ) ? 'theme' : 'plugin';
 
 			// Children who take a bed by default (the groups have their own numbers).
@@ -1321,6 +1653,7 @@ class WP_Booking_Simple_Admin {
 			} else {
 				update_option( 'wpbsl_price_adult', $price_adult );
 				update_option( 'wpbsl_price_kid', $price_kid );
+				update_option( 'wpbsl_price_min', $price_min );
 				update_option( 'wpbsl_child_groups', $child_groups );
 				update_option( 'wpbsl_currency', $currency );
 				update_option( 'wpbsl_email_from', $email_from );
@@ -1334,7 +1667,9 @@ class WP_Booking_Simple_Admin {
 				update_option( 'wpbsl_max_advance_days', $max_advance_days );
 				update_option( 'wpbsl_default_adults', $default_adults );
 				update_option( 'wpbsl_default_kids', $default_kids );
-				update_option( 'wpbsl_require_phone', $require_phone );
+				foreach ( array_keys( WP_Booking_Simple_Helpers::required_fields() ) as $field ) {
+					update_option( 'wpbsl_require_' . $field, isset( $_POST[ 'wpbsl_require_' . $field ] ) ? 1 : 0 );
+				}
 				update_option( 'wpbsl_show_last_name', $show_last_name );
 				update_option( 'wpbsl_show_phone', $show_phone );
 				update_option( 'wpbsl_show_kids', $show_kids );
@@ -1344,6 +1679,7 @@ class WP_Booking_Simple_Admin {
 				update_option( 'wpbsl_owners', $owners );
 				update_option( 'wpbsl_show_visitors', $show_visitors );
 				update_option( 'wpbsl_color_scheme', $color_scheme );
+				update_option( 'wpbsl_form_of_address', $form_of_address );
 				update_option( 'wpbsl_smtp_enabled', $smtp_enabled );
 				update_option( 'wpbsl_smtp_host', $smtp_host );
 				update_option( 'wpbsl_smtp_port', $smtp_port );
@@ -1437,6 +1773,15 @@ class WP_Booking_Simple_Admin {
 						<th scope="row"><?php esc_html_e( 'Age groups for kids', 'wp-booking-simple' ); ?></th>
 						<td>
 							<?php $this->render_child_groups( WP_Booking_Simple_Helpers::sanitize_child_groups( get_option( 'wpbsl_child_groups', array() ) ), $currency ); ?>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row">
+							<label for="wpbsl_price_min"><?php esc_html_e( 'Minimum price per night', 'wp-booking-simple' ); ?></label>
+						</th>
+						<td>
+							<input type="number" step="0.01" min="0" id="wpbsl_price_min" name="wpbsl_price_min" value="<?php echo esc_attr( get_option( 'wpbsl_price_min', 0 ) ); ?>" class="regular-text" />
+							<p class="description"><?php esc_html_e( 'Charged for a night when the guests add up to less. 0 for none.', 'wp-booking-simple' ); ?></p>
 						</td>
 					</tr>
 					<tr>
@@ -1606,6 +1951,30 @@ class WP_Booking_Simple_Admin {
 						<p class="description"><?php esc_html_e( 'Only without age groups; each group has its own default number.', 'wp-booking-simple' ); ?></p></td>
 				</tr>
 				<tr>
+					<th scope="row"><?php esc_html_e( 'Required fields', 'wp-booking-simple' ); ?></th>
+					<td class="wpbs-required-fields">
+						<?php
+						$always = array( __( 'Check-in', 'wp-booking-simple' ), __( 'Check-out', 'wp-booking-simple' ), __( 'Adults', 'wp-booking-simple' ), __( 'First Name', 'wp-booking-simple' ), __( 'Email', 'wp-booking-simple' ) );
+						foreach ( $always as $label ) :
+							?>
+							<label><input type="checkbox" checked disabled /> <?php echo esc_html( $label ); ?></label>
+						<?php endforeach; ?>
+						<?php
+						$choices = array(
+							'last_name' => array( __( 'Last Name', 'wp-booking-simple' ), 1 ),
+							'phone'     => array( __( 'Phone', 'wp-booking-simple' ), 0 ),
+							'owner'     => array( __( 'Owner', 'wp-booking-simple' ), 0 ),
+							'visitors'  => array( __( 'Visitors welcome?', 'wp-booking-simple' ), 0 ),
+							'notes'     => array( __( 'Notes', 'wp-booking-simple' ), 0 ),
+						);
+						foreach ( $choices as $field => $choice ) :
+							?>
+							<label><input type="checkbox" name="wpbsl_require_<?php echo esc_attr( $field ); ?>" value="1" <?php checked( 1, (int) get_option( 'wpbsl_require_' . $field, $choice[1] ) ); ?> /> <?php echo esc_html( $choice[0] ); ?></label>
+						<?php endforeach; ?>
+						<p class="description"><?php esc_html_e( 'Marked with * on the booking form. Grey ones are always needed. A field that is not shown is never required.', 'wp-booking-simple' ); ?></p>
+					</td>
+				</tr>
+				<tr>
 					<th scope="row"><?php esc_html_e( 'Last Name Field', 'wp-booking-simple' ); ?></th>
 					<td>
 						<label>
@@ -1632,12 +2001,6 @@ class WP_Booking_Simple_Admin {
 							<input type="checkbox" name="wpbsl_show_phone" value="1" <?php checked( 1, (int) get_option( 'wpbsl_show_phone', 1 ) ); ?> />
 							<?php esc_html_e( 'Show the phone field on the booking form.', 'wp-booking-simple' ); ?>
 						</label>
-						<br />
-						<label>
-							<input type="checkbox" name="wpbsl_require_phone" value="1" <?php checked( 1, (int) get_option( 'wpbsl_require_phone', 0 ) ); ?> />
-							<?php esc_html_e( 'Require the guest to provide a phone number.', 'wp-booking-simple' ); ?>
-						</label>
-						<p class="description"><?php esc_html_e( 'Requiring a phone number only applies while the field is shown.', 'wp-booking-simple' ); ?></p>
 					</td>
 				</tr>
 				<tr>
@@ -1671,6 +2034,18 @@ class WP_Booking_Simple_Admin {
 							<?php esc_html_e( 'Show a "Visitors welcome?" yes/no field on the booking form.', 'wp-booking-simple' ); ?>
 						</label>
 						<p class="description"><?php esc_html_e( 'Available in emails as {visitors_welcome}.', 'wp-booking-simple' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="wpbsl_form_of_address"><?php esc_html_e( 'Form of address (German)', 'wp-booking-simple' ); ?></label></th>
+					<td>
+						<?php $wpbsl_address = get_option( 'wpbsl_form_of_address', '' ); ?>
+						<select id="wpbsl_form_of_address" name="wpbsl_form_of_address">
+							<option value="" <?php selected( '', $wpbsl_address ); ?>><?php esc_html_e( 'Like the site language', 'wp-booking-simple' ); ?></option>
+							<option value="du" <?php selected( 'du', $wpbsl_address ); ?>><?php esc_html_e( 'Informal (du)', 'wp-booking-simple' ); ?></option>
+							<option value="sie" <?php selected( 'sie', $wpbsl_address ); ?>><?php esc_html_e( 'Formal (Sie)', 'wp-booking-simple' ); ?></option>
+						</select>
+						<p class="description"><?php esc_html_e( 'For the calendar, form, booking page and standard emails. The rest of the site stays as it is.', 'wp-booking-simple' ); ?></p>
 					</td>
 				</tr>
 				<tr>
@@ -1835,7 +2210,7 @@ Herzliche Grüsse
 				$de_starters = array(
 					'confirmation' => array(
 						'subject' => 'Buchungsbestätigung – {site_name}',
-						'body'    => "Hallo {guest_name}
+						'body'    => "Hallo {first_name}
 
 vielen Dank für deine Buchung – wir freuen uns sehr auf deinen Aufenthalt!
 
@@ -1852,7 +2227,7 @@ Herzliche Grüsse
 					),
 					'cancellation' => array(
 						'subject' => 'Buchung storniert – {site_name}',
-						'body'    => "Hallo {guest_name}
+						'body'    => "Hallo {first_name}
 
 deine Buchung wurde storniert. Falls dies ein Versehen war, melde dich bitte bei uns.
 
@@ -1861,7 +2236,7 @@ Herzliche Grüsse
 					),
 					'reminder'     => array(
 						'subject' => 'Zahlungserinnerung – {site_name}',
-						'body'    => "Hallo {guest_name}
+						'body'    => "Hallo {first_name}
 
 eine freundliche Erinnerung an den offenen Betrag für deine Buchung.
 

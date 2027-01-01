@@ -17,9 +17,6 @@ msgstr "%1$d gesperrte Zeiträume, zuletzt synchronisiert am %2$s."
 msgid "%1$d bookings found: %2$d would be imported, %3$d were imported before."
 msgstr "%1$d Buchungen gefunden: %2$d würden importiert, %3$d wurden bereits früher importiert."
 
-msgid "%1$d nights · %2$d bookings"
-msgstr "%1$d Nächte · %2$d Buchungen"
-
 msgid "%1$s - Booking #%2$d"
 msgstr "%1$s – Buchung #%2$d"
 
@@ -28,6 +25,9 @@ msgstr "%1$s am %2$s"
 
 msgid "%1$s updated the guests per night - %2$s"
 msgstr "%1$s hat die Personen pro Nacht angepasst - %2$s"
+
+msgid "%1$s · as of %2$s"
+msgstr "%1$s · Stand %2$s"
 
 msgid "%d adult"
 msgid_plural "%d adults"
@@ -63,6 +63,9 @@ msgstr "%s offen"
 
 msgid "%s per night"
 msgstr "%s pro Nacht"
+
+msgid "A booking with several owners counts for each of them; its amounts are shared equally."
+msgstr "Eine Buchung mit mehreren Eigentümern zählt bei jedem; die Beträge werden gleichmäßig aufgeteilt."
 
 msgid "A confirmation email with a link to manage your booking is on its way. If you don't see it shortly, please check your spam folder."
 msgstr "Eine Bestätigungs-E-Mail mit einem Link zur Verwaltung Ihrer Buchung ist unterwegs. Falls Sie sie nicht in Kürze sehen, prüfen Sie bitte Ihren Spam-Ordner."
@@ -183,6 +186,9 @@ msgstr "An- oder Abreisetag"
 msgid "Arrival reminder"
 msgstr "Erinnerung vor der Anreise"
 
+msgid "At least %s per night"
+msgstr "Mindestens %s pro Nacht"
+
 msgid "At least one adult is required."
 msgstr "Mindestens ein Erwachsener ist erforderlich."
 
@@ -215,6 +221,9 @@ msgstr "Bank"
 
 msgid "Bank name (optional)"
 msgstr "Bankname (optional)"
+
+msgid "Bank:"
+msgstr "Bank:"
 
 msgid "Before you leave"
 msgstr "Vor der Abreise"
@@ -327,8 +336,8 @@ msgstr "Buchung aktualisiert."
 msgid "Bookings"
 msgstr "Buchungen"
 
-msgid "Bookings by month (check-in)"
-msgstr "Buchungen nach Monat (Anreise)"
+msgid "Bookings %d"
+msgstr "Buchungen %d"
 
 msgid "Bookings can only be made up to %d days ahead."
 msgstr "Buchungen sind nur bis zu %d Tage im Voraus möglich."
@@ -337,9 +346,6 @@ msgid "Bookings must be made at least %d day in advance."
 msgid_plural "Bookings must be made at least %d days in advance."
 msgstr[0] "Buchungen müssen mindestens %d Tag im Voraus erfolgen."
 msgstr[1] "Buchungen müssen mindestens %d Tage im Voraus erfolgen."
-
-msgid "Bookings per guest"
-msgstr "Buchungen pro Gast"
 
 msgid "Bookings welcoming visitors: %d"
 msgstr "Buchungen mit willkommenem Besuch: %d"
@@ -380,6 +386,18 @@ msgstr "Textfarbe der Schaltfläche"
 msgid "Button typography"
 msgstr "Typografie der Schaltfläche"
 
+msgid "By booking email"
+msgstr "Nach Buchungs-E-Mail"
+
+msgid "By month"
+msgstr "Nach Monat"
+
+msgid "By owner"
+msgstr "Nach Eigentümer"
+
+msgid "By person"
+msgstr "Nach Person"
+
 msgid "Calculate prices with the current rates (otherwise the price stays 0)"
 msgstr "Preise mit den aktuellen Tarifen berechnen (sonst bleibt der Preis 0)"
 
@@ -416,11 +434,14 @@ msgstr "Bargeld"
 msgid "Change history"
 msgstr "Änderungsverlauf"
 
-msgid "Changes a booking: status (pending, confirmed, cancelled), owner, notes, payment_status, payment_method, amount_paid, and nightly_guests (people who actually stayed each night: {\"YYYY-MM-DD\": {\"adults\": n, \"kids\": n}} or, with age groups, {\"adults\": n, \"children\": {\"group key\": n}}}; the price is recalculated from the current rates, and the global rules apply: at least one adult and at most the capacity per night). Cancelling emails the guest and the change is recorded in the booking history."
+msgid "Changes a booking: status (pending, confirmed, cancelled), owner, notes, payment_status, payment_method, amount_paid, paid_on (YYYY-MM-DD), total_price, and nightly_guests (people who actually stayed each night: {\"YYYY-MM-DD\": {\"adults\": n, \"kids\": n}} or, with age groups, {\"adults\": n, \"children\": {\"group key\": n}}}; the price is recalculated from the current rates, and the global rules apply: at least one adult and at most the capacity per night). Cancelling emails the guest and the change is recorded in the booking history."
 msgstr "Ändert eine Buchung: Status (pending, confirmed, cancelled), Eigentümer, Notizen, payment_status, payment_method, amount_paid oder nightly_guests (tatsächliche Personen pro Nacht, auch nach Altersgruppe: {\"YYYY-MM-DD\": {\"adults\": n, \"children\": {\"Gruppe\": n}}}; der Preis wird daraus berechnet)."
 
 msgid "Changes one or more settings or email templates. Pass only the options to change, keyed by option name (see get-settings). Unknown options are rejected."
 msgstr "Ändert eine oder mehrere Einstellungen oder E-Mail-Vorlagen. Nur die zu ändernden Optionen übergeben, mit dem Optionsnamen als Schlüssel (siehe get-settings). Unbekannte Optionen werden abgelehnt."
+
+msgid "Charged for a night when the guests add up to less. 0 for none."
+msgstr "Gilt für eine Nacht, wenn die Gäste zusammen weniger ergeben. 0 für keinen."
 
 msgid "Check availability, pick your dates and send your request - the price is calculated while you fill in the form."
 msgstr "Verfügbarkeit prüfen, Daten wählen und Anfrage senden – der Preis wird beim Ausfüllen des Formulars berechnet."
@@ -512,6 +533,9 @@ msgstr "Termine, die in einem anderen Kalender belegt sind (Google Kalender, Air
 msgid "Day cell height"
 msgstr "Höhe der Tageszelle"
 
+msgid "Days"
+msgstr "Tage"
+
 msgid "Dear {guest_name},\n\nThank you for your booking! We are pleased to confirm your reservation.\n\n{booking_details}\n\n{payment_info}\n\nYou can manage or cancel your booking using the link below:\n\n{manage_link}\n\nWe look forward to welcoming you!\n\nBest regards,\n{site_name}"
 msgstr "Liebe/r {guest_name},\n\nvielen Dank für Ihre Buchung! Wir freuen uns, Ihre Reservierung zu bestätigen.\n\n{booking_details}\n\n{payment_info}\n\nSie können Ihre Buchung über den folgenden Link verwalten oder stornieren:\n\n{manage_link}\n\nWir freuen uns darauf, Sie begrüßen zu dürfen!\n\nMit freundlichen Grüßen,\n{site_name}"
 
@@ -548,6 +572,9 @@ msgstr "Hinweis vor der Abreise"
 msgid "Departure note"
 msgstr "Hinweis vor der Abreise"
 
+msgid "Difference"
+msgstr "Differenz"
+
 msgid "Display a monthly calendar showing booking availability and allowing date selection."
 msgstr "Zeigt einen Monatskalender mit der Buchungsverfügbarkeit an und ermöglicht die Datumsauswahl."
 
@@ -556,6 +583,9 @@ msgstr "Trennlinie"
 
 msgid "Do not send reminders for moments that have already passed"
 msgstr "Keine Erinnerungen für bereits verstrichene Zeitpunkte senden"
+
+msgid "Download PDF"
+msgstr "PDF herunterladen"
 
 msgid "Drag to reorder"
 msgstr "Zum Umsortieren ziehen"
@@ -595,6 +625,15 @@ msgstr "Verschlüsselung"
 
 msgid "Enter the owner names in the settings"
 msgstr "Eigentümernamen in den Einstellungen erfassen"
+
+msgid "Everything is paid."
+msgstr "Alles ist bezahlt."
+
+msgid "Expected"
+msgstr "Erwartet"
+
+msgid "Expected (%s)"
+msgstr "Erwartet (%s)"
 
 msgid "Export CSV"
 msgstr "CSV exportieren"
@@ -638,17 +677,26 @@ msgstr "Vorname"
 msgid "For Gmail: host smtp.gmail.com, port 587 (TLS), your full address as the username, and a Google \"App Password\" (not your normal password) as the password."
 msgstr "Für Gmail: Host smtp.gmail.com, Port 587 (TLS), Ihre vollständige Adresse als Benutzername und ein Google-„App-Passwort“ (nicht Ihr normales Passwort) als Passwort."
 
+msgid "For the calendar, form, booking page and standard emails. The rest of the site stays as it is."
+msgstr "Gilt für Kalender, Formular, Buchungsseite und Standard-E-Mails. Der Rest der Website bleibt unverändert."
+
 msgid "Form Settings"
 msgstr "Formulareinstellungen"
 
 msgid "Form background"
 msgstr "Hintergrund des Formulars"
 
+msgid "Form of address (German)"
+msgstr "Anrede"
+
 msgid "Form padding"
 msgstr "Innenabstand des Formulars"
 
 msgid "Form shadow"
 msgstr "Schatten des Formulars"
+
+msgid "Formal (Sie)"
+msgstr "Formell"
 
 msgid "Free"
 msgstr "Gratis"
@@ -743,6 +791,9 @@ msgstr "Import aus WP Booking System"
 msgid "Imported: a single day in WP Booking System, taken over as one night."
 msgstr "Importiert: im WP Booking System nur ein Tag, als eine Nacht übernommen."
 
+msgid "Informal (du)"
+msgstr "Informell (Du)"
+
 msgid "Insert German starter templates"
 msgstr "Deutsche Vorlagen einsetzen"
 
@@ -752,8 +803,8 @@ msgstr "Tag einfügen"
 msgid "Inserted — remember to click Save Settings."
 msgstr "Eingefügt – denken Sie daran, auf „Einstellungen speichern“ zu klicken."
 
-msgid "Insights across all non-cancelled bookings. Filter by check-in date below; the export respects the same range."
-msgstr "Auswertungen über alle nicht stornierten Buchungen. Filtern Sie unten nach Anreisedatum; der Export berücksichtigt denselben Zeitraum."
+msgid "Insights across all non-cancelled bookings. A stay over New Year counts for the year with more of its nights. The CSV export follows the selection below."
+msgstr "Auswertung aller nicht stornierten Buchungen. Ein Aufenthalt über Neujahr zählt zum Jahr mit mehr seiner Nächte. Der CSV-Export folgt der Auswahl unten."
 
 msgid "Invalid admin notification email address."
 msgstr "Ungültige E-Mail-Adresse für Administrator-Benachrichtigungen."
@@ -806,20 +857,23 @@ msgstr "Nachname"
 msgid "Leave this field empty"
 msgstr "Dieses Feld leer lassen"
 
+msgid "Like the site language"
+msgstr "Wie die Sprache der Website"
+
 msgid "List"
 msgstr "Liste"
 
 msgid "List bookings"
 msgstr "Buchungen auflisten"
 
+msgid "List every payment"
+msgstr "Alle Zahlungen auflisten"
+
 msgid "Lists bookings, optionally filtered by status (pending, confirmed, cancelled) and a date range (YYYY-MM-DD)."
 msgstr "Listet Buchungen auf, optional gefiltert nach Status (pending, confirmed, cancelled) und Zeitraum (JJJJ-MM-TT)."
 
 msgid "Manage Booking"
 msgstr "Buchung verwalten"
-
-msgid "Manage Your Booking"
-msgstr "Verwalten Sie Ihre Buchung"
 
 msgid "Manage booking page"
 msgstr "Seite „Buchung verwalten“"
@@ -829,6 +883,9 @@ msgstr "Als bezahlt markieren"
 
 msgid "Mark stays that already ended as paid"
 msgstr "Bereits beendete Aufenthalte als bezahlt markieren"
+
+msgid "Marked with * on the booking form. Grey ones are always needed. A field that is not shown is never required."
+msgstr "Im Buchungsformular mit * markiert. Graue Felder braucht es immer. Ein ausgeblendetes Feld ist nie Pflicht."
 
 msgid "Maximum Stay (nights)"
 msgstr "Maximalaufenthalt (Nächte)"
@@ -848,8 +905,14 @@ msgstr "Mindestvorlaufzeit (Tage)"
 msgid "Minimum Stay (nights)"
 msgstr "Mindestaufenthalt (Nächte)"
 
+msgid "Minimum price per night"
+msgstr "Mindestpreis pro Nacht"
+
 msgid "Month"
 msgstr "Monat"
+
+msgid "Month of arrival"
+msgstr "Anreisemonat"
 
 msgid "Months shown:"
 msgstr "Angezeigte Monate:"
@@ -905,6 +968,9 @@ msgstr "Noch keine Blöcke – fügen Sie einen hinzu, um diese E-Mail zu erstel
 msgid "No bookings found."
 msgstr "Keine Buchungen gefunden."
 
+msgid "No bookings in this period."
+msgstr "Keine Buchungen in diesem Zeitraum."
+
 msgid "No changes recorded yet."
 msgstr "Noch keine Änderungen erfasst."
 
@@ -914,11 +980,20 @@ msgstr "Keine Änderungen zum Speichern."
 msgid "No data yet."
 msgstr "Noch keine Daten."
 
+msgid "No email"
+msgstr "Ohne E-Mail"
+
+msgid "No name"
+msgstr "Ohne Namen"
+
 msgid "No payments recorded yet."
 msgstr "Noch keine Zahlungen erfasst."
 
 msgid "No settings given."
 msgstr "Keine Einstellungen angegeben."
+
+msgid "No."
+msgstr "Nr."
 
 msgid "None"
 msgstr "Keine"
@@ -940,6 +1015,12 @@ msgstr "Nur anhängen, solange die Buchung noch einen offenen Betrag hat"
 
 msgid "Only without age groups; each group has its own default number."
 msgstr "Gilt nur ohne Altersgruppen; jede Gruppe hat ihre eigene Vorgabe."
+
+msgid "Open"
+msgstr "Offen"
+
+msgid "Open (%s)"
+msgstr "Offen (%s)"
 
 msgid "Optional, up to eight. Each group gets its own field on the booking form and its own price; 0 means free. Without groups the form has one \"Kids\" field. \"Needs a bed\" decides whether the group counts towards the maximum capacity."
 msgstr "Optional, bis zu acht. Jede Gruppe erhält ein eigenes Feld im Buchungsformular und einen eigenen Preis; 0 bedeutet gratis. Ohne Gruppen hat das Formular ein einziges Feld «Kinder». «Braucht ein Bett» legt fest, ob die Gruppe zur maximalen Kapazität zählt."
@@ -965,14 +1046,17 @@ msgstr "Eigentümer-Feld"
 msgid "Owner names (one per line):"
 msgstr "Eigentümernamen (einer pro Zeile):"
 
-msgid "Owner usage"
-msgstr "Nutzung nach Eigentümer"
-
 msgid "Pages"
 msgstr "Seiten"
 
 msgid "Paid"
 msgstr "Bezahlt"
+
+msgid "Paid by"
+msgstr "Bezahlt mit"
+
+msgid "Paid on"
+msgstr "Bezahlt am"
 
 msgid "Partially paid"
 msgstr "Teilweise bezahlt"
@@ -988,6 +1072,9 @@ msgstr "Jetzt bezahlen"
 
 msgid "Pay with TWINT"
 msgstr "Mit TWINT bezahlen"
+
+msgid "Payable to:"
+msgstr "Zugunsten von:"
 
 msgid "Payment"
 msgstr "Zahlung"
@@ -1016,8 +1103,14 @@ msgstr "Zahlungsstatus"
 msgid "Payment:"
 msgstr "Zahlung:"
 
+msgid "Payments"
+msgstr "Zahlungen"
+
 msgid "Payments by method"
 msgstr "Zahlungen nach Methode"
+
+msgid "Payments: expected and received"
+msgstr "Zahlungen: erwartet und erhalten"
 
 msgid "Pending"
 msgstr "Ausstehend"
@@ -1033,6 +1126,18 @@ msgstr "Telefon"
 
 msgid "Phone Field"
 msgstr "Telefonfeld"
+
+msgid "Please check this number."
+msgstr "Bitte diese Zahl prüfen."
+
+msgid "Please check: %s"
+msgstr "Bitte prüfen: %s"
+
+msgid "Please choose"
+msgstr "Bitte wählen"
+
+msgid "Please choose at least one."
+msgstr "Bitte mindestens eine Auswahl treffen."
 
 msgid "Please enter a name."
 msgstr "Bitte geben Sie einen Namen ein."
@@ -1055,8 +1160,8 @@ msgstr "Bitte tragen Sie ein, wie viele Personen pro Nacht tatsächlich übernac
 msgid "Please fill in all required fields."
 msgstr "Bitte füllen Sie alle Pflichtfelder aus."
 
-msgid "Please provide a phone number."
-msgstr "Bitte geben Sie eine Telefonnummer an."
+msgid "Please fill in this field."
+msgstr "Bitte ausfüllen."
 
 msgid "Please select a valid date range (check-out after check-in)."
 msgstr "Bitte wählen Sie einen gültigen Datumsbereich (Abreise nach Anreise)."
@@ -1103,6 +1208,12 @@ msgstr "Preise, Felder und Buchungsregeln werden unter WP Booking Simple → Ein
 msgid "Recalc"
 msgstr "Neu berechnen"
 
+msgid "Received"
+msgstr "Erhalten"
+
+msgid "Received (%s)"
+msgstr "Erhalten (%s)"
+
 msgid "Reference:"
 msgstr "Referenz:"
 
@@ -1118,11 +1229,11 @@ msgstr "Den Text der E-Mails für Bestätigung, Stornierung und Erinnerung durch
 msgid "Request failed. Please try again."
 msgstr "Anfrage fehlgeschlagen. Bitte versuchen Sie es erneut."
 
-msgid "Require the guest to provide a phone number."
-msgstr "Den Gast zur Angabe einer Telefonnummer verpflichten."
+msgid "Required field"
+msgstr "Pflichtfeld"
 
-msgid "Requiring a phone number only applies while the field is shown."
-msgstr "Die Telefonpflicht gilt nur, solange das Feld angezeigt wird."
+msgid "Required fields"
+msgstr "Pflichtfelder"
 
 msgid "Reset"
 msgstr "Zurücksetzen"
@@ -1283,8 +1394,17 @@ msgstr "Wird als Ort der Kalenderdatei (.ics) angezeigt, die den Buchungs-E-Mail
 msgid "Shown in the payment details on the confirmation email and at checkout."
 msgstr "Wird in den Zahlungsdetails der Bestätigungs-E-Mail und beim Checkout angezeigt."
 
+msgid "Statistics"
+msgstr "Statistik"
+
 msgid "Status"
 msgstr "Status"
+
+msgid "Stay"
+msgstr "Aufenthalt"
+
+msgid "Stay not over yet"
+msgstr "Aufenthalt noch nicht vorbei"
 
 msgid "Stored in your database. Leave blank to keep the current password."
 msgstr "In Ihrer Datenbank gespeichert. Leer lassen, um das aktuelle Passwort beizubehalten."
@@ -1435,6 +1555,9 @@ msgstr "Heute"
 msgid "Too many requests. Please try again in an hour or contact us directly."
 msgstr "Zu viele Anfragen. Bitte versuchen Sie es in einer Stunde noch einmal oder kontaktieren Sie uns direkt."
 
+msgid "Total"
+msgstr "Total"
+
 msgid "Total Price:"
 msgstr "Gesamtpreis:"
 
@@ -1470,6 +1593,9 @@ msgstr "Unbekannte oder geschützte Einstellungen: %s"
 
 msgid "Unpaid"
 msgstr "Unbezahlt"
+
+msgid "Unpaid bookings"
+msgstr "Unbezahlte Buchungen"
 
 msgid "Unspecified"
 msgstr "Nicht angegeben"
@@ -1548,6 +1674,9 @@ msgstr "Breite (px, optional)"
 
 msgid "With this off, every booking counts as adults only and the kid price is never applied."
 msgstr "Ist dies ausgeschaltet, zählt jede Buchung nur Erwachsene und der Kinderpreis wird nie angewendet."
+
+msgid "Y-m-d"
+msgstr "d.m.Y"
 
 msgid "Year"
 msgstr "Jahr"

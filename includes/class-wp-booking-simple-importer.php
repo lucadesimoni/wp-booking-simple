@@ -176,7 +176,7 @@ class WP_Booking_Simple_Importer {
 		$paid  = ! empty( $opts['mark_past_paid'] ) && 'cancelled' !== $status_map[ $old_status ] && $check_out < gmdate( 'Y-m-d' );
 		$price = 0.0;
 		if ( ! empty( $opts['recalc_prices'] ) ) {
-			$price = WP_Booking_Simple_Helpers::calculate_price( $check_in, $check_out, $adults, 0, (float) get_option( 'wpbsl_price_adult', 50 ), (float) get_option( 'wpbsl_price_kid', 25 ) );
+			$price = WP_Booking_Simple_Helpers::calculate_price( $check_in, $check_out, $adults, 0, (float) get_option( 'wpbsl_price_adult', 50 ), (float) get_option( 'wpbsl_price_kid', 25 ), (float) get_option( 'wpbsl_price_min', 0 ) );
 		}
 
 		$notes = self::field_value( $fields, 'notes' );

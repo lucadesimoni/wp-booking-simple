@@ -17,9 +17,6 @@ msgstr ""
 msgid "%1$d bookings found: %2$d would be imported, %3$d were imported before."
 msgstr ""
 
-msgid "%1$d nights · %2$d bookings"
-msgstr ""
-
 msgid "%1$s - Booking #%2$d"
 msgstr ""
 
@@ -27,6 +24,9 @@ msgid "%1$s on %2$s"
 msgstr ""
 
 msgid "%1$s updated the guests per night - %2$s"
+msgstr ""
+
+msgid "%1$s · as of %2$s"
 msgstr ""
 
 msgid "%d adult"
@@ -62,6 +62,9 @@ msgid "%s outstanding"
 msgstr ""
 
 msgid "%s per night"
+msgstr ""
+
+msgid "A booking with several owners counts for each of them; its amounts are shared equally."
 msgstr ""
 
 msgid "A confirmation email with a link to manage your booking is on its way. If you don't see it shortly, please check your spam folder."
@@ -183,6 +186,9 @@ msgstr ""
 msgid "Arrival reminder"
 msgstr ""
 
+msgid "At least %s per night"
+msgstr ""
+
 msgid "At least one adult is required."
 msgstr ""
 
@@ -214,6 +220,9 @@ msgid "Bank"
 msgstr ""
 
 msgid "Bank name (optional)"
+msgstr ""
+
+msgid "Bank:"
 msgstr ""
 
 msgid "Before you leave"
@@ -327,7 +336,7 @@ msgstr ""
 msgid "Bookings"
 msgstr ""
 
-msgid "Bookings by month (check-in)"
+msgid "Bookings %d"
 msgstr ""
 
 msgid "Bookings can only be made up to %d days ahead."
@@ -337,9 +346,6 @@ msgid "Bookings must be made at least %d day in advance."
 msgid_plural "Bookings must be made at least %d days in advance."
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Bookings per guest"
-msgstr ""
 
 msgid "Bookings welcoming visitors: %d"
 msgstr ""
@@ -380,6 +386,18 @@ msgstr ""
 msgid "Button typography"
 msgstr ""
 
+msgid "By booking email"
+msgstr ""
+
+msgid "By month"
+msgstr ""
+
+msgid "By owner"
+msgstr ""
+
+msgid "By person"
+msgstr ""
+
 msgid "Calculate prices with the current rates (otherwise the price stays 0)"
 msgstr ""
 
@@ -416,10 +434,13 @@ msgstr ""
 msgid "Change history"
 msgstr ""
 
-msgid "Changes a booking: status (pending, confirmed, cancelled), owner, notes, payment_status, payment_method, amount_paid, and nightly_guests (people who actually stayed each night: {\"YYYY-MM-DD\": {\"adults\": n, \"kids\": n}} or, with age groups, {\"adults\": n, \"children\": {\"group key\": n}}}; the price is recalculated from the current rates, and the global rules apply: at least one adult and at most the capacity per night). Cancelling emails the guest and the change is recorded in the booking history."
+msgid "Changes a booking: status (pending, confirmed, cancelled), owner, notes, payment_status, payment_method, amount_paid, paid_on (YYYY-MM-DD), total_price, and nightly_guests (people who actually stayed each night: {\"YYYY-MM-DD\": {\"adults\": n, \"kids\": n}} or, with age groups, {\"adults\": n, \"children\": {\"group key\": n}}}; the price is recalculated from the current rates, and the global rules apply: at least one adult and at most the capacity per night). Cancelling emails the guest and the change is recorded in the booking history."
 msgstr ""
 
 msgid "Changes one or more settings or email templates. Pass only the options to change, keyed by option name (see get-settings). Unknown options are rejected."
+msgstr ""
+
+msgid "Charged for a night when the guests add up to less. 0 for none."
 msgstr ""
 
 msgid "Check availability, pick your dates and send your request - the price is calculated while you fill in the form."
@@ -512,6 +533,9 @@ msgstr ""
 msgid "Day cell height"
 msgstr ""
 
+msgid "Days"
+msgstr ""
+
 msgid "Dear {guest_name},\n\nThank you for your booking! We are pleased to confirm your reservation.\n\n{booking_details}\n\n{payment_info}\n\nYou can manage or cancel your booking using the link below:\n\n{manage_link}\n\nWe look forward to welcoming you!\n\nBest regards,\n{site_name}"
 msgstr ""
 
@@ -548,6 +572,9 @@ msgstr ""
 msgid "Departure note"
 msgstr ""
 
+msgid "Difference"
+msgstr ""
+
 msgid "Display a monthly calendar showing booking availability and allowing date selection."
 msgstr ""
 
@@ -555,6 +582,9 @@ msgid "Divider"
 msgstr ""
 
 msgid "Do not send reminders for moments that have already passed"
+msgstr ""
+
+msgid "Download PDF"
 msgstr ""
 
 msgid "Drag to reorder"
@@ -594,6 +624,15 @@ msgid "Encryption"
 msgstr ""
 
 msgid "Enter the owner names in the settings"
+msgstr ""
+
+msgid "Everything is paid."
+msgstr ""
+
+msgid "Expected"
+msgstr ""
+
+msgid "Expected (%s)"
 msgstr ""
 
 msgid "Export CSV"
@@ -638,16 +677,25 @@ msgstr ""
 msgid "For Gmail: host smtp.gmail.com, port 587 (TLS), your full address as the username, and a Google \"App Password\" (not your normal password) as the password."
 msgstr ""
 
+msgid "For the calendar, form, booking page and standard emails. The rest of the site stays as it is."
+msgstr ""
+
 msgid "Form Settings"
 msgstr ""
 
 msgid "Form background"
 msgstr ""
 
+msgid "Form of address (German)"
+msgstr ""
+
 msgid "Form padding"
 msgstr ""
 
 msgid "Form shadow"
+msgstr ""
+
+msgid "Formal (Sie)"
 msgstr ""
 
 msgid "Free"
@@ -743,6 +791,9 @@ msgstr ""
 msgid "Imported: a single day in WP Booking System, taken over as one night."
 msgstr ""
 
+msgid "Informal (du)"
+msgstr ""
+
 msgid "Insert German starter templates"
 msgstr ""
 
@@ -752,7 +803,7 @@ msgstr ""
 msgid "Inserted — remember to click Save Settings."
 msgstr ""
 
-msgid "Insights across all non-cancelled bookings. Filter by check-in date below; the export respects the same range."
+msgid "Insights across all non-cancelled bookings. A stay over New Year counts for the year with more of its nights. The CSV export follows the selection below."
 msgstr ""
 
 msgid "Invalid admin notification email address."
@@ -806,19 +857,22 @@ msgstr ""
 msgid "Leave this field empty"
 msgstr ""
 
+msgid "Like the site language"
+msgstr ""
+
 msgid "List"
 msgstr ""
 
 msgid "List bookings"
 msgstr ""
 
+msgid "List every payment"
+msgstr ""
+
 msgid "Lists bookings, optionally filtered by status (pending, confirmed, cancelled) and a date range (YYYY-MM-DD)."
 msgstr ""
 
 msgid "Manage Booking"
-msgstr ""
-
-msgid "Manage Your Booking"
 msgstr ""
 
 msgid "Manage booking page"
@@ -828,6 +882,9 @@ msgid "Mark as paid"
 msgstr ""
 
 msgid "Mark stays that already ended as paid"
+msgstr ""
+
+msgid "Marked with * on the booking form. Grey ones are always needed. A field that is not shown is never required."
 msgstr ""
 
 msgid "Maximum Stay (nights)"
@@ -848,7 +905,13 @@ msgstr ""
 msgid "Minimum Stay (nights)"
 msgstr ""
 
+msgid "Minimum price per night"
+msgstr ""
+
 msgid "Month"
+msgstr ""
+
+msgid "Month of arrival"
 msgstr ""
 
 msgid "Months shown:"
@@ -905,6 +968,9 @@ msgstr ""
 msgid "No bookings found."
 msgstr ""
 
+msgid "No bookings in this period."
+msgstr ""
+
 msgid "No changes recorded yet."
 msgstr ""
 
@@ -914,10 +980,19 @@ msgstr ""
 msgid "No data yet."
 msgstr ""
 
+msgid "No email"
+msgstr ""
+
+msgid "No name"
+msgstr ""
+
 msgid "No payments recorded yet."
 msgstr ""
 
 msgid "No settings given."
+msgstr ""
+
+msgid "No."
 msgstr ""
 
 msgid "None"
@@ -939,6 +1014,12 @@ msgid "Only attach while the booking still has an outstanding balance"
 msgstr ""
 
 msgid "Only without age groups; each group has its own default number."
+msgstr ""
+
+msgid "Open"
+msgstr ""
+
+msgid "Open (%s)"
 msgstr ""
 
 msgid "Optional, up to eight. Each group gets its own field on the booking form and its own price; 0 means free. Without groups the form has one \"Kids\" field. \"Needs a bed\" decides whether the group counts towards the maximum capacity."
@@ -965,13 +1046,16 @@ msgstr ""
 msgid "Owner names (one per line):"
 msgstr ""
 
-msgid "Owner usage"
-msgstr ""
-
 msgid "Pages"
 msgstr ""
 
 msgid "Paid"
+msgstr ""
+
+msgid "Paid by"
+msgstr ""
+
+msgid "Paid on"
 msgstr ""
 
 msgid "Partially paid"
@@ -987,6 +1071,9 @@ msgid "Pay now"
 msgstr ""
 
 msgid "Pay with TWINT"
+msgstr ""
+
+msgid "Payable to:"
 msgstr ""
 
 msgid "Payment"
@@ -1016,7 +1103,13 @@ msgstr ""
 msgid "Payment:"
 msgstr ""
 
+msgid "Payments"
+msgstr ""
+
 msgid "Payments by method"
+msgstr ""
+
+msgid "Payments: expected and received"
 msgstr ""
 
 msgid "Pending"
@@ -1032,6 +1125,18 @@ msgid "Phone"
 msgstr ""
 
 msgid "Phone Field"
+msgstr ""
+
+msgid "Please check this number."
+msgstr ""
+
+msgid "Please check: %s"
+msgstr ""
+
+msgid "Please choose"
+msgstr ""
+
+msgid "Please choose at least one."
 msgstr ""
 
 msgid "Please enter a name."
@@ -1055,7 +1160,7 @@ msgstr ""
 msgid "Please fill in all required fields."
 msgstr ""
 
-msgid "Please provide a phone number."
+msgid "Please fill in this field."
 msgstr ""
 
 msgid "Please select a valid date range (check-out after check-in)."
@@ -1103,6 +1208,12 @@ msgstr ""
 msgid "Recalc"
 msgstr ""
 
+msgid "Received"
+msgstr ""
+
+msgid "Received (%s)"
+msgstr ""
+
 msgid "Reference:"
 msgstr ""
 
@@ -1118,10 +1229,10 @@ msgstr ""
 msgid "Request failed. Please try again."
 msgstr ""
 
-msgid "Require the guest to provide a phone number."
+msgid "Required field"
 msgstr ""
 
-msgid "Requiring a phone number only applies while the field is shown."
+msgid "Required fields"
 msgstr ""
 
 msgid "Reset"
@@ -1283,7 +1394,16 @@ msgstr ""
 msgid "Shown in the payment details on the confirmation email and at checkout."
 msgstr ""
 
+msgid "Statistics"
+msgstr ""
+
 msgid "Status"
+msgstr ""
+
+msgid "Stay"
+msgstr ""
+
+msgid "Stay not over yet"
 msgstr ""
 
 msgid "Stored in your database. Leave blank to keep the current password."
@@ -1435,6 +1555,9 @@ msgstr ""
 msgid "Too many requests. Please try again in an hour or contact us directly."
 msgstr ""
 
+msgid "Total"
+msgstr ""
+
 msgid "Total Price:"
 msgstr ""
 
@@ -1469,6 +1592,9 @@ msgid "Unknown or protected settings: %s"
 msgstr ""
 
 msgid "Unpaid"
+msgstr ""
+
+msgid "Unpaid bookings"
 msgstr ""
 
 msgid "Unspecified"
@@ -1547,6 +1673,9 @@ msgid "Width (px, optional)"
 msgstr ""
 
 msgid "With this off, every booking counts as adults only and the kid price is never applied."
+msgstr ""
+
+msgid "Y-m-d"
 msgstr ""
 
 msgid "Year"

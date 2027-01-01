@@ -1,5 +1,20 @@
 *** WP Booking Simple Changelog ***
 
+2027.01.01 - version 1.35.0
+ * New - Dashboard statistics by owner, booking email, person and month, with nights, days, guest nights, expected, received and open amounts.
+ * New - Booking form: required fields are marked with *, and every empty or wrong field is shown at once when sending. Which fields are required can be chosen in the settings.
+ * New - Optional minimum price per night.
+ * New - Day of payment, filled in by itself when a payment is recorded.
+ * New - Dashboard list of unpaid bookings, or of every payment expected against received.
+ * New - Yearly statement as a PDF file, with or without the list of every payment.
+ * New - Form of address for German sites: informal (du) or formal (Sie) under Settings > Booking form, independent of the site language.
+ * Improved - Booking page: one clear card with aligned details, and a quiet cancel button. The title can be changed or hidden (title="no").
+ * Improved - Payment box: amount, account holder, bank, IBAN and reference are labelled and aligned.
+ * Improved - With "Theme colors" every color of the guest pages comes from the theme, including status messages, badges, the cancel and the TWINT button.
+ * Improved - Emails: payment details are aligned like the booking details; the informal German texts greet by first name.
+ * Fixed - The QR code stays square on narrow phones, and is only shown when the account holder's postal code and town are set (banks require them).
+ * Fixed - The Swiss QR code uses the structured address that banks require since November 2025.
+
 2027.01.01 - version 1.34.2
  * Improved - Booking calendar in the admin: on phones and tablets the month stands above the arrows and the view buttons, and everything lines up on every screen size.
  * Improved - Larger arrows in the public calendar on phones.
@@ -162,7 +177,7 @@
  * New - One-click German email starter templates: an "Insert German starter templates" button under Settings > Email Templates fills the confirmation, cancellation and payment-reminder emails with polished German text (greeting, booking details, {payment_info} bank/QR block, sign-off) that you can still edit. Fully translated.
 
 2026.06.16 - version 1.19.1
- * New - Granular payment merge tags for full control of the email wording: {payment_account}, {payment_bank}, {payment_iban} (grouped IBAN) and {payment_twint} (a clickable TWINT pay-link, with a configurable link text). This lets you reproduce a custom "Bankdaten" block exactly. Verified the real Raiffeisenbank Pilatus IBAN (CH20 8080 8007 2705 8857 2) validates.
+ * New - Granular payment merge tags for full control of the email wording: {payment_account}, {payment_bank}, {payment_iban} (grouped IBAN) and {payment_twint} (a clickable TWINT pay-link, with a configurable link text). This lets you reproduce a custom "Bankdaten" block exactly.
 
 2026.06.16 - version 1.19.0
  * New - Offer payment at checkout: the post-booking confirmation now shows the Swiss QR code, configurable bank details (account holder, bank name, IBAN), amount and reference, plus a "Pay with TWINT" button. The same panel appears on the manage page, and a new {payment_info} merge tag adds it to the confirmation email (included in the default template).
