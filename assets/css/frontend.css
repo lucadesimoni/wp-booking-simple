@@ -836,16 +836,20 @@
 	position: fixed;
 	z-index: 100001;
 	max-width: 260px;
-	padding: 8px 12px;
+	padding: 10px 14px;
 	white-space: pre-line;
-	background: var(--wpbs-text);
-	color: var(--wpbs-surface);
+	background: var(--wpbs-surface);
+	color: var(--wpbs-text);
+	border: 1px solid var(--wpbs-border);
+	border-top: 3px solid var(--wpbs-primary);
 	border-radius: var(--wpbs-radius-sm);
-	font-size: 13px;
-	line-height: 1.4;
-	text-align: center;
+	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+	font-size: 14px;
+	line-height: 1.5;
 	pointer-events: none;
 }
+.wpbs-tip > div + div { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--wpbs-border); }
+.wpbs-tip-stay::first-line { color: var(--wpbs-primary); font-weight: 600; }
 .wpbs-tip[hidden] { display: none; }
 
 /* Inside a widget area the sidebar already is the card: no second one. */

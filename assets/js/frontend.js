@@ -399,7 +399,13 @@
 			const el = e.target.closest ? e.target.closest('[data-wpbs-tip]') : null;
 			clearTimeout(timer);
 			if (!el || !el.dataset.wpbsTip || (touch && el.hasAttribute('data-wpbs-free'))) { hide(); return; }
-			box.textContent = el.dataset.wpbsTip;
+			box.textContent = '';
+			el.dataset.wpbsTip.split('\n\n').forEach(function(text) {
+				const part = document.createElement('div');
+				part.textContent = text;
+				if (text.indexOf('\n') !== -1) { part.className = 'wpbs-tip-stay'; }
+				box.appendChild(part);
+			});
 			box.hidden = false;
 			const day = el.getBoundingClientRect();
 			const left = day.left + (day.width - box.offsetWidth) / 2;
