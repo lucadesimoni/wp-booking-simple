@@ -1,5 +1,8 @@
 *** WP Booking Simple Changelog ***
 
+2027.01.01 - version 1.36.2
+ * Improved - Booking form: the price follows while the number of guests is typed, not only after leaving the field.
+
 2027.01.01 - version 1.36.1
  * Improved - Booking page: one line per night, shorter dates, and a hint that fits what the guest can still change.
  * Improved - The hint after booking says exactly what the booking link is for.

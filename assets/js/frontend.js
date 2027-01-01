@@ -33,7 +33,11 @@
 		$(document).on('submit', '#wpbs-booking-form', handleFormSubmit);
 		$(document).on('input change', '#wpbs-booking-form .wpbs-invalid', function() { clearFieldError($(this)); });
 		$(document).on('change', '#wpbs-check-in, #wpbs-check-out', handleDateChange);
-		$(document).on('change', '#wpbs-adults, .wpbs-children', calculatePrice);
+		// While typing, not only when the field is left.
+		$(document).on('input change', '#wpbs-adults, .wpbs-children', function() {
+			clearTimeout(priceTimer);
+			priceTimer = setTimeout(calculatePrice, 300);
+		});
 		$(document).on('click', '.wpbs-cancel-booking', handleCancelBooking);
 		$(document).on('input change', '.wpbs-nights-form input', updateNightsPrice);
 		$(document).on('submit', '.wpbs-nights-form', handleNightsSubmit);
@@ -594,10 +598,14 @@
 		});
 	}
 
+	let priceTimer = 0;
+	let priceRequest = 0;
+
 	/**
-	 * Calculate price
+	 * Calculate price. Only the answer to the latest request is shown.
 	 */
 	function calculatePrice() {
+		const request = ++priceRequest;
 		const checkIn = $('#wpbs-check-in').val();
 		const checkOut = $('#wpbs-check-out').val();
 		const adults = parseInt($('#wpbs-adults').val()) || 1;
@@ -632,6 +640,7 @@
 				$('#wpbs-price-summary').show();
 			},
 			success: function(response) {
+				if (request !== priceRequest) { return; }
 				if (response.success) {
 					$('#wpbs-total-price').text(response.data.formatted);
 					$('#wpbs-price-summary').show();
@@ -641,6 +650,7 @@
 				}
 			},
 			error: function() {
+				if (request !== priceRequest) { return; }
 				showMessage('error', wpbsFrontend.i18n.priceFailed);
 				$('#wpbs-price-summary').hide();
 			}
