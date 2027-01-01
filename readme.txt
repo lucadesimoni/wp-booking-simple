@@ -4,7 +4,7 @@ Tags: booking, calendar, reservation, booking-system
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 1.36.1
+Stable tag: 1.36.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -151,6 +151,11 @@ your site:
   configure under Settings > Email. The SMTP password is stored encrypted.
 
 == Changelog ==
+
+= 1.36.2 =
+* New - The admin bar shows how many new bookings and open requests there are, and lists the latest.
+* Fixed - A cancelled booking no longer says "Unpaid" on the booking page.
+* Improved - Booking form: the price follows while the number of guests is typed, not only after leaving the field.
 
 = 1.36.1 =
 * Improved - Booking page: one line per night, shorter dates, and a hint that fits what the guest can still change.

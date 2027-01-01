@@ -131,6 +131,9 @@ class WP_Booking_Simple {
 		new WP_Booking_Simple_Scheduler();
 		new WP_Booking_Simple_Ical();
 
+		// New bookings in the admin bar, also on the website itself.
+		new WP_Booking_Simple_Admin_Bar();
+
 		// One-off import from WP Booking System (a menu entry only while its tables exist).
 		if ( is_admin() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
 			new WP_Booking_Simple_Importer();

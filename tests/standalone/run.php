@@ -822,6 +822,7 @@ check_equals( 'Anna', WP_Booking_Simple_Helpers::clean_owners( 'Anna', array( 'B
 
 echo "\nImporter: WP Booking System rows\n";
 require_once dirname( __DIR__, 2 ) . '/includes/class-wp-booking-simple-importer.php';
+require_once dirname( __DIR__, 2 ) . '/includes/class-wp-booking-simple-admin-bar.php';
 $wpbs_fields = wp_json_encode(
 	array(
 		array( 'type' => 'checkbox', 'id' => '6', 'values' => array( 'default' => array( 'label' => 'Besitzer' ) ), 'user_value' => array( 'Carla', 'Beat' ) ),
@@ -1069,6 +1070,15 @@ check( ! $email_obj->send_open_overview( array( 'email' => '', 'rows' => $people
 $GLOBALS['_wpbsl_mails'] = array();
 $opt                     = $opt_saved;
 unset( $opt );
+
+echo "\nNew bookings in the admin bar\n";
+$bar_rows = array();
+foreach ( array( array( 1, 'confirmed', '2027-02-05' ), array( 2, 'pending', '2027-02-05' ), array( 3, 'cancelled', '2027-02-05' ), array( 4, 'confirmed', '2026-12-31' ), array( 5, 'confirmed', '2027-02-05' ), array( 6, 'confirmed', '2027-02-05' ), array( 7, 'pending', '2027-02-05' ) ) as $r ) {
+	$bar_rows[] = (object) array( 'id' => $r[0], 'status' => $r[1], 'check_out' => $r[2] );
+}
+$picked = WP_Booking_Simple_Admin_Bar::pick( $bar_rows, 2, array( 10 => 6 ), '2027-01-01' );
+check_equals( array( 7, 5, 2 ), array_map( function ( $b ) { return $b->id; }, $picked ), 'requests and unseen bookings, newest first; no cancelled, past or imported ones' );
+check_equals( array( true, true, false ), array_map( function ( $b ) { return $b->is_new; }, $picked ), 'a request already seen stays listed, but is not new' );
 
 echo "\nNo style names shared with WP Booking System\n";
 foreach ( array( 'includes/class-wp-booking-simple-admin.php', 'assets/js/admin.js', 'assets/css/admin.css' ) as $file ) {

@@ -959,6 +959,9 @@ msgstr ""
 msgid "Needs a bed"
 msgstr ""
 
+msgid "New"
+msgstr ""
+
 msgid "New Booking Received"
 msgstr ""
 
@@ -969,6 +972,9 @@ msgid "New Bookings"
 msgstr ""
 
 msgid "New booking"
+msgstr ""
+
+msgid "New bookings"
 msgstr ""
 
 msgid "New total:"
@@ -1017,6 +1023,9 @@ msgid "No email address"
 msgstr ""
 
 msgid "No name"
+msgstr ""
+
+msgid "No new bookings"
 msgstr ""
 
 msgid "No payments recorded yet."
@@ -1280,6 +1289,9 @@ msgstr ""
 msgid "Replace the confirmation, cancellation and reminder email text with the German starter?"
 msgstr ""
 
+msgid "Request"
+msgstr ""
+
 msgid "Request failed. Please try again."
 msgstr ""
 
@@ -1416,6 +1428,9 @@ msgid "Show a Swiss QR-bill on the guest's booking-management page so they can p
 msgstr ""
 
 msgid "Show a monthly availability calendar."
+msgstr ""
+
+msgid "Show all %d"
 msgstr ""
 
 msgid "Show an \"Owner\" dropdown on the booking form."

@@ -619,6 +619,7 @@ class WP_Booking_Simple_Ajax {
 	 */
 	private function create_from_admin( $data, $notify ) {
 		$database = wp_booking_simple()->database;
+		$unseen   = WP_Booking_Simple_Admin_Bar::new_ids();
 		$id       = $database->insert_booking( $data );
 
 		if ( ! $id ) {
@@ -626,6 +627,11 @@ class WP_Booking_Simple_Ajax {
 		}
 
 		$database->insert_history( $id, array( 'status' => array( 'from' => '', 'to' => $data['status'] ) ), $this->current_actor() );
+
+		// A booking you add yourself is not news to you.
+		if ( ! $unseen ) {
+			WP_Booking_Simple_Admin_Bar::mark_seen( array( (int) $id ), array( (int) $id ) );
+		}
 
 		$booking = $database->get_booking( $id );
 		if ( $notify && is_email( $booking->email ) ) {

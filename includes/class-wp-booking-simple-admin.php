@@ -43,7 +43,11 @@ class WP_Booking_Simple_Admin {
 
 		$bookings = wp_booking_simple()->database->get_bookings();
 		$bookings = WP_Booking_Simple_Helpers::filter_by_date_range( $bookings, $from, $to );
-		$bookings = WP_Booking_Simple_Helpers::filter_bookings( $bookings, $this->list_args(), current_time( 'Y-m-d' ) );
+		$args     = $this->list_args();
+		if ( isset( $args['since'] ) ) {
+			$bookings = WP_Booking_Simple_Admin_Bar::waiting( $bookings, (int) $args['since'] );
+		}
+		$bookings = WP_Booking_Simple_Helpers::filter_bookings( $bookings, $args, current_time( 'Y-m-d' ) );
 
 		// Excel opens a file by double click only with the separator of its
 		// language, and needs the marker to read umlauts correctly.
@@ -842,10 +846,17 @@ class WP_Booking_Simple_Admin {
 		// Read-only view parameters, so no nonce is needed.
 		$get  = wp_unslash( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitised below.
 		$args = array();
-		foreach ( array( 'view', 's', 'year', 'owner', 'orderby', 'order' ) as $key ) {
+		foreach ( array( 'view', 's', 'year', 'owner', 'orderby', 'order', 'since' ) as $key ) {
 			if ( isset( $get[ $key ] ) && is_scalar( $get[ $key ] ) && '' !== (string) $get[ $key ] ) {
 				$args[ $key ] = sanitize_text_field( (string) $get[ $key ] );
 			}
+		}
+
+		if ( isset( $args['view'] ) && 'new' === $args['view'] ) {
+			// The address keeps where "new" starts, so the list stays the same after a reload.
+			$args['since'] = isset( $args['since'] ) ? (string) absint( $args['since'] ) : (string) WP_Booking_Simple_Admin_Bar::seen();
+		} else {
+			unset( $args['since'] );
 		}
 
 		return $args;
@@ -911,6 +922,7 @@ class WP_Booking_Simple_Admin {
 		$today  = current_time( 'Y-m-d' );
 		$args   = $this->list_args();
 		$labels = array(
+			'new'       => __( 'New', 'wp-booking-simple' ),
 			'all'       => __( 'All', 'wp-booking-simple' ),
 			'upcoming'  => __( 'Current and upcoming', 'wp-booking-simple' ),
 			'past'      => __( 'Past', 'wp-booking-simple' ),
@@ -931,22 +943,29 @@ class WP_Booking_Simple_Admin {
 			$years[ WP_Booking_Simple_Helpers::stay_year( $b->check_in, $b->check_out ) ] = true;
 		}
 		krsort( $years );
+		$waiting       = WP_Booking_Simple_Admin_Bar::waiting( $all, isset( $args['since'] ) ? (int) $args['since'] : null );
+		$counts['new'] = count( $waiting );
+		if ( ! $waiting && ! isset( $args['since'] ) ) {
+			unset( $labels['new'] );
+		}
 
 		// Opens with what comes next; a search looks through everything.
 		if ( ! isset( $args['view'], $labels[ $args['view'] ] ) ) {
 			$args['view'] = $counts['upcoming'] && ! isset( $args['s'] ) && ! isset( $args['year'] ) ? 'upcoming' : 'all';
 		}
 		$sorted          = isset( $args['orderby'] );
-		$args['orderby'] = $sorted ? $args['orderby'] : 'check_in';
+		$args['orderby'] = $sorted ? $args['orderby'] : ( 'new' === $args['view'] ? 'id' : 'check_in' );
 		if ( ! isset( $args['order'] ) ) {
 			$args['order'] = ! $sorted && 'upcoming' === $args['view'] ? 'asc' : 'desc';
 		}
 
-		$rows     = WP_Booking_Simple_Helpers::filter_bookings( $all, $args, $today );
+		$rows     = WP_Booking_Simple_Helpers::filter_bookings( 'new' === $args['view'] ? $waiting : $all, $args, $today );
 		$per_page = 25;
 		$pages    = max( 1, (int) ceil( count( $rows ) / $per_page ) );
 		$page     = isset( $_GET['paged'] ) ? min( $pages, max( 1, absint( $_GET['paged'] ) ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$shown    = array_slice( $rows, ( $page - 1 ) * $per_page, $per_page );
+		$new_ids  = WP_Booking_Simple_Admin_Bar::new_ids( $waiting );
+		WP_Booking_Simple_Admin_Bar::mark_seen( $new_ids, array_map( 'intval', wp_list_pluck( 'new' === $args['view'] ? $waiting : $shown, 'id' ) ) );
 
 		$list_url   = admin_url( 'admin.php?page=wp-booking-simple-list' );
 		$encoded    = array_map( 'rawurlencode', $args );
@@ -985,6 +1004,9 @@ class WP_Booking_Simple_Admin {
 			<form method="get" class="wpbs-list-filter">
 				<input type="hidden" name="page" value="wp-booking-simple-list" />
 				<input type="hidden" name="view" value="<?php echo esc_attr( $args['view'] ); ?>" />
+				<?php if ( isset( $args['since'] ) ) : ?>
+					<input type="hidden" name="since" value="<?php echo esc_attr( $args['since'] ); ?>" />
+				<?php endif; ?>
 				<input type="search" name="s" value="<?php echo esc_attr( isset( $args['s'] ) ? $args['s'] : '' ); ?>" placeholder="<?php esc_attr_e( 'Name, email, phone, note or #ID', 'wp-booking-simple' ); ?>" aria-label="<?php esc_attr_e( 'Search bookings', 'wp-booking-simple' ); ?>" />
 				<select name="year" aria-label="<?php esc_attr_e( 'Year', 'wp-booking-simple' ); ?>">
 					<option value=""><?php esc_html_e( 'All years', 'wp-booking-simple' ); ?></option>
@@ -1055,6 +1077,9 @@ class WP_Booking_Simple_Admin {
 							<td data-label="<?php esc_attr_e( 'ID', 'wp-booking-simple' ); ?>"><?php echo esc_html( $booking->id ); ?></td>
 							<td class="wpbsl-col-guest" data-label="<?php esc_attr_e( 'Guest', 'wp-booking-simple' ); ?>"><span>
 								<a href="#" class="wpbs-view-booking" data-id="<?php echo esc_attr( $booking->id ); ?>"><strong><?php echo esc_html( trim( $booking->first_name . ' ' . $booking->last_name ) ); ?></strong></a>
+								<?php if ( in_array( (int) $booking->id, $new_ids, true ) ) : ?>
+									<span class="wpbsl-new"><?php esc_html_e( 'New', 'wp-booking-simple' ); ?></span>
+								<?php endif; ?>
 								<?php if ( $booking->email ) : ?>
 									<br /><a class="wpbs-muted" href="mailto:<?php echo esc_attr( $booking->email ); ?>"><?php echo esc_html( $booking->email ); ?></a>
 								<?php endif; ?>

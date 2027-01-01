@@ -35,6 +35,7 @@ wp_clear_scheduled_hook( 'wpbsl_scheduled_emails' );
 delete_option( 'wpbsl_sent_scheduled' );
 delete_option( 'wpbsl_open_sent' );
 delete_option( 'wpbsl_import_map' );
+delete_metadata( 'user', 0, 'wpbsl_seen_booking', '', true );
 delete_option( 'wpbsl_ical_feeds' );
 delete_option( 'wpbsl_ical_cache' );
 delete_option( 'wpbsl_ical_token' );

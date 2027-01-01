@@ -33,6 +33,11 @@ DOMAIN = "wp-booking-simple"
 from informal import INFORMAL  # noqa: E402
 
 NEW_TRANSLATIONS = {
+    'New bookings': 'Neue Buchungen',
+    'No new bookings': 'Keine neuen Buchungen',
+    'Request': 'Anfrage',
+    'Show all %d': 'Alle %d anzeigen',
+    'New': 'Neu',
     'D, M j': 'D, j.n.',
     'For anything else about this stay, please contact us.': 'Für alles Weitere zu diesem Aufenthalt kontaktieren Sie uns bitte.',
     'Please keep this link: with it you can view or cancel your booking, and correct the number of guests from the day of arrival.': 'Bitte bewahren Sie diesen Link auf: Damit können Sie Ihre Buchung ansehen oder stornieren und ab dem Anreisetag die Personenzahl korrigieren.',
