@@ -195,6 +195,7 @@ class WP_Booking_Simple_Helpers {
 			'payment_status'   => __( 'Payment status', 'wp-booking-simple' ),
 			'payment_method'   => __( 'Payment method', 'wp-booking-simple' ),
 			'amount_paid'      => __( 'Amount paid', 'wp-booking-simple' ),
+			'paid_on'          => __( 'Paid on', 'wp-booking-simple' ),
 			'notes'            => __( 'Notes', 'wp-booking-simple' ),
 			'nightly_guests'   => __( 'Guests per night', 'wp-booking-simple' ),
 		);
@@ -254,6 +255,44 @@ class WP_Booking_Simple_Helpers {
 	}
 
 	/**
+	 * Day of payment to store: the one given, else today when the first money
+	 * is recorded, and none while nothing is paid.
+	 *
+	 * @param string|null $given  Day entered (Y-m-d) or ''.
+	 * @param float       $amount Amount paid now.
+	 * @param float       $before Amount paid before.
+	 * @param string      $today  Today (Y-m-d).
+	 * @return string|null
+	 */
+	public static function paid_on( $given, $amount, $before, $today ) {
+		if ( (float) $amount <= 0 ) {
+			return null;
+		}
+		if ( preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', (string) $given, $m ) && checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ) {
+			return (string) $given;
+		}
+
+		return (float) $before <= 0 ? $today : null;
+	}
+
+	/**
+	 * The year a stay counts for: the one with more of its nights, and the
+	 * year of arrival when both have the same number.
+	 *
+	 * @param string $check_in  Arrival (Y-m-d).
+	 * @param string $check_out Departure (Y-m-d).
+	 * @return int
+	 */
+	public static function stay_year( $check_in, $check_out ) {
+		$year  = (int) substr( (string) $check_in, 0, 4 );
+		$turn  = strtotime( ( $year + 1 ) . '-01-01 UTC' );
+		$start = strtotime( $check_in . ' UTC' );
+		$end   = strtotime( $check_out . ' UTC' );
+
+		return $start && $end && $end - $turn > $turn - $start ? $year + 1 : $year;
+	}
+
+	/**
 	 * Filter a list of bookings to those whose check-in date falls within an
 	 * inclusive [from, to] range. Empty bounds are ignored. Dates are
 	 * compared as Y-m-d strings (lexicographic order matches chronological).
@@ -310,14 +349,15 @@ class WP_Booking_Simple_Helpers {
 	 * @param int    $kids        Number of kids.
 	 * @param float  $price_adult Nightly price per adult.
 	 * @param float  $price_kid   Nightly price per kid.
+	 * @param float  $price_min   Lowest price of a night.
 	 * @return float
 	 */
-	public static function calculate_price( $check_in, $check_out, $adults, $kids, $price_adult, $price_kid ) {
+	public static function calculate_price( $check_in, $check_out, $adults, $kids, $price_adult, $price_kid, $price_min = 0 ) {
 		$nights = self::calculate_nights( $check_in, $check_out );
 		$adults = max( 0, (int) $adults );
 		$kids   = max( 0, (int) $kids );
 
-		$total = ( $adults * (float) $price_adult + $kids * (float) $price_kid ) * $nights;
+		$total = max( (float) $price_min, $adults * (float) $price_adult + $kids * (float) $price_kid ) * $nights;
 
 		return round( (float) $total, 2 );
 	}
@@ -745,21 +785,23 @@ class WP_Booking_Simple_Helpers {
 	 * @param object|array $booking     Booking (check_in, check_out, adults, kids, nightly_guests).
 	 * @param float        $price_adult Nightly price per adult.
 	 * @param float        $price_kid   Nightly price per kid (age groups have their own).
+	 * @param float        $price_min   Lowest price of a night, however few people stay.
 	 * @return float
 	 */
-	public static function price_from_nights( $booking, $price_adult, $price_kid ) {
+	public static function price_from_nights( $booking, $price_adult, $price_kid, $price_min = 0 ) {
 		$total  = 0.0;
 		$groups = self::configured_child_groups();
 
 		foreach ( self::nightly_guests( $booking ) as $row ) {
-			$total += $row[0] * (float) $price_adult;
+			$night = $row[0] * (float) $price_adult;
 			if ( $groups ) {
 				foreach ( $row[2] as $key => $n ) {
-					$total += $n * $groups[ $key ]['price'];
+					$night += $n * $groups[ $key ]['price'];
 				}
 			} else {
-				$total += $row[1] * (float) $price_kid;
+				$night += $row[1] * (float) $price_kid;
 			}
+			$total += max( (float) $price_min, $night );
 		}
 
 		return round( $total, 2 );
@@ -772,7 +814,7 @@ class WP_Booking_Simple_Helpers {
 	 * @return float
 	 */
 	public static function current_price( $booking ) {
-		return self::price_from_nights( $booking, (float) get_option( 'wpbsl_price_adult', 50 ), (float) get_option( 'wpbsl_price_kid', 25 ) );
+		return self::price_from_nights( $booking, (float) get_option( 'wpbsl_price_adult', 50 ), (float) get_option( 'wpbsl_price_kid', 25 ), (float) get_option( 'wpbsl_price_min', 0 ) );
 	}
 
 	/**
@@ -1132,7 +1174,7 @@ class WP_Booking_Simple_Helpers {
 				if ( ! WP_Booking_Simple_Helpers::in_view( $b, $args['view'], $today ) ) {
 					return false;
 				}
-				if ( '' !== (string) $args['year'] && substr( (string) $b->check_in, 0, 4 ) !== (string) $args['year'] ) {
+				if ( '' !== (string) $args['year'] && (string) WP_Booking_Simple_Helpers::stay_year( $b->check_in, $b->check_out ) !== (string) $args['year'] ) {
 					return false;
 				}
 				if ( '' !== (string) $args['owner'] && ! in_array( (string) $args['owner'], array_map( 'trim', explode( ',', (string) $b->owner ) ), true ) ) {
@@ -1204,6 +1246,23 @@ class WP_Booking_Simple_Helpers {
 			'confirmed' => __( 'Confirmed', 'wp-booking-simple' ),
 			'cancelled' => __( 'Cancelled', 'wp-booking-simple' ),
 		);
+	}
+
+	/**
+	 * Which of the changeable fields a guest must fill in. Dates, adults,
+	 * first name and email are always needed; a hidden field never is.
+	 *
+	 * @return array Field => bool.
+	 */
+	public static function required_fields() {
+		$shown = self::form_fields();
+		$out   = array();
+
+		foreach ( array( 'last_name' => 1, 'phone' => 0, 'owner' => 0, 'visitors' => 0, 'notes' => 0 ) as $field => $default ) {
+			$out[ $field ] = ! empty( $shown[ $field ] ) && (int) get_option( 'wpbsl_require_' . $field, $default );
+		}
+
+		return $out;
 	}
 
 	/**

@@ -187,10 +187,16 @@ class WP_Booking_Simple_Ajax {
 			$data['owner'] = '';
 		}
 
-		// Validate required fields. Last name only counts while it is on the form.
+		// Validate required fields; a hidden field is never required.
+		$required = WP_Booking_Simple_Helpers::required_fields();
 		$missing = empty( $data['first_name'] ) || empty( $data['email'] )
 			|| empty( $data['check_in'] ) || empty( $data['check_out'] )
-			|| ( $fields['last_name'] && empty( $data['last_name'] ) );
+			|| ( $required['last_name'] && empty( $data['last_name'] ) )
+			|| ( $required['phone'] && empty( $data['phone'] ) )
+			|| ( $required['owner'] && empty( $data['owner'] ) )
+			|| ( $required['visitors'] && ! isset( $_POST['visitors_welcome'] ) )
+			|| ( $required['visitors'] && '' === $_POST['visitors_welcome'] )
+			|| ( $required['notes'] && '' === trim( $data['notes'] ) );
 
 		if ( $missing ) {
 			wp_send_json_error( array( 'message' => __( 'Please fill in all required fields.', 'wp-booking-simple' ) ) );
@@ -224,12 +230,6 @@ class WP_Booking_Simple_Ajax {
 					),
 				)
 			);
-		}
-
-		// Require a phone number when configured to do so - but only while the
-		// phone field is actually shown, otherwise the form could never be sent.
-		if ( $fields['phone'] && (int) get_option( 'wpbsl_require_phone', 0 ) && empty( $data['phone'] ) ) {
-			wp_send_json_error( array( 'message' => __( 'Please provide a phone number.', 'wp-booking-simple' ) ) );
 		}
 
 		// Enforce booking rules (stay length and booking window).
@@ -563,6 +563,9 @@ class WP_Booking_Simple_Ajax {
 			'amount_paid'      => isset( $post['amount_paid'] ) ? max( 0, floatval( $post['amount_paid'] ) ) : (float) $booking->amount_paid,
 			'notes'            => isset( $post['notes'] ) ? sanitize_textarea_field( $post['notes'] ) : $booking->notes,
 		);
+
+		$paid_on        = isset( $post['paid_on'] ) ? sanitize_text_field( $post['paid_on'] ) : ( isset( $booking->paid_on ) ? (string) $booking->paid_on : '' );
+		$new['paid_on'] = WP_Booking_Simple_Helpers::paid_on( $paid_on, $new['amount_paid'], (float) $booking->amount_paid, current_time( 'Y-m-d' ) );
 
 		// Guests per night: corrected numbers from the editor, or the stored
 		// ones trimmed to the (possibly changed) dates.

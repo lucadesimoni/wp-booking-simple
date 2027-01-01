@@ -4,7 +4,7 @@ Tags: booking, calendar, reservation, booking-system
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 1.34.3
+Stable tag: 1.35.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -152,7 +152,13 @@ your site:
 
 == Changelog ==
 
-= 1.34.3 =
+= 1.35.0 =
+* New - Dashboard statistics by owner, booking email, person and month, with nights, days, guest nights, expected, received and open amounts.
+* New - Booking form: required fields are marked with *, and every empty or wrong field is shown at once when sending. Which fields are required can be chosen in the settings.
+* New - Optional minimum price per night.
+* New - Day of payment, filled in by itself when a payment is recorded.
+* New - Dashboard list of unpaid bookings, or of every payment expected against received.
+* New - Yearly statement as a PDF file, with or without the list of every payment.
 * New - Form of address for German sites: informal (du) or formal (Sie) under Settings > Booking form, independent of the site language.
 * Improved - Booking page: one clear card with aligned details, and a quiet cancel button. The title can be changed or hidden (title="no").
 * Improved - Payment box: amount, account holder, bank, IBAN and reference are labelled and aligned.

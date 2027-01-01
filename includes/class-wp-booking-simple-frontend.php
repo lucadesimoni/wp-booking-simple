@@ -16,6 +16,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 class WP_Booking_Simple_Frontend {
 
 	/**
+	 * Mark of a required field. Screen readers get it from the input itself.
+	 */
+	const REQUIRED = '<span class="wpbs-required" aria-hidden="true">*</span>';
+
+
+	/**
 	 * Constructor.
 	 */
 	public function __construct() {
@@ -137,6 +143,12 @@ class WP_Booking_Simple_Frontend {
 					'labelReference' => __( 'Reference:', 'wp-booking-simple' ),
 					'confirmCancel' => __( 'Are you sure you want to cancel this booking?', 'wp-booking-simple' ),
 					'cancelled'     => __( 'Cancelled', 'wp-booking-simple' ),
+					'required'      => __( 'Please fill in this field.', 'wp-booking-simple' ),
+					'requiredOwner' => __( 'Please choose at least one.', 'wp-booking-simple' ),
+					'badEmail'      => __( 'Please enter a valid email address.', 'wp-booking-simple' ),
+					'badNumber'     => __( 'Please check this number.', 'wp-booking-simple' ),
+					/* translators: %s: names of the fields */
+					'checkFields'   => __( 'Please check: %s', 'wp-booking-simple' ),
 					'genericError'  => __( 'An error occurred. Please try again.', 'wp-booking-simple' ),
 					'priceError'    => __( 'Unable to calculate price.', 'wp-booking-simple' ),
 					'priceFailed'   => __( 'An error occurred while calculating the price.', 'wp-booking-simple' ),
@@ -245,8 +257,8 @@ class WP_Booking_Simple_Frontend {
 		$show_visitors  = $fields['visitors'];
 		$show_notes     = $fields['notes'];
 
-		// Phone can only be mandatory while it is actually on the form.
-		$require_phone = $show_phone && (int) get_option( 'wpbsl_require_phone', 0 );
+		$required      = WP_Booking_Simple_Helpers::required_fields();
+		$price_min     = (float) get_option( 'wpbsl_price_min', 0 );
 
 		ob_start();
 		?>
@@ -254,19 +266,19 @@ class WP_Booking_Simple_Frontend {
 			<?php if ( ! self::is_off( $atts['title'] ) ) : ?>
 			<h2 class="wpbs-form-title"><?php echo esc_html( $atts['title'] ); ?></h2>
 			<?php endif; ?>
-			<form id="wpbs-booking-form" class="wpbs-booking-form">
+			<form id="wpbs-booking-form" class="wpbs-booking-form" novalidate>
 				<div class="wpbs-hp" aria-hidden="true">
 					<label for="wpbs-website"><?php esc_html_e( 'Leave this field empty', 'wp-booking-simple' ); ?></label>
 					<input type="text" id="wpbs-website" name="wpbs_website" value="" tabindex="-1" autocomplete="off" />
 				</div>
 				<div class="wpbs-form-row wpbs-form-row-pair">
 					<div class="wpbs-form-group">
-						<label for="wpbs-check-in"><?php esc_html_e( 'Check-in', 'wp-booking-simple' ); ?></label>
+						<label for="wpbs-check-in"><?php esc_html_e( 'Check-in', 'wp-booking-simple' ); ?><?php echo self::REQUIRED; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?></label>
 						<input type="text" id="wpbs-check-in" name="check_in" class="wpbs-date-input" placeholder="<?php esc_attr_e( 'Select a date', 'wp-booking-simple' ); ?>" required readonly />
 						<span class="wpbs-field-hint"><?php esc_html_e( 'From the afternoon', 'wp-booking-simple' ); ?></span>
 					</div>
 					<div class="wpbs-form-group">
-						<label for="wpbs-check-out"><?php esc_html_e( 'Check-out', 'wp-booking-simple' ); ?></label>
+						<label for="wpbs-check-out"><?php esc_html_e( 'Check-out', 'wp-booking-simple' ); ?><?php echo self::REQUIRED; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?></label>
 						<input type="text" id="wpbs-check-out" name="check_out" class="wpbs-date-input" placeholder="<?php esc_attr_e( 'Select a date', 'wp-booking-simple' ); ?>" required readonly />
 						<span class="wpbs-field-hint"><?php esc_html_e( 'Until the morning', 'wp-booking-simple' ); ?></span>
 					</div>
@@ -274,7 +286,7 @@ class WP_Booking_Simple_Frontend {
 
 				<div class="wpbs-form-row wpbs-form-row-pair wpbs-guest-row">
 					<div class="wpbs-form-group<?php echo $show_kids ? '' : ' wpbs-form-group-full'; ?>">
-						<label for="wpbs-adults"><?php esc_html_e( 'Adults', 'wp-booking-simple' ); ?></label>
+						<label for="wpbs-adults"><?php esc_html_e( 'Adults', 'wp-booking-simple' ); ?><?php echo self::REQUIRED; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?></label>
 						<input type="number" id="wpbs-adults" name="adults" min="1" value="<?php echo esc_attr( $default_adults ); ?>" required />
 						<?php if ( $show_kids && $has_groups ) : ?>
 						<span class="wpbs-field-hint"><?php echo esc_html( $this->rate_hint( get_option( 'wpbsl_price_adult', 50 ), $currency ) ); ?></span>
@@ -284,7 +296,7 @@ class WP_Booking_Simple_Frontend {
 						<?php foreach ( $child_groups as $group_key => $group ) : ?>
 					<div class="wpbs-form-group">
 						<label for="wpbs-children-<?php echo esc_attr( $group_key ); ?>"><?php echo esc_html( $group['label'] ); ?></label>
-						<input type="number" id="wpbs-children-<?php echo esc_attr( $group_key ); ?>" class="wpbs-children" data-group="<?php echo esc_attr( $group_key ); ?>" name="children[<?php echo esc_attr( $group_key ); ?>]" min="0" value="<?php echo esc_attr( $group['default'] ); ?>" required />
+						<input type="number" id="wpbs-children-<?php echo esc_attr( $group_key ); ?>" class="wpbs-children" data-group="<?php echo esc_attr( $group_key ); ?>" name="children[<?php echo esc_attr( $group_key ); ?>]" min="0" value="<?php echo esc_attr( $group['default'] ); ?>" />
 							<?php if ( $has_groups ) : ?>
 						<span class="wpbs-field-hint"><?php echo esc_html( $this->rate_hint( $group['price'], $currency ) ); ?></span>
 							<?php endif; ?>
@@ -295,34 +307,34 @@ class WP_Booking_Simple_Frontend {
 
 				<div class="wpbs-form-row">
 					<div class="wpbs-form-group<?php echo $show_last_name ? '' : ' wpbs-form-group-full'; ?>">
-						<label for="wpbs-first-name"><?php esc_html_e( 'First Name', 'wp-booking-simple' ); ?></label>
+						<label for="wpbs-first-name"><?php esc_html_e( 'First Name', 'wp-booking-simple' ); ?><?php echo self::REQUIRED; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?></label>
 						<input type="text" id="wpbs-first-name" name="first_name" autocomplete="given-name" required />
 					</div>
 					<?php if ( $show_last_name ) : ?>
 					<div class="wpbs-form-group">
-						<label for="wpbs-last-name"><?php esc_html_e( 'Last Name', 'wp-booking-simple' ); ?></label>
-						<input type="text" id="wpbs-last-name" name="last_name" autocomplete="family-name" required />
+						<label for="wpbs-last-name"><?php esc_html_e( 'Last Name', 'wp-booking-simple' ); ?><?php echo $required['last_name'] ? self::REQUIRED : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?></label>
+						<input type="text" id="wpbs-last-name" name="last_name" autocomplete="family-name" <?php echo $required['last_name'] ? 'required' : ''; ?> />
 					</div>
 					<?php endif; ?>
 				</div>
 
 				<div class="wpbs-form-row">
 					<div class="wpbs-form-group<?php echo $show_phone ? '' : ' wpbs-form-group-full'; ?>">
-						<label for="wpbs-email"><?php esc_html_e( 'Email', 'wp-booking-simple' ); ?></label>
+						<label for="wpbs-email"><?php esc_html_e( 'Email', 'wp-booking-simple' ); ?><?php echo self::REQUIRED; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?></label>
 						<input type="email" id="wpbs-email" name="email" autocomplete="email" required />
 					</div>
 					<?php if ( $show_phone ) : ?>
 					<div class="wpbs-form-group">
-						<label for="wpbs-phone"><?php esc_html_e( 'Phone', 'wp-booking-simple' ); ?></label>
-						<input type="tel" id="wpbs-phone" name="phone" autocomplete="tel" <?php echo $require_phone ? 'required' : ''; ?> />
+						<label for="wpbs-phone"><?php esc_html_e( 'Phone', 'wp-booking-simple' ); ?><?php echo $required['phone'] ? self::REQUIRED : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?></label>
+						<input type="tel" id="wpbs-phone" name="phone" autocomplete="tel" <?php echo $required['phone'] ? 'required' : ''; ?> />
 					</div>
 					<?php endif; ?>
 				</div>
 
 				<?php if ( $show_owner ) : ?>
 				<div class="wpbs-form-row">
-					<fieldset class="wpbs-form-group wpbs-form-group-full wpbs-checkbox-group">
-						<legend><?php esc_html_e( 'Owner', 'wp-booking-simple' ); ?></legend>
+					<fieldset class="wpbs-form-group wpbs-form-group-full wpbs-checkbox-group"<?php echo $required['owner'] ? ' data-required="1"' : ''; ?>>
+						<legend><?php esc_html_e( 'Owner', 'wp-booking-simple' ); ?><?php echo $required['owner'] ? self::REQUIRED : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?></legend>
 						<?php foreach ( $owners as $owner_index => $owner_name ) : ?>
 							<label class="wpbs-checkbox" for="wpbs-owner-<?php echo esc_attr( $owner_index ); ?>">
 								<input type="checkbox" id="wpbs-owner-<?php echo esc_attr( $owner_index ); ?>" name="owner[]" value="<?php echo esc_attr( $owner_name ); ?>" />
@@ -336,8 +348,11 @@ class WP_Booking_Simple_Frontend {
 				<?php if ( $show_visitors ) : ?>
 				<div class="wpbs-form-row">
 					<div class="wpbs-form-group wpbs-form-group-full">
-						<label for="wpbs-visitors-welcome"><?php esc_html_e( 'Visitors welcome?', 'wp-booking-simple' ); ?></label>
-						<select id="wpbs-visitors-welcome" name="visitors_welcome">
+						<label for="wpbs-visitors-welcome"><?php esc_html_e( 'Visitors welcome?', 'wp-booking-simple' ); ?><?php echo $required['visitors'] ? self::REQUIRED : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?></label>
+						<select id="wpbs-visitors-welcome" name="visitors_welcome" <?php echo $required['visitors'] ? 'required' : ''; ?>>
+							<?php if ( $required['visitors'] ) : ?>
+							<option value=""><?php esc_html_e( 'Please choose', 'wp-booking-simple' ); ?></option>
+							<?php endif; ?>
 							<option value="0"><?php esc_html_e( 'No', 'wp-booking-simple' ); ?></option>
 							<option value="1"><?php esc_html_e( 'Yes', 'wp-booking-simple' ); ?></option>
 						</select>
@@ -348,8 +363,8 @@ class WP_Booking_Simple_Frontend {
 				<?php if ( $show_notes ) : ?>
 				<div class="wpbs-form-row">
 					<div class="wpbs-form-group wpbs-form-group-full">
-						<label for="wpbs-notes"><?php esc_html_e( 'Notes', 'wp-booking-simple' ); ?></label>
-						<textarea id="wpbs-notes" name="notes" rows="4"></textarea>
+						<label for="wpbs-notes"><?php esc_html_e( 'Notes', 'wp-booking-simple' ); ?><?php echo $required['notes'] ? self::REQUIRED : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?></label>
+						<textarea id="wpbs-notes" name="notes" rows="4" <?php echo $required['notes'] ? 'required' : ''; ?>></textarea>
 					</div>
 				</div>
 				<?php endif; ?>
@@ -359,9 +374,14 @@ class WP_Booking_Simple_Frontend {
 						<span class="wpbs-price-label"><?php esc_html_e( 'Total Price:', 'wp-booking-simple' ); ?></span>
 						<span class="wpbs-price-value" id="wpbs-total-price"></span>
 					</div>
+					<?php if ( $price_min > 0 ) : ?>
+					<span class="wpbs-field-hint"><?php echo esc_html( sprintf( /* translators: %s: price with currency */ __( 'At least %s per night', 'wp-booking-simple' ), number_format_i18n( $price_min, 2 ) . ' ' . $currency ) ); ?></span>
+					<?php endif; ?>
 				</div>
 
-				<div class="wpbs-form-messages" id="wpbs-form-messages"></div>
+				<p class="wpbs-required-note"><?php echo self::REQUIRED; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?> <?php esc_html_e( 'Required field', 'wp-booking-simple' ); ?></p>
+
+				<div class="wpbs-form-messages" id="wpbs-form-messages" role="alert"></div>
 
 				<button type="submit" class="wpbs-submit-button">
 					<?php esc_html_e( 'Book Now', 'wp-booking-simple' ); ?>
@@ -406,7 +426,7 @@ class WP_Booking_Simple_Frontend {
 
 		ob_start();
 		?>
-		<form class="wpbs-nights-form" data-token="<?php echo esc_attr( $token ); ?>" data-currency="<?php echo esc_attr( $currency ); ?>">
+		<form class="wpbs-nights-form" data-min="<?php echo esc_attr( (float) get_option( 'wpbsl_price_min', 0 ) ); ?>" data-token="<?php echo esc_attr( $token ); ?>" data-currency="<?php echo esc_attr( $currency ); ?>">
 			<h3><?php esc_html_e( 'Who stayed each night?', 'wp-booking-simple' ); ?></h3>
 			<p class="wpbs-nights-intro"><?php esc_html_e( 'Please enter how many people actually stayed each night. The price is worked out from these numbers.', 'wp-booking-simple' ); ?></p>
 			<div class="wpbs-nights-table-wrap">

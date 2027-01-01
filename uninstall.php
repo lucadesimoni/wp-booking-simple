@@ -48,6 +48,7 @@ foreach ( array( 'confirmation', 'cancellation', 'reminder', 'arrival', 'departu
 }
 delete_option( 'wpbsl_price_adult' );
 delete_option( 'wpbsl_price_kid' );
+delete_option( 'wpbsl_price_min' );
 delete_option( 'wpbsl_child_groups' );
 delete_option( 'wpbsl_currency' );
 delete_option( 'wpbsl_email_from' );
@@ -63,6 +64,10 @@ delete_option( 'wpbsl_max_advance_days' );
 delete_option( 'wpbsl_default_adults' );
 delete_option( 'wpbsl_default_kids' );
 delete_option( 'wpbsl_require_phone' );
+delete_option( 'wpbsl_require_owner' );
+delete_option( 'wpbsl_require_last_name' );
+delete_option( 'wpbsl_require_visitors' );
+delete_option( 'wpbsl_require_notes' );
 delete_option( 'wpbsl_show_last_name' );
 delete_option( 'wpbsl_show_phone' );
 delete_option( 'wpbsl_show_kids' );

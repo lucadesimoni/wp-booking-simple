@@ -31,6 +31,7 @@
 		// Delegated, so the handlers also cover a form or button that a page
 		// builder renders after load (Elementor editor, popups, tabs).
 		$(document).on('submit', '#wpbs-booking-form', handleFormSubmit);
+		$(document).on('input change', '#wpbs-booking-form .wpbs-invalid', function() { clearFieldError($(this)); });
 		$(document).on('change', '#wpbs-check-in, #wpbs-check-out', handleDateChange);
 		$(document).on('change', '#wpbs-adults, .wpbs-children', calculatePrice);
 		$(document).on('click', '.wpbs-cancel-booking', handleCancelBooking);
@@ -647,12 +648,68 @@
 	}
 
 	/**
+	 * Label of a field without its required mark.
+	 */
+	function fieldLabel(group) {
+		return group.children('label, legend').first().clone().children().remove().end().text().trim();
+	}
+
+	function clearFieldError(group) {
+		group.removeClass('wpbs-invalid').children('.wpbs-field-error').remove();
+		group.find('[aria-invalid]').removeAttr('aria-invalid aria-describedby');
+	}
+
+	/**
+	 * Check the whole form at once: every field that is empty or wrong gets
+	 * its own message, and the summary names them all.
+	 */
+	function validateForm(form) {
+		const i18n = wpbsFrontend.i18n;
+		const wrong = [];
+
+		form.find('.wpbs-form-group').each(function() {
+			const group = $(this);
+			const field = group.find('input, select, textarea').first();
+			let error = '';
+
+			clearFieldError(group);
+			if (group.data('required')) {
+				error = group.find('input:checked').length ? '' : i18n.requiredOwner;
+			} else if (field.prop('required') && !String(field.val() || '').trim()) {
+				error = field[0].validity && field[0].validity.badInput ? i18n.badNumber : i18n.required;
+			} else if (field.length && field[0].checkValidity && !field[0].checkValidity()) {
+				error = field.attr('type') === 'email' ? i18n.badEmail : i18n.badNumber;
+			}
+			if (!error) { return; }
+
+			const id = 'wpbs-error-' + wrong.length;
+			group.addClass('wpbs-invalid').append($('<span class="wpbs-field-error"></span>').attr('id', id).text(error));
+			field.attr({ 'aria-invalid': 'true', 'aria-describedby': id });
+			wrong.push(group);
+		});
+
+		if (!wrong.length) {
+			$('#wpbs-form-messages').hide().text('');
+			return true;
+		}
+
+		$('#wpbs-form-messages').removeClass('wpbs-success').addClass('wpbs-error')
+			.text(i18n.checkFields.replace('%s', function() { return wrong.map(fieldLabel).join(', '); })).show();
+		$('html, body').animate({ scrollTop: wrong[0].offset().top - 120 }, 300);
+		// Date fields would open their calendar over the messages.
+		wrong[0].find('input, select, textarea').first().not('.wpbs-date-input').trigger('focus');
+		return false;
+	}
+
+	/**
 	 * Handle form submission
 	 */
 	function handleFormSubmit(e) {
 		e.preventDefault();
 
 		const form = $(this);
+		if (!validateForm(form)) { return; }
+
 		const submitButton = form.find('.wpbs-submit-button');
 		const formData = form.serialize();
 
@@ -731,9 +788,14 @@
 	 */
 	function updateNightsPrice() {
 		const form = $(this).closest('.wpbs-nights-form');
+		const min = parseFloat(form.data('min')) || 0;
 		let total = 0;
-		form.find('input[data-price]').each(function() {
-			total += (parseInt(this.value, 10) || 0) * (parseFloat(this.getAttribute('data-price')) || 0);
+		form.find('tbody tr').each(function() {
+			let night = 0;
+			$(this).find('input[data-price]').each(function() {
+				night += (parseInt(this.value, 10) || 0) * (parseFloat(this.getAttribute('data-price')) || 0);
+			});
+			total += Math.max(night, min);
 		});
 		let text = total.toFixed(2) + ' ' + form.data('currency');
 		try {

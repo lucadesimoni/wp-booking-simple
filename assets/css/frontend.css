@@ -139,6 +139,11 @@
 .wpbs-guest-row .wpbs-field-hint { align-self: start; }
 .wpbs-form-row.wpbs-guest-row { margin-bottom: calc(-1 * var(--wpbs-gap)); }
 .wpbs-field-hint { margin-top: 4px; color: var(--wpbs-muted); font-size: 0.85em; }
+.wpbs-required { margin-left: 3px; color: var(--wpbs-bad-fg); font-weight: 600; }
+.wpbs-required-note { margin: 0 0 12px; color: var(--wpbs-muted); font-size: 0.85em; }
+.wpbs-required-note .wpbs-required { margin-left: 0; }
+.wpbs-field-error { margin-top: 4px; color: var(--wpbs-bad-fg); font-size: 0.85em; font-weight: 600; }
+.wpbs-form-group.wpbs-invalid .wpbs-field-hint { display: none; }
 
 .wpbs-booking-form-wrapper .wpbs-booking-form label {
 	margin: 0 0 6px;
@@ -176,6 +181,13 @@
 .wpbs-booking-form-wrapper .wpbs-booking-form input[type="number"],
 .wpbs-booking-form-wrapper .wpbs-booking-form select {
 	height: 48px;
+}
+
+.wpbs-booking-form-wrapper .wpbs-booking-form .wpbs-invalid input:not([type="checkbox"]),
+.wpbs-booking-form-wrapper .wpbs-booking-form .wpbs-invalid textarea,
+.wpbs-booking-form-wrapper .wpbs-booking-form .wpbs-invalid select {
+	border-color: var(--wpbs-bad-fg);
+	box-shadow: 0 0 0 1px var(--wpbs-bad-fg);
 }
 
 .wpbs-booking-form-wrapper .wpbs-booking-form select {

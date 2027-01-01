@@ -347,6 +347,23 @@
 .wpbs-dash-panel h2 { margin-top: 0; font-size: 15px; }
 .wpbs-dash-subhead { margin-top: 24px !important; }
 
+/* Year statement and filter side by side, wrapping on small screens. */
+.wpbs-dash-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0 32px; }
+.wpbs-dash-filter .wpbs-dash-check { flex-direction: row; align-items: center; min-height: 30px; font-size: 13px; font-weight: 400; }
+.wpbs-dash-filter .wpbs-dash-check input { margin: 0 6px 0 0; }
+.wpbs-dash-wide { margin-top: 18px; }
+.wpbs-dash-panel .wpbs-list-tabs { margin: 0 0 12px; }
+.wpbs-dash-table th:nth-child(n+2),
+.wpbs-dash-table td:nth-child(n+2) { text-align: right; font-variant-numeric: tabular-nums; }
+.wpbs-dash-pay th:nth-child(-n+4),
+.wpbs-dash-pay td:nth-child(-n+4) { text-align: left; }
+.wpbs-dash-pay tfoot th:nth-child(n+2) { text-align: right; }
+.wpbs-dash-table tfoot th { font-weight: 600; }
+.wpbs-required-fields label { display: inline-block; margin: 0 18px 8px 0 !important; }
+.wpbs-dash-barcell { width: 22%; min-width: 90px; }
+.wpbs-dash-barcell .wpbs-bar-track { display: block; margin-top: 3px; }
+.wpbs-dash-table td.wpbs-dash-open { color: var(--wpbs-a-bad-fg); font-weight: 600; }
+
 .wpbs-bar-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 13px; }
 .wpbs-bar-label { flex-shrink: 0; width: 90px; }
 .wpbs-bar-track { flex: 1; height: 14px; overflow: hidden; background: #f0f0f1; border-radius: 4px; }
@@ -497,4 +514,9 @@
 	.wpbs-groups tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--wpbs-a-border); }
 	.wpbs-admin-wrap .form-table .wpbs-groups td { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 12px; }
 	.wpbs-groups td[data-label]::before { content: attr(data-label); flex: 0 0 110px; }
+}
+
+@media (max-width: 782px) {
+	/* The figures matter more than the bars on a phone. */
+	.wpbs-dash-barcell { display: none; }
 }

@@ -179,6 +179,7 @@ class WP_Booking_Simple {
 		$defaults = array(
 			'wpbsl_price_adult'              => 50,
 			'wpbsl_price_kid'                => 25,
+			'wpbsl_price_min'                => 0,
 			'wpbsl_child_groups'             => array(),
 			'wpbsl_currency'                 => 'CHF',
 			'wpbsl_email_from'               => get_option( 'admin_email' ),
@@ -193,6 +194,10 @@ class WP_Booking_Simple {
 			'wpbsl_default_adults'           => 2,
 			'wpbsl_default_kids'             => 0,
 			'wpbsl_require_phone'            => 0,
+			'wpbsl_require_owner'            => 0,
+			'wpbsl_require_last_name'        => 1,
+			'wpbsl_require_visitors'         => 0,
+			'wpbsl_require_notes'            => 0,
 			// Removable form fields, all shown by default.
 			'wpbsl_show_last_name'           => 1,
 			'wpbsl_show_phone'               => 1,

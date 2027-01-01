@@ -157,6 +157,7 @@ $GLOBALS['wpdb'] = new wpdb_stub();
  * ------------------------------------------------------------------------ */
 require $plugin_dir . '/includes/class-wp-booking-simple-helpers.php';
 require $plugin_dir . '/includes/class-wp-booking-simple-stats.php';
+require $plugin_dir . '/includes/class-wp-booking-simple-pdf.php';
 
 echo "\nHelpers: nights & pricing\n";
 check_equals( 1, WP_Booking_Simple_Helpers::calculate_nights( '2026-06-01', '2026-06-02' ), 'one night between consecutive days' );
@@ -487,11 +488,58 @@ check_equals( 9, $s['totals']['guests'], 'guests summed (3+2+4)' );
 check_equals( 1200.0, $s['totals']['revenue'], 'revenue summed (600+200+400)' );
 check_equals( 700.0, $s['totals']['collected'], 'collected summed (600+100)' );
 check_equals( 500.0, $s['totals']['outstanding'], 'outstanding = revenue - collected' );
-check_equals( 'a@x.com', $s['by_guest'][0]['email'], 'top guest by bookings is the repeat guest' );
-check_equals( 2, $s['by_guest'][0]['bookings'], 'repeat guest has 2 bookings merged by email' );
-check_equals( 'Marco', $s['by_owner'][0]['owner'], 'Marco leads owner usage by nights (5+2=7)' );
+check_equals( 'a@x.com', $s['by_email'][0]['label'], 'most nights: the repeat guest' );
+check_equals( 2, $s['by_email'][0]['bookings'], 'repeat guest has 2 bookings merged by email' );
+check_equals( array( 'Anna Rossi' ), $s['by_email'][0]['details'], 'an email lists its people once' );
+check_equals( 100.0, $s['by_person'][0]['open'], 'open amount per person' );
+check_equals( 'Marco', $s['by_owner'][0]['label'], 'Marco leads owner usage by nights (5+2=7)' );
 check_equals( 7, $s['by_owner'][0]['nights'], 'Marco owner nights total' );
 check_equals( 1, $s['totals']['visitors'], 'one booking welcomes visitors' );
+$shared = $sample;
+$shared[0] = clone $shared[0];
+$shared[0]->owner = 'Marco, Maria';
+$o = array_column( WP_Booking_Simple_Stats::summarize( $shared )['by_owner'], null, 'label' );
+check_equals( array( 700.0, 500.0 ), array( $o['Marco']['expected'], $o['Maria']['expected'] ), 'joint owners share the amount' );
+check_equals( 1200.0, array_sum( array_column( $o, 'expected' ) ), 'owner amounts still add up to the total' );
+$p = WP_Booking_Simple_Stats::payments( $sample, '2026-09-05' );
+check_equals( array( 0.0, -100.0, -400.0 ), array_column( $p, 'difference' ), 'expected vs received, in order of stay, without cancelled' );
+check_equals( array( true, true, false ), array_column( $p, 'over' ), 'stays already over' );
+check_equals( 2, count( WP_Booking_Simple_Stats::payments( $sample, '2026-09-05', true ) ), 'unpaid list has the open bookings only' );
+$refunded = array( clone $sample[2] );
+$refunded[0]->payment_status = 'refunded';
+check_equals( 0.0, WP_Booking_Simple_Stats::summarize( $refunded )['totals']['outstanding'], 'a refunded booking owes nothing' );
+
+check_equals( 12, WP_Booking_Simple_Stats::summarize( $sample )['totals']['days'], 'days are nights plus one per stay (6+3+3)' );
+$who = array( clone $sample[0], clone $sample[1], clone $sample[2] );
+$who[1]->last_name = 'Bianchi';
+$who[2]->email     = 'a@x.com';
+$g = WP_Booking_Simple_Stats::summarize( $who )['by_person'];
+check_equals( array( 2, 1 ), array_column( $g, 'bookings' ), 'one person despite two last names, two people sharing an email stay apart' );
+$GLOBALS['wpbs_kids'] = array( clone $sample[2], clone $sample[0] );
+check_equals( array( 'Anna Rossi', 'Bob Neri' ), array_column( WP_Booking_Simple_Stats::summarize( $GLOBALS['wpbs_kids'] )['by_person'], 'label' ), 'people stay apart whatever the number of kids' );
+check_equals( array( '2026-08', '2026-09' ), array_column( WP_Booking_Simple_Stats::summarize( $sample )['by_month'], 'label' ), 'months in order' );
+check_equals( array( 2023, 2024, 2025, 2026 ), array( WP_Booking_Simple_Helpers::stay_year( '2022-12-31', '2023-01-07' ), WP_Booking_Simple_Helpers::stay_year( '2024-05-01', '2024-05-03' ), WP_Booking_Simple_Helpers::stay_year( '2025-12-30', '2026-01-03' ), WP_Booking_Simple_Helpers::stay_year( '2025-12-30', '2026-01-04' ) ), 'a stay over New Year counts for the year with more nights, a tie for the arrival' );
+check_equals( array( '2026-01-05', '2026-02-02', null, null ), array( WP_Booking_Simple_Helpers::paid_on( '2026-01-05', 10, 0, '2026-02-02' ), WP_Booking_Simple_Helpers::paid_on( '', 10, 0, '2026-02-02' ), WP_Booking_Simple_Helpers::paid_on( '', 10, 10, '2026-02-02' ), WP_Booking_Simple_Helpers::paid_on( '2026-01-05', 0, 10, '2026-02-02' ) ), 'day of payment: given, today, unknown, none' );
+$two = (object) array( 'check_in' => '2026-08-03', 'check_out' => '2026-08-05', 'adults' => 2, 'kids' => 0, 'nightly_guests' => '{"2026-08-04":[4,0]}' );
+check_equals( 140.0, WP_Booking_Simple_Helpers::price_from_nights( $two, 20, 20, 60 ), 'minimum price applies night by night (60+80)' );
+check_equals( 120.0, WP_Booking_Simple_Helpers::calculate_price( '2026-08-03', '2026-08-05', 2, 0, 20, 20, 60 ), 'minimum price of a plain stay' );
+
+$GLOBALS['wpbs_rf'] = WP_Booking_Simple_Helpers::required_fields();
+check( $GLOBALS['wpbs_rf']['last_name'] && ! $GLOBALS['wpbs_rf']['phone'] && ! $GLOBALS['wpbs_rf']['notes'], 'by default the last name is required, phone and notes are optional' );
+
+echo "\nPDF writer\n";
+$pdf = new WP_Booking_Simple_Pdf( 'Test (1)', 'Footer', '#8b0000' );
+$pdf->heading( 'Übersicht', 'Note' );
+$pdf->table( array( array( 'Name', 3, 'left' ), array( 'CHF', 1, 'right' ) ), array_fill( 0, 100, array( 'Jürg (Graf) \\ ' . str_repeat( 'lang ', 40 ), '1’200.00' ) ), array( 'Total', '1' ) );
+$out = $pdf->output();
+check( 0 === strpos( $out, '%PDF-1.4' ) && '%%EOF' === trim( substr( $out, -6 ) ), 'PDF has head and end' );
+check_equals( 3, substr_count( $out, '/Type /Page ' ), 'long tables continue on further pages' );
+preg_match_all( '/^(\d{10}) 00000 n $/m', $out, $m );
+$good = true;
+foreach ( $m[1] as $i => $offset ) {
+	$good = $good && 0 === strpos( substr( $out, (int) $offset, 12 ), ( $i + 1 ) . ' 0 obj' );
+}
+check( $good && count( $m[1] ) === 11, 'PDF cross-reference table is exact' );
 
 echo "\nHelpers: status & payment maps\n";
 check_equals( array( 'pending', 'confirmed', 'cancelled' ), WP_Booking_Simple_Helpers::allowed_statuses(), 'allowed booking statuses' );

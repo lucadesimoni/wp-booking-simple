@@ -70,6 +70,7 @@ class WP_Booking_Simple_Database {
 			payment_status varchar(20) NOT NULL DEFAULT 'unpaid',
 			payment_method varchar(20) DEFAULT NULL,
 			amount_paid decimal(10,2) NOT NULL DEFAULT 0,
+			paid_on date DEFAULT NULL,
 			notes text DEFAULT NULL,
 			nightly_guests text DEFAULT NULL,
 			created_at datetime DEFAULT CURRENT_TIMESTAMP,
@@ -119,6 +120,7 @@ class WP_Booking_Simple_Database {
 			'payment_status'   => "varchar(20) NOT NULL DEFAULT 'unpaid'",
 			'payment_method'   => 'varchar(20) DEFAULT NULL',
 			'amount_paid'      => 'decimal(10,2) NOT NULL DEFAULT 0',
+			'paid_on'          => 'date DEFAULT NULL',
 			'nightly_guests'   => 'text DEFAULT NULL',
 			'child_groups'     => 'text DEFAULT NULL',
 		);
@@ -165,6 +167,7 @@ class WP_Booking_Simple_Database {
 			'payment_status' => 'unpaid',
 			'payment_method' => '',
 			'amount_paid'    => 0,
+			'paid_on'        => null,
 			'notes'          => '',
 			'child_groups'   => '',
 			'nightly_guests' => '',
@@ -190,6 +193,7 @@ class WP_Booking_Simple_Database {
 			'payment_status'   => $data['payment_status'],
 			'payment_method'   => $data['payment_method'],
 			'amount_paid'      => $data['amount_paid'],
+			'paid_on'          => $data['paid_on'] ? $data['paid_on'] : null,
 			'notes'            => $data['notes'],
 			'child_groups'     => $data['child_groups'],
 			'nightly_guests'   => $data['nightly_guests'],
@@ -198,7 +202,7 @@ class WP_Booking_Simple_Database {
 		$result = $wpdb->insert(
 			$this->table_name,
 			$data,
-			array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%s', '%d', '%f', '%s', '%s', '%s', '%f', '%s', '%s', '%s' )
+			array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%s', '%d', '%f', '%s', '%s', '%s', '%f', '%s', '%s', '%s', '%s' )
 		);
 
 		if ( $result ) {
