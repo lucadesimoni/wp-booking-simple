@@ -4,7 +4,7 @@ Tags: booking, calendar, reservation, booking-system
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 1.36.2
+Stable tag: 1.36.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -151,6 +151,10 @@ your site:
   configure under Settings > Email. The SMTP password is stored encrypted.
 
 == Changelog ==
+
+= 1.36.3 =
+* Security - Booking form: odd email addresses and names with web links are refused, so the confirmation cannot be used for spam.
+* Security - The calendar file of a mail is kept under a random name until it is sent.
 
 = 1.36.2 =
 * New - The admin bar shows how many new bookings and open requests there are, and lists the latest.

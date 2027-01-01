@@ -148,7 +148,7 @@ class WP_Booking_Simple_Ajax {
 		$data = array(
 			'first_name' => isset( $_POST['first_name'] ) ? sanitize_text_field( wp_unslash( $_POST['first_name'] ) ) : '',
 			'last_name'  => isset( $_POST['last_name'] ) ? sanitize_text_field( wp_unslash( $_POST['last_name'] ) ) : '',
-			'email'      => isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '',
+			'email'      => isset( $_POST['email'] ) ? sanitize_text_field( wp_unslash( $_POST['email'] ) ) : '', // Checked below; a wrong address is refused, not repaired.
 			'phone'      => isset( $_POST['phone'] ) ? sanitize_text_field( wp_unslash( $_POST['phone'] ) ) : '',
 			'check_in'   => isset( $_POST['check_in'] ) ? sanitize_text_field( wp_unslash( $_POST['check_in'] ) ) : '',
 			'check_out'  => isset( $_POST['check_out'] ) ? sanitize_text_field( wp_unslash( $_POST['check_out'] ) ) : '',
@@ -156,11 +156,16 @@ class WP_Booking_Simple_Ajax {
 			'notes'      => isset( $_POST['notes'] ) ? sanitize_textarea_field( wp_unslash( $_POST['notes'] ) ) : '',
 		);
 
+		// A link in a name is never a guest: it would be mailed to the address given.
+		if ( WP_Booking_Simple_Helpers::has_link( $data['first_name'] . ' ' . $data['last_name'] ) ) {
+			wp_send_json_error( array( 'message' => __( 'The request could not be sent. Please reload the page and try again.', 'wp-booking-simple' ) ) );
+		}
+
 		// Optional extra fields. Owner must be one of the configured names.
 		$owner          = isset( $_POST['owner'] ) ? wp_unslash( $_POST['owner'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to configured names by clean_owners().
 		$allowed_owners = WP_Booking_Simple_Helpers::parse_owners( get_option( 'wpbsl_owners', '' ) );
 		$data['owner']  = WP_Booking_Simple_Helpers::clean_owners( $owner, $allowed_owners );
-		$data['visitors_welcome'] = ( isset( $_POST['visitors_welcome'] ) && '1' === (string) $_POST['visitors_welcome'] ) ? 1 : 0;
+		$data['visitors_welcome'] = ( isset( $_POST['visitors_welcome'] ) && '1' === $_POST['visitors_welcome'] ) ? 1 : 0;
 
 		// Discard anything sent for a field this site has switched off. The form
 		// does not render those inputs, so a value can only come from a crafted
@@ -690,7 +695,7 @@ class WP_Booking_Simple_Ajax {
 		}
 
 		$year  = isset( $_POST['year'] ) ? absint( $_POST['year'] ) : 0;
-		$email = isset( $_POST['email'] ) ? strtolower( sanitize_email( wp_unslash( $_POST['email'] ) ) ) : '';
+		$email = isset( $_POST['email'] ) && is_string( $_POST['email'] ) ? strtolower( sanitize_email( wp_unslash( $_POST['email'] ) ) ) : '';
 		$found = null;
 
 		if ( $year && is_email( $email ) ) {
@@ -1030,7 +1035,7 @@ class WP_Booking_Simple_Ajax {
 			wp_send_json_error( array( 'message' => __( 'Unauthorized.', 'wp-booking-simple' ) ) );
 		}
 
-		$to = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : get_option( 'admin_email' );
+		$to = isset( $_POST['email'] ) && is_string( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : get_option( 'admin_email' );
 
 		$result = wp_booking_simple()->email->send_test_email( $to );
 
@@ -1051,7 +1056,7 @@ class WP_Booking_Simple_Ajax {
 			wp_send_json_error( array( 'message' => __( 'Unauthorized.', 'wp-booking-simple' ) ) );
 		}
 
-		$to   = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
+		$to   = isset( $_POST['email'] ) && is_string( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
 		$type = isset( $_POST['type'] ) ? sanitize_key( wp_unslash( $_POST['type'] ) ) : '';
 
 		if ( ! is_email( $to ) ) {

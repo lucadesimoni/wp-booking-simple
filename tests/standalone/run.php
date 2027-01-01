@@ -1071,6 +1071,14 @@ $GLOBALS['_wpbsl_mails'] = array();
 $opt                     = $opt_saved;
 unset( $opt );
 
+echo "\nLinks in names\n";
+foreach ( array( 'Win https://example.test', 'www.example', 'Casino example.com/x' ) as $n ) {
+	check( WP_Booking_Simple_Helpers::has_link( $n ), "'{$n}' is refused" );
+}
+foreach ( array( 'Anna-Maria Müller', 'J. R. Keller', "Zoë D'Angelo", 'Dr. Meier' ) as $n ) {
+	check( ! WP_Booking_Simple_Helpers::has_link( $n ), "'{$n}' is a name" );
+}
+
 echo "\nNew bookings in the admin bar\n";
 $bar_rows = array();
 foreach ( array( array( 1, 'confirmed', '2027-02-05' ), array( 2, 'pending', '2027-02-05' ), array( 3, 'cancelled', '2027-02-05' ), array( 4, 'confirmed', '2026-12-31' ), array( 5, 'confirmed', '2027-02-05' ), array( 6, 'confirmed', '2027-02-05' ), array( 7, 'pending', '2027-02-05' ) ) as $r ) {

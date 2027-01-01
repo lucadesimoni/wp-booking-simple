@@ -897,6 +897,16 @@ class WP_Booking_Simple_Helpers {
 	}
 
 	/**
+	 * Whether a text contains a web address.
+	 *
+	 * @param string $text Text.
+	 * @return bool
+	 */
+	public static function has_link( $text ) {
+		return (bool) preg_match( '#://|\bwww\.|\b[a-z0-9-]+\.(com|net|org|info|ru|cn|xyz|top|shop|online|site|io|co|ch|de)(/|\b)#i', (string) $text );
+	}
+
+	/**
 	 * Whether a guest may still cancel online: not cancelled yet and the
 	 * arrival day has not come. On or after arrival they contact the host.
 	 *
