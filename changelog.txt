@@ -1,5 +1,9 @@
 *** WP Booking Simple Changelog ***
 
+2027.01.01 - version 1.36.3
+ * Security - Booking form: odd email addresses and names with web links are refused, so the confirmation cannot be used for spam.
+ * Security - The calendar file of a mail is kept under a random name until it is sent.
+
 2027.01.01 - version 1.36.2
  * New - The admin bar shows how many new bookings and open requests there are, and lists the latest.
  * Fixed - A cancelled booking no longer says "Unpaid" on the booking page.

@@ -1250,7 +1250,7 @@ class WP_Booking_Simple_Email {
 
 	/**
 	 * Write the booking's .ics to a temp file and return it as a wp_mail
-	 * attachments array. The file is named booking-{id}.ics.
+	 * attachments array. In the mail it is named booking-{id}.ics.
 	 *
 	 * @param object $booking Booking object.
 	 * @return string[] Attachment paths (empty on failure).
@@ -1261,13 +1261,15 @@ class WP_Booking_Simple_Email {
 		}
 
 		$id   = isset( $booking->id ) ? (int) $booking->id : 0;
-		$path = trailingslashit( get_temp_dir() ) . 'booking-' . ( $id ? $id : 'new' ) . '.ics';
+		$name = 'booking-' . ( $id ? $id : 'new' ) . '.ics';
+		// A random name: the temp folder can be shared with other sites on the server.
+		$path = trailingslashit( get_temp_dir() ) . 'wpbsl-' . bin2hex( random_bytes( 16 ) ) . '.ics';
 
 		if ( false === file_put_contents( $path, $this->generate_ics( $booking, $cancel ) ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 			return array();
 		}
 
-		return array( $path );
+		return array( $name => $path );
 	}
 
 	/**
