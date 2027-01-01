@@ -160,6 +160,7 @@ class WP_Booking_Simple_Helpers {
 			'check_out'        => __( 'Check-out', 'wp-booking-simple' ),
 			'adults'           => __( 'Adults', 'wp-booking-simple' ),
 			'kids'             => __( 'Kids', 'wp-booking-simple' ),
+			'child_groups'     => __( 'Kids by age group', 'wp-booking-simple' ),
 			'owner'            => __( 'Owner', 'wp-booking-simple' ),
 			'visitors_welcome' => __( 'Visitors welcome', 'wp-booking-simple' ),
 			'total_price'      => __( 'Total price', 'wp-booking-simple' ),
@@ -318,27 +319,234 @@ class WP_Booking_Simple_Helpers {
 	}
 
 	/**
+	 * The age groups for children this site uses, in the order they are shown.
+	 *
+	 * Without any configured group there is exactly one, "Kids", with the
+	 * plain price per kid.
+	 *
+	 * @return array key => array( 'label', 'price', 'beds', 'default' ).
+	 */
+	public static function child_groups() {
+		$groups = self::configured_child_groups();
+		if ( $groups ) {
+			return $groups;
+		}
+
+		return array(
+			'kids' => array(
+				'label'   => __( 'Kids', 'wp-booking-simple' ),
+				'price'   => (float) get_option( 'wpbsl_price_kid', 25 ),
+				'beds'    => 1,
+				'default' => absint( get_option( 'wpbsl_default_kids', 0 ) ),
+			),
+		);
+	}
+
+	/**
+	 * The age groups set up in the settings (empty = one plain "Kids" field).
+	 *
+	 * @return array See child_groups().
+	 */
+	public static function configured_child_groups() {
+		$out = array();
+		foreach ( self::sanitize_child_groups( get_option( 'wpbsl_child_groups', array() ) ) as $group ) {
+			$key = $group['key'];
+			unset( $group['key'] );
+			$out[ $key ] = $group;
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Clean the age groups from the settings form, an API call or the database.
+	 *
+	 * @param mixed $raw List of array( key, label, price, beds, default ), or JSON.
+	 * @return array Clean list; rows without a label are dropped.
+	 */
+	public static function sanitize_child_groups( $raw ) {
+		if ( is_string( $raw ) ) {
+			$raw = json_decode( $raw, true );
+		}
+		if ( ! is_array( $raw ) ) {
+			return array();
+		}
+
+		$out  = array();
+		$used = array();
+		foreach ( $raw as $row ) {
+			$label = is_array( $row ) && isset( $row['label'] ) && is_scalar( $row['label'] ) ? trim( sanitize_text_field( (string) $row['label'] ) ) : '';
+			if ( '' === $label || count( $out ) >= 8 ) {
+				continue;
+			}
+
+			// The key links stored bookings to their group, so it stays the same
+			// when the group is renamed. It never starts with a digit: PHP would
+			// turn such an array key into a number.
+			$key = isset( $row['key'] ) && is_scalar( $row['key'] ) ? (string) $row['key'] : '';
+			if ( ! preg_match( '/^[a-z][a-z0-9_]{0,39}$/', $key ) || isset( $used[ $key ] ) ) {
+				$base = 'g_' . trim( substr( (string) preg_replace( '/[^a-z0-9]+/', '_', strtolower( $label ) ), 0, 30 ), '_' );
+				$key  = $base;
+				$i    = 2;
+				while ( isset( $used[ $key ] ) ) {
+					$key = $base . '_' . $i++;
+				}
+			}
+			$used[ $key ] = true;
+
+			$out[] = array(
+				'key'     => $key,
+				'label'   => $label,
+				'price'   => isset( $row['price'] ) && is_scalar( $row['price'] ) ? max( 0, round( (float) $row['price'], 2 ) ) : 0.0,
+				'beds'    => ! isset( $row['beds'] ) || ! empty( $row['beds'] ) ? 1 : 0,
+				'default' => isset( $row['default'] ) && is_scalar( $row['default'] ) ? min( 99, max( 0, (int) $row['default'] ) ) : 0,
+			);
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Read the children from a submitted form or API call.
+	 *
+	 * @param array $raw  May hold 'children' (group key => number) or 'kids' (number).
+	 * @param array $base Numbers used for groups left empty (as booked).
+	 * @return array|null Group key => number, or null when nothing was sent.
+	 */
+	public static function read_children( $raw, $base = array() ) {
+		$groups = self::child_groups();
+		$raw    = (array) $raw;
+		$sent   = isset( $raw['children'] ) && is_array( $raw['children'] ) ? $raw['children'] : null;
+
+		if ( null === $sent ) {
+			if ( ! isset( $raw['kids'] ) || ! is_scalar( $raw['kids'] ) || '' === trim( (string) $raw['kids'] ) ) {
+				return null;
+			}
+			return self::split_kids( min( 999, max( 0, (int) $raw['kids'] ) ), array() );
+		}
+
+		$out = array();
+		foreach ( $groups as $key => $group ) {
+			$value       = isset( $sent[ $key ] ) && is_scalar( $sent[ $key ] ) ? trim( (string) $sent[ $key ] ) : '';
+			$out[ $key ] = '' === $value ? ( isset( $base[ $key ] ) ? (int) $base[ $key ] : 0 ) : min( 999, max( 0, (int) $value ) );
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Spread a number of kids over the site's age groups.
+	 *
+	 * Kids whose group is unknown (booked before the groups existed, or the
+	 * group was removed) count in the most expensive group, so they are never
+	 * silently free.
+	 *
+	 * @param int          $kids   All kids.
+	 * @param array|string $stored Group key => number, or the stored JSON.
+	 * @return array Group key => number, every group present.
+	 */
+	public static function split_kids( $kids, $stored ) {
+		$stored = is_string( $stored ) ? json_decode( $stored, true ) : $stored;
+		$stored = is_array( $stored ) ? $stored : array();
+		$groups = self::child_groups();
+		$rest   = max( 0, (int) $kids );
+		$out    = array();
+		$top    = '';
+
+		foreach ( $groups as $key => $group ) {
+			$n           = isset( $stored[ $key ] ) ? min( $rest, max( 0, (int) $stored[ $key ] ) ) : 0;
+			$out[ $key ] = $n;
+			$rest       -= $n;
+			if ( '' === $top || $group['price'] > $groups[ $top ]['price'] ) {
+				$top = $key;
+			}
+		}
+		$out[ $top ] += $rest;
+
+		return $out;
+	}
+
+	/**
+	 * The stored form of the numbers per age group.
+	 *
+	 * @param array $children Group key => number.
+	 * @return string JSON without empty groups; '' without groups or kids.
+	 */
+	public static function encode_children( $children ) {
+		$children = array_filter( array_map( 'intval', (array) $children ) );
+
+		return $children && self::configured_child_groups() ? (string) wp_json_encode( $children ) : '';
+	}
+
+	/**
+	 * One night's guests: array( adults, kids ), plus the numbers per age group
+	 * when the site uses groups.
+	 *
+	 * @param int          $adults Adults.
+	 * @param int          $kids   All kids.
+	 * @param array|string $stored Numbers per group.
+	 * @return array
+	 */
+	private static function guest_row( $adults, $kids, $stored ) {
+		$row = array( max( 0, (int) $adults ), max( 0, (int) $kids ) );
+		if ( self::configured_child_groups() ) {
+			$row[] = self::split_kids( $row[1], $stored );
+		}
+
+		return $row;
+	}
+
+	/**
+	 * The numbers per age group of one night.
+	 *
+	 * @param array $row Row of nightly_guests().
+	 * @return array Group key => number.
+	 */
+	private static function row_children( $row ) {
+		return isset( $row[2] ) ? $row[2] : self::split_kids( $row[1], array() );
+	}
+
+	/**
+	 * People who need a bed: adults and the kids of every group that counts
+	 * towards the capacity.
+	 *
+	 * @param int   $adults   Adults.
+	 * @param array $children Group key => number.
+	 * @return int
+	 */
+	public static function beds_needed( $adults, $children ) {
+		$beds = max( 0, (int) $adults );
+		foreach ( self::child_groups() as $key => $group ) {
+			if ( $group['beds'] && isset( $children[ $key ] ) ) {
+				$beds += (int) $children[ $key ];
+			}
+		}
+
+		return $beds;
+	}
+
+	/**
 	 * Guests actually present on each night. Nights corrected after the stay
 	 * (stored in nightly_guests) win; every other night has the booked
 	 * adults and kids.
 	 *
 	 * @param object|array $booking Booking.
-	 * @return array date => array( adults, kids ), in date order.
+	 * @return array date => array( adults, kids[, per age group] ), in date order.
 	 */
 	public static function nightly_guests( $booking ) {
 		$booking = (object) $booking;
-		$adults  = isset( $booking->adults ) ? max( 0, (int) $booking->adults ) : 0;
-		$kids    = isset( $booking->kids ) ? max( 0, (int) $booking->kids ) : 0;
 		$stored  = isset( $booking->nightly_guests ) && '' !== (string) $booking->nightly_guests ? json_decode( (string) $booking->nightly_guests, true ) : array();
 		$stored  = is_array( $stored ) ? $stored : array();
+		$booked  = self::guest_row(
+			isset( $booking->adults ) ? $booking->adults : 0,
+			isset( $booking->kids ) ? $booking->kids : 0,
+			isset( $booking->child_groups ) ? $booking->child_groups : ''
+		);
 
 		$out = array();
 		foreach ( self::stay_nights( (string) $booking->check_in, (string) $booking->check_out ) as $night ) {
-			if ( isset( $stored[ $night ] ) && is_array( $stored[ $night ] ) ) {
-				$out[ $night ] = array( max( 0, (int) ( $stored[ $night ][0] ?? 0 ) ), max( 0, (int) ( $stored[ $night ][1] ?? 0 ) ) );
-			} else {
-				$out[ $night ] = array( $adults, $kids );
-			}
+			$row           = isset( $stored[ $night ] ) && is_array( $stored[ $night ] ) ? $stored[ $night ] : null;
+			$out[ $night ] = null === $row ? $booked : self::guest_row( $row[0] ?? 0, $row[1] ?? 0, $row[2] ?? array() );
 		}
 
 		return $out;
@@ -351,14 +559,15 @@ class WP_Booking_Simple_Helpers {
 	 * to the booked numbers are dropped. Returns '' when nothing differs, so
 	 * an uncorrected booking stores nothing.
 	 *
-	 * @param mixed  $raw       array( date => array( adults, kids ) | array( 'adults' => n, 'kids' => n ) ) or JSON.
+	 * @param mixed  $raw       array( date => array( adults, kids ) | array( 'adults' => n, 'kids' => n ) | array( 'adults' => n, 'children' => array( group => n ) ) ) or JSON.
 	 * @param string $check_in  Check-in date.
 	 * @param string $check_out Check-out date.
 	 * @param int    $adults    Booked adults.
 	 * @param int    $kids      Booked kids.
+	 * @param mixed  $children  Booked kids per age group (array or JSON).
 	 * @return string JSON or ''.
 	 */
-	public static function sanitize_nightly_guests( $raw, $check_in, $check_out, $adults, $kids ) {
+	public static function sanitize_nightly_guests( $raw, $check_in, $check_out, $adults, $kids, $children = '' ) {
 		if ( is_string( $raw ) ) {
 			$raw = json_decode( $raw, true );
 		}
@@ -366,23 +575,30 @@ class WP_Booking_Simple_Helpers {
 			return '';
 		}
 
-		$clean = array();
+		$booked = self::guest_row( $adults, $kids, $children );
+		$clean  = array();
 		foreach ( self::stay_nights( $check_in, $check_out ) as $night ) {
 			if ( ! isset( $raw[ $night ] ) || ! is_array( $raw[ $night ] ) ) {
 				continue;
 			}
 			$row = $raw[ $night ];
 			$a   = isset( $row['adults'] ) ? $row['adults'] : ( isset( $row[0] ) ? $row[0] : '' );
-			$k   = isset( $row['kids'] ) ? $row['kids'] : ( isset( $row[1] ) ? $row[1] : '' );
 			// An empty field means "as booked".
-			$a   = ( '' === trim( (string) $a ) ) ? $adults : $a;
-			$k   = ( '' === trim( (string) $k ) ) ? $kids : $k;
-			$a   = min( 999, max( 0, (int) $a ) );
-			$k   = min( 999, max( 0, (int) $k ) );
-			if ( $a === (int) $adults && $k === (int) $kids ) {
-				continue;
+			$a   = ( '' === trim( (string) $a ) ) ? $booked[0] : min( 999, max( 0, (int) $a ) );
+
+			if ( ! isset( $row['children'] ) && ! isset( $row['kids'] ) && isset( $row[1] ) ) {
+				$k      = min( 999, max( 0, (int) $row[1] ) );
+				$groups = self::split_kids( $k, isset( $row[2] ) ? $row[2] : array() );
+			} else {
+				$groups = self::read_children( $row, self::row_children( $booked ) );
+				$groups = null === $groups ? self::row_children( $booked ) : $groups;
+				$k      = array_sum( $groups );
 			}
-			$clean[ $night ] = array( $a, $k );
+
+			$new = self::guest_row( $a, $k, $groups );
+			if ( $new !== $booked ) {
+				$clean[ $night ] = $new;
+			}
 		}
 
 		return $clean ? (string) wp_json_encode( $clean ) : '';
@@ -395,39 +611,44 @@ class WP_Booking_Simple_Helpers {
 	 * numbers as its adults and kids and no per-night list is kept. Otherwise
 	 * adults/kids stay as booked and the differing nights are stored.
 	 *
-	 * @param object|array $booking Booking (check_in, check_out, adults, kids).
+	 * @param object|array $booking Booking (check_in, check_out, adults, kids, child_groups).
 	 * @param mixed        $raw     Per-night numbers (see sanitize_nightly_guests()).
-	 * @return array array( 'adults' => n, 'kids' => n, 'nightly_guests' => json|'' )
+	 * @return array array( 'adults' => n, 'kids' => n, 'nightly_guests' => json|'' ), plus 'child_groups' when the site uses age groups.
 	 */
 	public static function nightly_fields( $booking, $raw ) {
 		$booking = (object) $booking;
-		$adults  = (int) $booking->adults;
-		$kids    = (int) $booking->kids;
-		$json    = self::sanitize_nightly_guests( $raw, (string) $booking->check_in, (string) $booking->check_out, $adults, $kids );
+		$booked  = self::guest_row( $booking->adults, $booking->kids, isset( $booking->child_groups ) ? $booking->child_groups : '' );
+		$json    = self::sanitize_nightly_guests( $raw, (string) $booking->check_in, (string) $booking->check_out, $booked[0], $booked[1], self::row_children( $booked ) );
 
 		$probe = (object) array(
 			'check_in'       => $booking->check_in,
 			'check_out'      => $booking->check_out,
-			'adults'         => $adults,
-			'kids'           => $kids,
+			'adults'         => $booked[0],
+			'kids'           => $booked[1],
+			'child_groups'   => isset( $booked[2] ) ? $booked[2] : '',
 			'nightly_guests' => $json,
 		);
 		$rows = array_values( self::nightly_guests( $probe ) );
 		$uniq = array_unique( array_map( 'wp_json_encode', $rows ) );
+		$out  = array(
+			'adults'         => $booked[0],
+			'kids'           => $booked[1],
+			'nightly_guests' => $json,
+		);
 
 		if ( $rows && 1 === count( $uniq ) ) {
-			return array(
-				'adults'         => max( 1, $rows[0][0] ),
-				'kids'           => $rows[0][1],
+			$booked = $rows[0];
+			$out    = array(
+				'adults'         => max( 1, $booked[0] ),
+				'kids'           => $booked[1],
 				'nightly_guests' => '',
 			);
 		}
+		if ( isset( $booked[2] ) ) {
+			$out['child_groups'] = self::encode_children( $booked[2] );
+		}
 
-		return array(
-			'adults'         => $adults,
-			'kids'           => $kids,
-			'nightly_guests' => $json,
-		);
+		return $out;
 	}
 
 	/**
@@ -462,7 +683,7 @@ class WP_Booking_Simple_Helpers {
 			if ( (int) $row[0] < 1 ) {
 				return __( 'At least one adult is required.', 'wp-booking-simple' );
 			}
-			if ( $capacity > 0 && (int) $row[0] + (int) $row[1] > $capacity ) {
+			if ( $capacity > 0 && self::beds_needed( $row[0], self::row_children( $row ) ) > $capacity ) {
 				return sprintf(
 					/* translators: %d: Maximum capacity */
 					__( 'The property can accommodate a maximum of %d guests. Please reduce the number of guests.', 'wp-booking-simple' ),
@@ -496,13 +717,35 @@ class WP_Booking_Simple_Helpers {
 	 *
 	 * @param object|array $booking     Booking (check_in, check_out, adults, kids, nightly_guests).
 	 * @param float        $price_adult Nightly price per adult.
-	 * @param float        $price_kid   Nightly price per kid.
+	 * @param float        $price_kid   Nightly price per kid (age groups have their own).
 	 * @return float
 	 */
 	public static function price_from_nights( $booking, $price_adult, $price_kid ) {
-		$n = self::guest_nights( $booking );
+		$total  = 0.0;
+		$groups = self::configured_child_groups();
 
-		return round( $n['adults'] * (float) $price_adult + $n['kids'] * (float) $price_kid, 2 );
+		foreach ( self::nightly_guests( $booking ) as $row ) {
+			$total += $row[0] * (float) $price_adult;
+			if ( $groups ) {
+				foreach ( $row[2] as $key => $n ) {
+					$total += $n * $groups[ $key ]['price'];
+				}
+			} else {
+				$total += $row[1] * (float) $price_kid;
+			}
+		}
+
+		return round( $total, 2 );
+	}
+
+	/**
+	 * Price of a stay at the current rates of the settings.
+	 *
+	 * @param object|array $booking Booking.
+	 * @return float
+	 */
+	public static function current_price( $booking ) {
+		return self::price_from_nights( $booking, (float) get_option( 'wpbsl_price_adult', 50 ), (float) get_option( 'wpbsl_price_kid', 25 ) );
 	}
 
 	/**
@@ -533,18 +776,7 @@ class WP_Booking_Simple_Helpers {
 		foreach ( $groups as $g ) {
 			$from  = gmdate( $format, strtotime( $g['from'] ) );
 			$range = $g['from'] === $g['to'] ? $from : $from . '–' . gmdate( $format, strtotime( $g['to'] ) );
-			$who   = sprintf(
-				/* translators: %d: number of adults */
-				_n( '%d adult', '%d adults', $g['row'][0], 'wp-booking-simple' ),
-				$g['row'][0]
-			);
-			if ( $g['row'][1] > 0 ) {
-				$who .= ', ' . sprintf(
-					/* translators: %d: number of kids */
-					_n( '%d kid', '%d kids', $g['row'][1], 'wp-booking-simple' ),
-					$g['row'][1]
-				);
-			}
+			$who   = self::guests_text( $g['row'][0], $g['row'][1], isset( $g['row'][2] ) ? $g['row'][2] : array() );
 			$parts[] = $range . ': ' . $who;
 		}
 
@@ -803,24 +1035,148 @@ class WP_Booking_Simple_Helpers {
 	 */
 	public static function guests_label( $booking ) {
 		$booking = (object) $booking;
-		$adults  = isset( $booking->adults ) ? (int) $booking->adults : 0;
-		$kids    = isset( $booking->kids ) ? (int) $booking->kids : 0;
+		$stored  = isset( $booking->child_groups ) ? json_decode( (string) $booking->child_groups, true ) : array();
 
-		$label = sprintf(
-			/* translators: %d: number of adults */
-			_n( '%d adult', '%d adults', $adults, 'wp-booking-simple' ),
-			$adults
+		return self::guests_text(
+			isset( $booking->adults ) ? (int) $booking->adults : 0,
+			isset( $booking->kids ) ? (int) $booking->kids : 0,
+			is_array( $stored ) ? $stored : array()
+		);
+	}
+
+	/**
+	 * "4 adults, 1 × Kids up to 6, 2 × Kids 6-16", or "4 adults, 3 kids" when
+	 * the age groups are not known.
+	 *
+	 * @param int   $adults   Adults.
+	 * @param int   $kids     All kids.
+	 * @param array $children Group key => number.
+	 * @return string
+	 */
+	private static function guests_text( $adults, $kids, $children ) {
+		$parts = array(
+			sprintf(
+				/* translators: %d: number of adults */
+				_n( '%d adult', '%d adults', $adults, 'wp-booking-simple' ),
+				$adults
+			),
 		);
 
+		foreach ( self::configured_child_groups() as $key => $group ) {
+			$n = isset( $children[ $key ] ) ? min( $kids, max( 0, (int) $children[ $key ] ) ) : 0;
+			if ( $n > 0 ) {
+				$parts[] = $n . ' × ' . $group['label'];
+				$kids   -= $n;
+			}
+		}
+
 		if ( $kids > 0 ) {
-			$label .= ', ' . sprintf(
+			$parts[] = sprintf(
 				/* translators: %d: number of kids */
 				_n( '%d kid', '%d kids', $kids, 'wp-booking-simple' ),
 				$kids
 			);
 		}
 
-		return $label;
+		return implode( ', ', $parts );
+	}
+
+	/**
+	 * The bookings of one list view: a tab, filters, search and sorting. The
+	 * list screen and the CSV export both use it, so the file always holds
+	 * what the screen shows.
+	 *
+	 * @param array  $bookings Booking rows.
+	 * @param array  $args     view (all|upcoming|past|pending|confirmed|cancelled|open), s, year, owner, orderby, order.
+	 * @param string $today    Today (Y-m-d).
+	 * @return array
+	 */
+	public static function filter_bookings( $bookings, $args, $today ) {
+		$args   = array_merge(
+			array( 'view' => 'all', 's' => '', 'year' => '', 'owner' => '', 'orderby' => 'check_in', 'order' => 'desc' ),
+			(array) $args
+		);
+		$lower  = function_exists( 'mb_strtolower' ) ? 'mb_strtolower' : 'strtolower';
+		$needle = $lower( trim( (string) $args['s'] ) );
+
+		$out = array_filter(
+			(array) $bookings,
+			static function ( $b ) use ( $args, $today, $lower, $needle ) {
+				if ( ! WP_Booking_Simple_Helpers::in_view( $b, $args['view'], $today ) ) {
+					return false;
+				}
+				if ( '' !== (string) $args['year'] && substr( (string) $b->check_in, 0, 4 ) !== (string) $args['year'] ) {
+					return false;
+				}
+				if ( '' !== (string) $args['owner'] && ! in_array( (string) $args['owner'], array_map( 'trim', explode( ',', (string) $b->owner ) ), true ) ) {
+					return false;
+				}
+				if ( '' === $needle ) {
+					return true;
+				}
+				$hay = $lower( implode( ' ', array( '#' . $b->id, $b->first_name, $b->last_name, $b->email, $b->phone, $b->owner, $b->notes ) ) );
+				return false !== strpos( $hay, $needle );
+			}
+		);
+
+		$keys = array(
+			'id'          => static function ( $b ) { return (int) $b->id; },
+			'guest'       => static function ( $b ) use ( $lower ) { return $lower( $b->last_name . ' ' . $b->first_name ); },
+			'check_in'    => static function ( $b ) { return (string) $b->check_in; },
+			'check_out'   => static function ( $b ) { return (string) $b->check_out; },
+			'guests'      => static function ( $b ) { return (int) $b->adults + (int) $b->kids; },
+			'total_price' => static function ( $b ) { return (float) $b->total_price; },
+			'created_at'  => static function ( $b ) { return (string) $b->created_at; },
+		);
+		$by   = isset( $keys[ $args['orderby'] ] ) ? $keys[ $args['orderby'] ] : $keys['check_in'];
+		$sign = 'asc' === $args['order'] ? 1 : -1;
+		usort(
+			$out,
+			static function ( $x, $y ) use ( $by, $sign ) {
+				$cmp = $by( $x ) <=> $by( $y );
+				return $sign * ( 0 !== $cmp ? $cmp : (int) $x->id <=> (int) $y->id );
+			}
+		);
+
+		return $out;
+	}
+
+	/**
+	 * Whether a booking belongs to a tab of the bookings list.
+	 *
+	 * @param object $b     Booking.
+	 * @param string $view  Tab.
+	 * @param string $today Today (Y-m-d).
+	 * @return bool
+	 */
+	public static function in_view( $b, $view, $today ) {
+		switch ( $view ) {
+			case 'upcoming':
+				return 'cancelled' !== $b->status && $b->check_out >= $today;
+			case 'past':
+				return 'cancelled' !== $b->status && $b->check_out < $today;
+			case 'open':
+				return 'cancelled' !== $b->status && $b->check_out < $today && self::amount_due( $b ) > 0;
+			case 'pending':
+			case 'confirmed':
+			case 'cancelled':
+				return $view === $b->status;
+			default:
+				return true;
+		}
+	}
+
+	/**
+	 * Booking statuses with their translated names.
+	 *
+	 * @return array
+	 */
+	public static function status_labels() {
+		return array(
+			'pending'   => __( 'Pending', 'wp-booking-simple' ),
+			'confirmed' => __( 'Confirmed', 'wp-booking-simple' ),
+			'cancelled' => __( 'Cancelled', 'wp-booking-simple' ),
+		);
 	}
 
 	/**

@@ -28,6 +28,9 @@
 		$('#wpbs-recalc-price').on('click', recalcPrice);
 		$('#wpbs-edit-form').on('submit', saveBooking);
 		$('#wpbs-send-reminder').on('click', sendReminder);
+		$('.wpbs-add-booking').on('click', function(e) { e.preventDefault(); openNewBooking(); });
+		$('#wpbs-bulk-form').on('submit', checkBulk);
+		initChildGroups();
 
 		// Settings page tabs
 		if ($('.wpbs-settings-tabs').length) {
@@ -37,6 +40,38 @@
 		// Insert German starter email templates
 		$('#wpbs-insert-de').on('click', insertGermanTemplates);
 	});
+
+	/**
+	 * Settings: add and remove rows in the age-group table.
+	 */
+	function initChildGroups() {
+		const body = document.querySelector('#wpbs-groups tbody');
+		const template = document.getElementById('wpbs-group-template');
+		if (!body || !template) { return; }
+		let next = body.rows.length;
+		$('#wpbs-group-add').on('click', function() {
+			if (body.rows.length >= 8) { return; }
+			const holder = document.createElement('tbody');
+			holder.innerHTML = template.innerHTML.replace(/__i__/g, String(next++));
+			const row = holder.querySelector('tr');
+			body.appendChild(row);
+			row.querySelector('input[type="text"]').focus();
+		});
+		$(body).on('click', '.wpbs-group-remove', function() { $(this).closest('tr').remove(); });
+	}
+
+	/**
+	 * Bulk actions need a choice and at least one booking; deleting asks first.
+	 */
+	function checkBulk(e) {
+		const action = this.elements.bulk_action.value;
+		if (!action || !$(this).find('input[name="ids[]"]:checked').length) {
+			e.preventDefault();
+			alert(wpbsAdmin.i18n.pickRows);
+		} else if (action === 'delete' && !confirm(wpbsAdmin.i18n.confirmBulkDelete)) {
+			e.preventDefault();
+		}
+	}
 
 	/**
 	 * Fill the guest email templates (confirmation / cancellation / reminder)
@@ -129,7 +164,7 @@
 			},
 			success: function(response) {
 				if (response.success) {
-					const label = status.charAt(0).toUpperCase() + status.slice(1);
+					const label = response.data.label || status;
 					row.find('.wpbs-status')
 						.removeClass('wpbs-status-pending wpbs-status-confirmed wpbs-status-cancelled')
 						.addClass('wpbs-status-' + status)
@@ -175,13 +210,15 @@
 				right: 'dayGridMonth,listMonth'
 			},
 			firstDay: 1,
+			locale: document.documentElement.lang || 'en',
+			buttonText: { today: wpbsAdmin.i18n.today, month: wpbsAdmin.i18n.month, list: wpbsAdmin.i18n.list },
 			displayEventTime: false,
 			eventDidMount: function(info) {
 				const p = info.event.extendedProps || {};
 				const parts = [];
 				if (p.status) { parts.push(p.status); }
-				if (typeof p.guests !== 'undefined') { parts.push(p.guests + ' guests'); }
-				if (p.owner) { parts.push('Owner: ' + p.owner); }
+				if (p.guestsLabel) { parts.push(p.guestsLabel); }
+				if (p.owner) { parts.push(wpbsAdmin.i18n.owner + ': ' + p.owner); }
 				if (p.checkIn && p.checkOut) { parts.push(p.checkIn + ' → ' + p.checkOut); }
 				info.el.setAttribute('title', info.event.title + (parts.length ? ' — ' + parts.join(', ') : ''));
 			},
@@ -210,6 +247,14 @@
 			eventClick: function(info) {
 				// Show booking details
 				viewBookingDetails(info.event.id);
+			},
+			// Drag over free days to enter a booking for them.
+			selectable: true,
+			select: function(info) {
+				const end = new Date(info.endStr + 'T12:00:00Z');
+				end.setUTCDate(end.getUTCDate() - 1);
+				const last = end.toISOString().slice(0, 10);
+				if (last > info.startStr) { openNewBooking(info.startStr, last); }
 			},
 			eventDisplay: 'block',
 			height: 'auto'
@@ -249,19 +294,81 @@
 		$('#wpbs-f-' + field).val(typeof value === 'undefined' || value === null ? '' : value);
 	}
 
+	function childGroups() {
+		return wpbsAdmin.childGroups || {};
+	}
+
+	function parseMap(json) {
+		try { return json ? (JSON.parse(json) || {}) : {}; } catch (err) { return {}; }
+	}
+
+	// Spread kids over the age groups; unknown ones count in the most expensive
+	// group (same rule as WP_Booking_Simple_Helpers::split_kids()).
+	function splitKids(kids, stored) {
+		const groups = childGroups();
+		const out = {};
+		let rest = parseInt(kids, 10) || 0;
+		let top = null;
+		Object.keys(groups).forEach(function(key) {
+			const n = Math.min(rest, parseInt((stored || {})[key], 10) || 0);
+			out[key] = n;
+			rest -= n;
+			if (top === null || groups[key].price > groups[top].price) { top = key; }
+		});
+		if (top !== null) { out[top] += rest; }
+		return out;
+	}
+
+	// One checkbox per owner from the settings, plus names only this booking has.
+	function buildOwners(value) {
+		const $box = $('#wpbs-owner-choices').empty();
+		const chosen = String(value || '').split(',').map(function(n) { return n.trim(); }).filter(Boolean);
+		const names = ($box.data('owners') || []).slice();
+		chosen.forEach(function(n) { if (names.indexOf(n) === -1) { names.push(n); } });
+		names.forEach(function(name) {
+			$box.append($('<label></label>').append(
+				$('<input type="checkbox" name="owner[]">').val(name).prop('checked', chosen.indexOf(name) !== -1),
+				document.createTextNode(name)
+			));
+		});
+	}
+
+	function setMode(isNew) {
+		$('.wpbs-only-new').toggle(isNew);
+		$('.wpbs-only-edit').toggle(!isNew);
+		$('#wpbs-f-create').val(isNew ? '1' : '');
+		$('#wpbs-modal-kind').text(isNew ? wpbsAdmin.i18n.newBooking : wpbsAdmin.i18n.booking);
+		$('#wpbs-edit-msg').text('');
+	}
+
+	function openNewBooking(checkIn, checkOut) {
+		populateModal({ id: '', adults: 1, kids: 0, status: wpbsAdmin.newStatus, payment_status: 'unpaid', total_price: '0.00', amount_paid: '0.00', check_in: checkIn || '', check_out: checkOut || '' });
+		$('#wpbs-modal-id').text('');
+		$('input[name="notify_guest"]').prop('checked', false);
+		setMode(true);
+		openModal();
+		$('#wpbs-f-first_name').trigger('focus');
+	}
+
 	function populateModal(b) {
+		setMode(false);
 		$('#wpbs-modal-id').text('#' + b.id);
-		['id','first_name','last_name','email','phone','check_in','check_out','adults','kids',
-		 'owner','total_price','status','payment_status','payment_method','amount_paid','notes'].forEach(function(f) {
+		['id','first_name','last_name','email','phone','check_in','check_out','adults',
+		 'total_price','status','payment_status','payment_method','amount_paid','notes'].forEach(function(f) {
 			setVal(f, b[f]);
 		});
+		buildOwners(b.owner);
 		setVal('visitors_welcome', (b.visitors_welcome == 1) ? '1' : '0');
 
-		let stored = {};
-		try { stored = b.nightly_guests ? JSON.parse(b.nightly_guests) : {}; } catch (err) { stored = {}; }
+		const booked = splitKids(b.kids, parseMap(b.child_groups));
+		$('.wpbs-f-children').each(function() { this.value = booked[this.getAttribute('data-group')] || 0; });
+
+		const stored = parseMap(b.nightly_guests);
 		nightlyOverrides = {};
-		Object.keys(stored || {}).forEach(function(d) {
-			nightlyOverrides[d] = { adults: String(stored[d][0]), kids: String(stored[d][1]) };
+		Object.keys(stored).forEach(function(d) {
+			nightlyOverrides[d] = { adults: String(stored[d][0]) };
+			const kids = splitKids(stored[d][1], stored[d][2]);
+			Object.keys(kids).forEach(function(key) { nightlyOverrides[d]['c:' + key] = String(kids[key]); });
 		});
 		buildNightly();
 		$('#wpbs-nightly-details').prop('open', Object.keys(nightlyOverrides).length > 0);
@@ -288,28 +395,32 @@
 		const $wrap = $('#wpbs-nightly-table');
 		if (!$wrap.length) { return; }
 		const i18n = wpbsAdmin.i18n || {};
-		const baseA = $('#wpbs-f-adults').val() || '0';
-		const baseK = $('#wpbs-f-kids').val() || '0';
+		// One column per kind of guest: adults, then every age group.
+		const kinds = [{ id: 'adults', label: i18n.adults || 'Adults', name: '[adults]', base: $('#wpbs-f-adults').val() || '0', min: 1 }];
+		$('.wpbs-f-children').each(function() {
+			const key = this.getAttribute('data-group');
+			kinds.push({ id: 'c:' + key, label: childGroups()[key].label, name: '[children][' + key + ']', base: this.value || '0', min: 0 });
+		});
 		const nights = stayNights();
 		const fmt = new Intl.DateTimeFormat(document.documentElement.lang || undefined, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 		const $table = $('<table class="widefat striped wpbs-nightly"></table>');
-		$table.append($('<thead><tr><th></th><th></th><th></th></tr></thead>'));
-		$table.find('th').eq(0).text(i18n.night || 'Night');
-		$table.find('th').eq(1).text(i18n.adults || 'Adults');
-		$table.find('th').eq(2).text(i18n.kids || 'Kids');
+		const $head = $('<tr></tr>').append($('<th></th>').text(i18n.night || 'Night'));
+		kinds.forEach(function(kind) { $head.append($('<th></th>').text(kind.label)); });
+		$table.append($('<thead></thead>').append($head));
 		const $body = $('<tbody></tbody>');
 		nights.forEach(function(date) {
 			const o = nightlyOverrides[date] || {};
 			const $tr = $('<tr></tr>');
 			$tr.append($('<th scope="row"></th>').text(fmt.format(new Date(date + 'T12:00:00Z'))));
-			['adults', 'kids'].forEach(function(kind) {
+			kinds.forEach(function(kind) {
 				const $in = $('<input type="number" class="small-text">')
-					.attr('min', kind === 'adults' ? 1 : 0)
-					.attr('name', 'nightly[' + date + '][' + kind + ']')
-					.attr('data-date', date).attr('data-kind', kind)
-					.attr('placeholder', kind === 'adults' ? baseA : baseK)
-					.val(o[kind] && o[kind] !== (kind === 'adults' ? baseA : baseK) ? o[kind] : '');
+					.attr('min', kind.min)
+					.attr('name', 'nightly[' + date + ']' + kind.name)
+					.attr('data-date', date).attr('data-kind', kind.id)
+					.attr('aria-label', kind.label)
+					.attr('placeholder', kind.base)
+					.val(o[kind.id] && o[kind.id] !== kind.base ? o[kind.id] : '');
 				$tr.append($('<td></td>').append($in));
 			});
 			$body.append($tr);
@@ -330,7 +441,11 @@
 		nightlyOverrides[date][this.getAttribute('data-kind')] = this.value;
 		updateNightlyHint();
 	});
-	$(document).on('change', '#wpbs-f-check_in, #wpbs-f-check_out, #wpbs-f-adults, #wpbs-f-kids', buildNightly);
+	$(document).on('change', '#wpbs-f-check_in, #wpbs-f-check_out, #wpbs-f-adults, .wpbs-f-children', function() {
+		buildNightly();
+		// A new booking has no agreed price yet, so keep it in step.
+		if ($('#wpbs-f-create').val()) { recalcPrice(); }
+	});
 
 	function renderHistory(history) {
 		const $list = $('#wpbs-history-list');
@@ -368,18 +483,13 @@
 	function recalcPrice() {
 		// Night by night: a corrected number where one was entered, else the booked one.
 		const $inputs = $('#wpbs-nightly-table input');
-		let adultNights = 0;
-		let kidNights = 0;
-		if ($inputs.length) {
-			$inputs.each(function() {
-				const n = parseInt(this.value !== '' ? this.value : this.getAttribute('placeholder'), 10) || 0;
-				if (this.getAttribute('data-kind') === 'adults') { adultNights += n; } else { kidNights += n; }
-			});
-		} else {
-			adultNights = parseInt($('#wpbs-f-adults').val(), 10) || 0;
-			kidNights = parseInt($('#wpbs-f-kids').val(), 10) || 0;
-		}
-		const price = adultNights * (wpbsAdmin.priceAdult || 0) + kidNights * (wpbsAdmin.priceKid || 0);
+		let price = 0;
+		$inputs.each(function() {
+			const n = parseInt(this.value !== '' ? this.value : this.getAttribute('placeholder'), 10) || 0;
+			const kind = this.getAttribute('data-kind');
+			const group = childGroups()[kind.replace(/^c:/, '')];
+			price += n * (kind === 'adults' ? (wpbsAdmin.priceAdult || 0) : (group ? group.price : 0));
+		});
 		$('#wpbs-f-total_price').val(price.toFixed(2));
 	}
 

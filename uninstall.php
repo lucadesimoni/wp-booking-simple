@@ -48,6 +48,7 @@ foreach ( array( 'confirmation', 'cancellation', 'reminder', 'arrival', 'departu
 }
 delete_option( 'wpbsl_price_adult' );
 delete_option( 'wpbsl_price_kid' );
+delete_option( 'wpbsl_child_groups' );
 delete_option( 'wpbsl_currency' );
 delete_option( 'wpbsl_email_from' );
 delete_option( 'wpbsl_email_from_name' );

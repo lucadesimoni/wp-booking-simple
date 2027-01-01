@@ -798,8 +798,11 @@ check_equals( 'cancelled', WP_Booking_Simple_Importer::map_row( $trash, array( '
 check_equals( 'calendar', WP_Booking_Simple_Importer::map_row( $wpbs_row, array( 'calendar_id' => 2 ) )['skip'], 'a calendar filter skips other calendars' );
 $empty = (object) array_merge( (array) $wpbs_row, array( 'fields' => '[]' ) );
 check_equals( 'empty', WP_Booking_Simple_Importer::map_row( $empty, array() )['skip'], 'a row without guest data is skipped' );
-$baddates = (object) array_merge( (array) $wpbs_row, array( 'end_date' => '2026-12-20 00:00:00' ) );
+$baddates = (object) array_merge( (array) $wpbs_row, array( 'end_date' => '2026-12-01 00:00:00' ) );
 check_equals( 'dates', WP_Booking_Simple_Importer::map_row( $baddates, array() )['skip'], 'invalid date ranges are skipped' );
+$oneday = WP_Booking_Simple_Importer::map_row( (object) array_merge( (array) $wpbs_row, array( 'start_date' => '2026-12-31 00:00:00', 'end_date' => '2026-12-31 00:00:00' ) ), array() );
+check_equals( '2027-01-01', $oneday['data']['check_out'], 'a single-day booking is imported as one night' );
+check( false !== strpos( $oneday['data']['notes'], 'one night' ), 'and its note says so' );
 
 
 echo "\nEmail attachments\n";
@@ -884,6 +887,86 @@ check( WP_Booking_Simple_Helpers::guest_can_edit_nights( $stay, strtotime( '2027
 check( ! WP_Booking_Simple_Helpers::guest_can_edit_nights( (object) array_merge( (array) $stay, array( 'payment_status' => 'paid' ) ), strtotime( '2027-01-10' ) ), 'guest edit: not once fully paid' );
 check( ! WP_Booking_Simple_Helpers::guest_can_edit_nights( (object) array_merge( (array) $stay, array( 'status' => 'cancelled' ) ), strtotime( '2027-01-10' ) ), 'guest edit: not when cancelled' );
 check( isset( WP_Booking_Simple_Helpers::tracked_fields()['nightly_guests'] ), 'history: per-night changes are recorded' );
+
+echo "\nAge groups for kids\n";
+$H      = 'WP_Booking_Simple_Helpers';
+$groups = $H::sanitize_child_groups(
+	array(
+		array( 'label' => 'Kids up to 6', 'price' => '0' ),
+		array( 'label' => '', 'price' => '5' ),
+		array( 'label' => 'Kids 7-16', 'price' => '20', 'beds' => '1', 'default' => '-2' ),
+		array( 'label' => '6', 'price' => '-3', 'beds' => '0', 'key' => '6' ),
+		array( 'label' => 'Kids up to 6', 'price' => 'x' ),
+		'junk',
+	)
+);
+check_equals( array( 'g_kids_up_to_6', 'g_kids_7_16', 'g_6', 'g_kids_up_to_6_2' ), array_column( $groups, 'key' ), 'groups: rows without a name are dropped, keys are unique and never numeric' );
+check_equals( array( 0.0, 20.0, 0.0, 0.0 ), array_map( 'floatval', array_column( $groups, 'price' ) ), 'groups: prices are never negative' );
+check_equals( array( 1, 1, 0, 1 ), array_column( $groups, 'beds' ), 'groups: need a bed unless switched off' );
+check_equals( $groups, $H::sanitize_child_groups( json_encode( $groups ) ), 'groups: cleaning twice (or JSON) changes nothing' );
+check_equals( array(), $H::sanitize_child_groups( 'garbage' ), 'groups: garbage gives no groups' );
+check_equals( 8, count( $H::sanitize_child_groups( array_fill( 0, 30, array( 'label' => 'x' ) ) ) ), 'groups: at most eight' );
+check_equals( array( 'kids' ), array_keys( $H::child_groups() ), 'groups: none configured means one plain Kids field' );
+check_equals( '', $H::encode_children( array( 'kids' => 2 ) ), 'groups: nothing is stored without configured groups' );
+
+$GLOBALS['_wpbsl_test']['options']['wpbsl_child_groups'] = array(
+	array( 'key' => 'small', 'label' => 'Up to 6', 'price' => 0, 'beds' => 1 ),
+	array( 'key' => 'big', 'label' => '6-16', 'price' => 20, 'beds' => 1 ),
+	array( 'key' => 'baby', 'label' => 'Cot', 'price' => 0, 'beds' => 0 ),
+);
+$GLOBALS['_wpbsl_test']['options']['wpbsl_price_adult'] = 20;
+$party = (object) array( 'check_in' => '2026-12-20', 'check_out' => '2026-12-22', 'adults' => 2, 'kids' => 4, 'child_groups' => '{"small":1,"big":2,"baby":1}', 'nightly_guests' => '' );
+check_equals( 160.0, $H::current_price( $party ), 'groups: each group has its price (2 x 20 + 2 x 20, two nights)' );
+check_equals( '2 adults, 1 × Up to 6, 2 × 6-16, 1 × Cot', $H::guests_label( $party ), 'groups: the label names every group' );
+check_equals( 5, $H::beds_needed( 2, array( 'small' => 1, 'big' => 2, 'baby' => 1 ) ), 'groups: a group without a bed does not fill the house' );
+check_equals( '', $H::nightly_rule_error( $H::nightly_guests( $party ), 5 ), 'groups: capacity follows the beds per night' );
+check( '' !== $H::nightly_rule_error( $H::nightly_guests( $party ), 4 ), 'groups: too many beds are refused' );
+check_equals( array( 'small' => 0, 'big' => 3, 'baby' => 0 ), $H::split_kids( 3, '' ), 'groups: kids of unknown age count in the dearest group' );
+check_equals( array( 'small' => 1, 'big' => 1, 'baby' => 0 ), $H::split_kids( 2, '{"small":1,"gone":1}' ), 'groups: a removed group is never silently free' );
+check_equals( array( 'small' => 0, 'big' => 2, 'baby' => 0 ), $H::read_children( array( 'children' => array( 'small' => '-4', 'big' => '2', 'evil' => '9' ) ) ), 'groups: unknown groups and negative numbers are ignored' );
+check_equals( null, $H::read_children( array() ), 'groups: nothing sent is not the same as zero' );
+$fix = $H::nightly_fields( $party, array( '2026-12-21' => array( 'adults' => '', 'children' => array( 'small' => '', 'big' => '0', 'baby' => '' ) ) ) );
+check_equals( '{"2026-12-21":[2,2,{"small":1,"big":0,"baby":1}]}', $fix['nightly_guests'], 'groups: a night is corrected per group, empty = as booked' );
+check_equals( 120.0, $H::current_price( array_merge( (array) $party, $fix ) ), 'groups: the price follows the corrected night' );
+$same = $H::nightly_fields( $party, array( '2026-12-20' => array( 'adults' => 2, 'children' => array( 'small' => 2, 'big' => 0, 'baby' => 0 ) ), '2026-12-21' => array( 'adults' => 2, 'children' => array( 'small' => 2, 'big' => 0, 'baby' => 0 ) ) ) );
+check_equals( array( 'adults' => 2, 'kids' => 2, 'nightly_guests' => '', 'child_groups' => '{"small":2}' ), $same, 'groups: the same correction every night changes the booking itself' );
+$swap = $H::nightly_fields( $party, array( '2026-12-21' => array( 'children' => array( 'small' => 2, 'big' => 1, 'baby' => 1 ) ) ) );
+check( '' !== $swap['nightly_guests'], 'groups: moving a kid to another group is a correction, even with the same total' );
+unset( $GLOBALS['_wpbsl_test']['options']['wpbsl_child_groups'], $GLOBALS['_wpbsl_test']['options']['wpbsl_price_adult'] );
+
+echo "\nBookings list\n";
+$mk = function ( $id, $in, $out, $status, $last, $owner = '', $total = 100, $paid = 0 ) {
+	return (object) array( 'id' => $id, 'first_name' => 'A', 'last_name' => $last, 'email' => strtolower( $last ) . '@example.test', 'phone' => '', 'check_in' => $in, 'check_out' => $out, 'adults' => 2, 'kids' => 0, 'owner' => $owner, 'notes' => '', 'status' => $status, 'total_price' => $total, 'amount_paid' => $paid, 'payment_status' => $paid ? 'paid' : 'unpaid', 'created_at' => '' );
+};
+$list = array(
+	$mk( 1, '2026-05-01', '2026-05-03', 'confirmed', 'Past', 'Ann', 100, 100 ),
+	$mk( 2, '2026-06-01', '2026-06-03', 'confirmed', 'Owing', 'Bob' ),
+	$mk( 3, '2026-06-09', '2026-06-10', 'pending', 'Leaving', 'Ann, Bob' ),
+	$mk( 4, '2027-01-01', '2027-01-03', 'cancelled', 'Gone' ),
+	$mk( 5, '2027-02-01', '2027-02-03', 'confirmed', 'Next', 'Ann' ),
+);
+$ids = function ( $args ) use ( $list, $H ) { return array_map( function ( $b ) { return $b->id; }, $H::filter_bookings( $list, $args, '2026-06-10' ) ); };
+check_equals( array( 5, 4, 3, 2, 1 ), $ids( array() ), 'list: everything, latest arrival first' );
+check_equals( array( 3, 5 ), $ids( array( 'view' => 'upcoming', 'order' => 'asc' ) ), 'list: upcoming includes the day of departure, not cancelled stays' );
+check_equals( array( 2, 1 ), $ids( array( 'view' => 'past' ) ), 'list: past stays' );
+check_equals( array( 2 ), $ids( array( 'view' => 'open' ) ), 'list: past stays with an open balance' );
+check_equals( array( 4 ), $ids( array( 'view' => 'cancelled' ) ), 'list: cancelled' );
+check_equals( array( 3, 1 ), $ids( array( 'owner' => 'Ann', 'year' => '2026' ) ), 'list: owner and year together' );
+check_equals( array( 2 ), $ids( array( 's' => ' OWING' ) ), 'list: search ignores case and spaces' );
+check_equals( array( 4 ), $ids( array( 's' => '#4' ) ), 'list: search by number' );
+check_equals( array( 4, 3, 5, 2, 1 ), $ids( array( 'orderby' => 'guest', 'order' => 'asc' ) ), 'list: sort by guest' );
+check_equals( array( 5, 4, 3, 2, 1 ), $ids( array( 'orderby' => 'evil' ) ), 'list: an unknown column falls back to the arrival' );
+
+echo "\nAdmin screens exist\n";
+foreach ( glob( $plugin_dir . '/includes/class-*.php' ) as $file ) {
+	$src = file_get_contents( $file );
+	if ( ! preg_match( '/^(?:final |abstract )?class (\w+)/m', $src, $class ) || ! class_exists( $class[1] ) ) {
+		continue;
+	}
+	preg_match_all( "/\\\$this, '(\w+)' \)/", $src, $used );
+	$missing = array_filter( array_unique( $used[1] ), function ( $m ) use ( $class ) { return ! method_exists( $class[1], $m ); } );
+	check_equals( array(), array_values( $missing ), $class[1] . ': every callback is a real method' );
+}
 
 /* --------------------------------------------------------------------------
  * Summary.

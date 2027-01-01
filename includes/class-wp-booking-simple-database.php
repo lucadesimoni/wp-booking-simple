@@ -62,6 +62,7 @@ class WP_Booking_Simple_Database {
 			check_out date NOT NULL,
 			adults int(11) NOT NULL DEFAULT 1,
 			kids int(11) NOT NULL DEFAULT 0,
+			child_groups text DEFAULT NULL,
 			owner varchar(100) DEFAULT NULL,
 			visitors_welcome tinyint(1) NOT NULL DEFAULT 0,
 			total_price decimal(10,2) NOT NULL,
@@ -119,6 +120,7 @@ class WP_Booking_Simple_Database {
 			'payment_method'   => 'varchar(20) DEFAULT NULL',
 			'amount_paid'      => 'decimal(10,2) NOT NULL DEFAULT 0',
 			'nightly_guests'   => 'text DEFAULT NULL',
+			'child_groups'     => 'text DEFAULT NULL',
 		);
 
 		foreach ( $columns as $name => $definition ) {
@@ -164,6 +166,8 @@ class WP_Booking_Simple_Database {
 			'payment_method' => '',
 			'amount_paid'    => 0,
 			'notes'          => '',
+			'child_groups'   => '',
+			'nightly_guests' => '',
 		);
 
 		$data = wp_parse_args( $data, $defaults );
@@ -187,12 +191,14 @@ class WP_Booking_Simple_Database {
 			'payment_method'   => $data['payment_method'],
 			'amount_paid'      => $data['amount_paid'],
 			'notes'            => $data['notes'],
+			'child_groups'     => $data['child_groups'],
+			'nightly_guests'   => $data['nightly_guests'],
 		);
 
 		$result = $wpdb->insert(
 			$this->table_name,
 			$data,
-			array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%s', '%d', '%f', '%s', '%s', '%s', '%f', '%s' )
+			array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%s', '%d', '%f', '%s', '%s', '%s', '%f', '%s', '%s', '%s' )
 		);
 
 		if ( $result ) {

@@ -178,6 +178,7 @@ class WP_Booking_Simple {
 		$defaults = array(
 			'wpbsl_price_adult'              => 50,
 			'wpbsl_price_kid'                => 25,
+			'wpbsl_child_groups'             => array(),
 			'wpbsl_currency'                 => 'CHF',
 			'wpbsl_email_from'               => get_option( 'admin_email' ),
 			'wpbsl_email_from_name'          => get_bloginfo( 'name' ),

@@ -51,8 +51,10 @@ class WP_Booking_Simple_Email {
 		$check_in  = gmdate( 'Y-m-d', strtotime( '+30 days' ) );
 		$check_out = gmdate( 'Y-m-d', strtotime( '+37 days' ) );
 		$adults    = 4;
+		$groups    = array_keys( WP_Booking_Simple_Helpers::child_groups() );
+		$children  = WP_Booking_Simple_Helpers::encode_children( array( $groups[0] => 1 ) );
 
-		return (object) array(
+		$booking = (object) array(
 			'id'               => 0,
 			'booking_token'    => str_repeat( '0', 64 ),
 			'first_name'       => 'Anna',
@@ -63,9 +65,10 @@ class WP_Booking_Simple_Email {
 			'check_out'        => $check_out,
 			'adults'           => $adults,
 			'kids'             => 1,
+			'child_groups'     => $children,
 			'owner'            => $owners ? implode( ', ', array_slice( $owners, 0, 1 ) ) : '',
 			'visitors_welcome' => 1,
-			'total_price'      => WP_Booking_Simple_Helpers::calculate_price( $check_in, $check_out, $adults, 1, floatval( get_option( 'wpbsl_price_adult', 50 ) ), floatval( get_option( 'wpbsl_price_kid', 25 ) ) ),
+			'total_price'      => 0,
 			'status'           => 'confirmed',
 			'payment_status'   => 'unpaid',
 			'payment_method'   => '',
@@ -73,6 +76,10 @@ class WP_Booking_Simple_Email {
 			'notes'            => __( 'We arrive in the evening.', 'wp-booking-simple' ),
 			'created_at'       => current_time( 'mysql' ),
 		);
+
+		$booking->total_price = WP_Booking_Simple_Helpers::current_price( $booking );
+
+		return $booking;
 	}
 
 	/**
