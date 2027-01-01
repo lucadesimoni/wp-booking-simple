@@ -473,11 +473,11 @@ class WP_Booking_Simple_Importer {
 				<table class="form-table" role="presentation">
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Options', 'wp-booking-simple' ); ?></th>
-						<td>
-							<label><input type="checkbox" name="include_trash" value="1" <?php checked( $opts['include_trash'] ); ?> /> <?php esc_html_e( 'Also import trashed bookings (as cancelled)', 'wp-booking-simple' ); ?></label><br />
-							<label><input type="checkbox" name="mark_past_paid" value="1" <?php checked( $opts['mark_past_paid'] ); ?> /> <?php esc_html_e( 'Mark stays that already ended as paid', 'wp-booking-simple' ); ?></label><br />
-							<label><input type="checkbox" name="recalc_prices" value="1" <?php checked( $opts['recalc_prices'] ); ?> /> <?php esc_html_e( 'Calculate prices with the current rates (otherwise the price stays 0)', 'wp-booking-simple' ); ?></label><br />
-							<label><input type="checkbox" name="mark_scheduled_sent" value="1" <?php checked( $opts['mark_scheduled_sent'] ); ?> /> <?php esc_html_e( 'Do not send reminders for moments that have already passed', 'wp-booking-simple' ); ?></label><br />
+						<td class="wpbs-check-list">
+							<label><input type="checkbox" name="include_trash" value="1" <?php checked( $opts['include_trash'] ); ?> /> <?php esc_html_e( 'Also import trashed bookings (as cancelled)', 'wp-booking-simple' ); ?></label>
+							<label><input type="checkbox" name="mark_past_paid" value="1" <?php checked( $opts['mark_past_paid'] ); ?> /> <?php esc_html_e( 'Mark stays that already ended as paid', 'wp-booking-simple' ); ?></label>
+							<label><input type="checkbox" name="recalc_prices" value="1" <?php checked( $opts['recalc_prices'] ); ?> /> <?php esc_html_e( 'Calculate prices with the current rates (otherwise the price stays 0)', 'wp-booking-simple' ); ?></label>
+							<label><input type="checkbox" name="mark_scheduled_sent" value="1" <?php checked( $opts['mark_scheduled_sent'] ); ?> /> <?php esc_html_e( 'Do not send reminders for moments that have already passed', 'wp-booking-simple' ); ?></label>
 							<label><input type="checkbox" name="set_owners" value="1" <?php checked( $opts['set_owners'] ); ?> /> <?php esc_html_e( 'Take the owner names from the old form (only while the owner list is empty)', 'wp-booking-simple' ); ?></label>
 						</td>
 					</tr>

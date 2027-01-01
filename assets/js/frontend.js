@@ -416,6 +416,13 @@
 		}
 		const months = Math.min(3, Math.max(1, parseInt(calendarEl.dataset.months, 10) || 1));
 		const firstDay = parseInt(calendarEl.dataset.firstDay, 10);
+		// Keep the month list on the month that is shown.
+		let jump = null;
+		const syncJump = function() {
+			if (!jump) { return; }
+			const shown = calendar.view.currentStart;
+			jump.value = ymd(new Date(shown.getFullYear(), shown.getMonth(), 1));
+		};
 		const calendar = new FullCalendar.Calendar(calendarEl, {
 			initialView: months > 1 ? 'wpbsMulti' : 'dayGridMonth',
 			views: {
@@ -501,7 +508,7 @@
 				}
 				paintRange();
 			},
-			datesSet: function() { paintRange(); },
+			datesSet: function() { paintRange(); syncJump(); },
 			eventDisplay: 'background',
 			// Booked days use the plugin colour, which follows the theme palette.
 			eventBackgroundColor: 'var(--wpbs-booked, #8B0000)',
@@ -527,6 +534,8 @@
 			}
 			select.addEventListener('change', function() { calendar.gotoDate(select.value); });
 			calendarEl.parentNode.insertBefore(select, calendarEl);
+			jump = select;
+			syncJump();
 		}
 	}
 
