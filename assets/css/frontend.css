@@ -561,7 +561,7 @@
 	color: var(--wpbs-muted);
 }
 
-.wpbs-legend-item { display: flex; align-items: center; gap: 8px; }
+.wpbsl-legend-item { display: flex; align-items: center; gap: 8px; }
 
 .wpbs-legend-available,
 .wpbs-legend-half,

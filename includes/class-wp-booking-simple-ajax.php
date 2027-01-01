@@ -40,6 +40,7 @@ class WP_Booking_Simple_Ajax {
 		add_action( 'wp_ajax_wpbsl_update_status', array( $this, 'update_status' ) );
 		add_action( 'wp_ajax_wpbsl_update_booking', array( $this, 'update_booking' ) );
 		add_action( 'wp_ajax_wpbsl_send_payment_reminder', array( $this, 'send_payment_reminder' ) );
+		add_action( 'wp_ajax_wpbsl_send_open_overview', array( $this, 'send_open_overview' ) );
 		add_action( 'wp_ajax_wpbsl_send_test_email', array( $this, 'send_test_email' ) );
 		add_action( 'wp_ajax_wpbsl_send_preview', array( $this, 'send_preview' ) );
 
@@ -275,11 +276,14 @@ class WP_Booking_Simple_Ajax {
 
 		// Send email.
 		wp_booking_simple()->email->send_booking_confirmation( $booking );
+		$mailed = WP_Booking_Simple_Email::is_on( 'confirmation' );
 
 		wp_send_json_success(
 			array(
-				'message'    => __( 'Booking submitted successfully! Check your email for confirmation.', 'wp-booking-simple' ),
+				'message'    => $mailed ? __( 'Booking submitted successfully! Check your email for confirmation.', 'wp-booking-simple' ) : __( 'Booking submitted successfully!', 'wp-booking-simple' ),
 				'booking_id' => $booking_id,
+				// Without a confirmation email this is the only way to the booking page.
+				'manage_url' => $mailed ? '' : wp_booking_simple()->email->get_manage_url( $booking->booking_token ),
 				'payment'    => wp_booking_simple()->email->payment_context( $booking ),
 			)
 		);
@@ -625,7 +629,7 @@ class WP_Booking_Simple_Ajax {
 
 		$booking = $database->get_booking( $id );
 		if ( $notify && is_email( $booking->email ) ) {
-			wp_booking_simple()->email->send_booking_confirmation( $booking );
+			wp_booking_simple()->email->send_booking_confirmation( $booking, true );
 		}
 
 		wp_send_json_success(
@@ -665,6 +669,48 @@ class WP_Booking_Simple_Ajax {
 		}
 
 		wp_send_json_error( array( 'message' => __( 'The reminder could not be sent. Check your email settings.', 'wp-booking-simple' ) ) );
+	}
+
+	/**
+	 * Email one person the overview of their unpaid bookings of a year (admin).
+	 * The list is worked out anew, so it is right even if the page was open
+	 * for a while.
+	 */
+	public function send_open_overview() {
+		check_ajax_referer( 'wp-booking-simple-admin', 'nonce' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Unauthorized.', 'wp-booking-simple' ) ) );
+		}
+
+		$year  = isset( $_POST['year'] ) ? absint( $_POST['year'] ) : 0;
+		$email = isset( $_POST['email'] ) ? strtolower( sanitize_email( wp_unslash( $_POST['email'] ) ) ) : '';
+		$found = null;
+
+		if ( $year && is_email( $email ) ) {
+			$bookings = WP_Booking_Simple_Admin::of_year( wp_booking_simple()->database->get_bookings(), $year );
+			foreach ( WP_Booking_Simple_Stats::open_by_email( WP_Booking_Simple_Stats::payments( $bookings, current_time( 'Y-m-d' ) ) ) as $person ) {
+				if ( $email === $person['email'] ) {
+					$found = $person;
+				}
+			}
+		}
+
+		if ( ! $found ) {
+			wp_send_json_error( array( 'message' => __( 'Nothing is unpaid here any more. Please reload the page.', 'wp-booking-simple' ) ) );
+		}
+
+		if ( ! wp_booking_simple()->email->send_open_overview( $found, $year ) ) {
+			wp_send_json_error( array( 'message' => __( 'The overview could not be sent. Check your email settings.', 'wp-booking-simple' ) ) );
+		}
+
+		$sent                                             = (array) get_option( 'wpbsl_open_sent', array() );
+		$sent[ WP_Booking_Simple_Admin::open_key( $year, $email ) ] = time();
+		arsort( $sent );
+		update_option( 'wpbsl_open_sent', array_slice( $sent, 0, 500, true ), false );
+
+		/* translators: %s: recipient email address */
+		wp_send_json_success( array( 'message' => sprintf( __( 'Sent to %s.', 'wp-booking-simple' ), $email ) ) );
 	}
 
 	/**

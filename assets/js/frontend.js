@@ -730,7 +730,7 @@
 			},
 			success: function(response) {
 				if (response.success) {
-					showBookingSuccess(response.data.message, response.data.payment);
+					showBookingSuccess(response.data.message, response.data.payment, response.data.manage_url);
 				} else {
 					showMessage('error', response.data.message || wpbsFrontend.i18n.genericError);
 				}
@@ -750,15 +750,19 @@
 	 * Replace the booking form with a clear confirmation panel so the guest
 	 * knows the request went through and isn't tempted to submit again.
 	 */
-	function showBookingSuccess(message, payment) {
+	function showBookingSuccess(message, payment, manageUrl) {
 		const form = $('#wpbs-booking-form');
-		const note = wpbsFrontend.i18n.submittedNote;
+		// Without a confirmation email the link to the booking page is shown here.
+		const note = manageUrl ? wpbsFrontend.i18n.keepLink : wpbsFrontend.i18n.submittedNote;
 
 		const panel = $('<div class="wpbs-booking-confirmation wpbs-success" role="status" tabindex="-1"></div>');
 		panel.append($('<div class="wpbs-confirmation-icon" aria-hidden="true">✓</div>'));
 		panel.append($('<p class="wpbs-confirmation-title"></p>').text(message));
 		if (note) {
 			panel.append($('<p class="wpbs-confirmation-note"></p>').text(note));
+		}
+		if (manageUrl) {
+			panel.append($('<p class="wpbs-confirmation-note"></p>').append($('<a></a>').attr('href', manageUrl).text(wpbsFrontend.i18n.openBooking)));
 		}
 
 		// Offer payment right at checkout when configured (QR + bank details + TWINT).

@@ -1,6 +1,13 @@
 # Informal (du) variants of the German strings that differ from the formal (Sie) text.
 # Keyed by msgid; everything else is shared between both registers.
 INFORMAL = {
+    'Dear {guest_name},\n\nHere is an overview of your {year} bookings that are not fully paid yet.\n\n{open_bookings}\n\n{payment_info}\n\nIf you have paid in the meantime, please ignore this message.\n\nThank you,\n{site_name}': 'Hallo {first_name},\n\nhier eine Übersicht deiner Buchungen {year}, die noch nicht vollständig bezahlt sind.\n\n{open_bookings}\n\n{payment_info}\n\nFalls du in der Zwischenzeit bezahlt hast, betrachte diese Nachricht bitte als erledigt.\n\nVielen Dank und herzliche Grüße\n{site_name}',
+    'Nothing is unpaid here any more. Please reload the page.': 'Hier ist nichts mehr offen. Bitte lade die Seite neu.',
+    'The overview could not be sent. Check your email settings.': 'Die Übersicht konnte nicht gesendet werden. Bitte prüfe die E-Mail-Einstellungen.',
+    'Only ticked emails are sent. Payment reminders and the overview of unpaid bookings are never sent on their own, only when you click Send.': 'Nur angekreuzte E-Mails werden verschickt. Zahlungserinnerungen und die Übersicht der offenen Buchungen gehen nie von selbst raus, sondern nur, wenn du auf Senden klickst.',
+    'To you': 'An dich',
+    'One email per person with all unpaid bookings of %d, the total and the payment details. Nothing is sent before you click.': 'Eine E-Mail pro Person mit allen offenen Buchungen %d, dem Total und den Zahlungsangaben. Verschickt wird erst, wenn du klickst.',
+    'Please keep this link: with it you can view, change or cancel your booking.': 'Bitte bewahre diesen Link auf: Damit kannst du deine Buchung ansehen, ändern oder stornieren.',
     "A confirmation email with a link to manage your booking is on its way. If you don't see it shortly, please check your spam folder.": 'Eine Bestätigungs-E-Mail mit einem Link zur Verwaltung deiner Buchung ist unterwegs. Falls du sie nicht in Kürze siehst, prüfe bitte deinen Spam-Ordner.',
     'An error occurred. Please try again.': 'Ein Fehler ist aufgetreten. Bitte versuche es erneut.',
     'Are you sure you want to cancel this booking?': 'Möchtest du diese Buchung wirklich stornieren?',

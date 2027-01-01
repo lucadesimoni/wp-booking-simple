@@ -276,4 +276,45 @@ class WP_Booking_Simple_Stats {
 
 		return $rows;
 	}
+
+	/**
+	 * Unpaid bookings by email address, highest open amount first. Requests
+	 * that are not confirmed yet are left out: nobody owes money for them.
+	 *
+	 * @param array[] $payments Result of payments().
+	 * @return array[] email, name, first_name, rows, open.
+	 */
+	public static function open_by_email( $payments ) {
+		$people = array();
+
+		foreach ( $payments as $row ) {
+			$b = $row['booking'];
+			if ( $row['open'] <= 0 || ( isset( $b->status ) && 'confirmed' !== $b->status ) ) {
+				continue;
+			}
+			$email = strtolower( trim( (string) $b->email ) );
+			$key   = '' !== $email ? $email : 'name:' . strtolower( $row['name'] );
+			if ( ! isset( $people[ $key ] ) ) {
+				$people[ $key ] = array( 'email' => $email, 'names' => array(), 'rows' => array(), 'open' => 0.0 );
+			}
+			$people[ $key ]['names'][ strtolower( $row['name'] ) ] = array( $row['name'], trim( (string) $b->first_name ) );
+			$people[ $key ]['rows'][]                              = $row;
+			$people[ $key ]['open']                                = round( $people[ $key ]['open'] + $row['open'], 2 );
+		}
+
+		foreach ( $people as $key => $person ) {
+			$people[ $key ]['name']       = implode( ', ', array_filter( array_column( $person['names'], 0 ) ) );
+			$people[ $key ]['first_name'] = implode( ', ', array_unique( array_filter( array_column( $person['names'], 1 ) ) ) );
+			unset( $people[ $key ]['names'] );
+		}
+
+		usort(
+			$people,
+			static function ( $a, $z ) {
+				return $z['open'] <=> $a['open'];
+			}
+		);
+
+		return $people;
+	}
 }

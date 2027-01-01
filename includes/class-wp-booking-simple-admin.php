@@ -228,7 +228,7 @@ class WP_Booking_Simple_Admin {
 	 * @param int   $year     Year.
 	 * @return array
 	 */
-	private static function of_year( $bookings, $year ) {
+	public static function of_year( $bookings, $year ) {
 		return array_values(
 			array_filter(
 				$bookings,
@@ -502,7 +502,7 @@ class WP_Booking_Simple_Admin {
 				'newStatus'  => 'confirmed',
 				'i18n'    => array(
 					'confirmDelete'  => __( 'Are you sure you want to delete this booking?', 'wp-booking-simple' ),
-					'confirmCancel'  => __( 'Cancel this booking and email the guest?', 'wp-booking-simple' ),
+					'confirmCancel'  => WP_Booking_Simple_Email::is_on( 'cancellation' ) ? __( 'Cancel this booking and email the guest?', 'wp-booking-simple' ) : __( 'Cancel this booking? The guest is not emailed (switched off in the settings).', 'wp-booking-simple' ),
 					'genericError'   => __( 'An error occurred. Please try again.', 'wp-booking-simple' ),
 					'saving'         => __( 'Saving…', 'wp-booking-simple' ),
 					'sending'        => __( 'Sending…', 'wp-booking-simple' ),
@@ -547,6 +547,7 @@ class WP_Booking_Simple_Admin {
 						'{site_name}', '{guest_name}', '{first_name}', '{last_name}', '{guest_email}', '{guest_phone}',
 						'{check_in}', '{check_out}', '{adults}', '{kids}', '{guests}', '{guests_per_night}', '{guest_nights}', '{total_price}', '{status}',
 						'{owner}', '{visitors_welcome}', '{payment_status}', '{payment_method}', '{amount_paid}', '{amount_due}',
+						'{year}', '{open_bookings}', '{open_total}',
 						'{notes}', '{booking_details}', '{payment_info}', '{payment_account}', '{payment_bank}', '{payment_iban}', '{payment_twint}',
 						'{manage_url}', '{manage_link}', '{admin_link}',
 					),
@@ -608,7 +609,88 @@ class WP_Booking_Simple_Admin {
 			'wpbsl_email_arrival_body'         => $email->default_arrival_body(),
 			'wpbsl_email_departure_subject'    => $email->default_departure_subject(),
 			'wpbsl_email_departure_body'       => $email->default_departure_body(),
+			'wpbsl_email_open_subject'         => $email->default_open_subject(),
+			'wpbsl_email_open_body'            => $email->default_open_body(),
 		);
+	}
+
+	/**
+	 * Key under which the last sending of an overview is remembered (the
+	 * address itself is not stored).
+	 *
+	 * @param int    $year  Year.
+	 * @param string $email Address.
+	 * @return string
+	 */
+	public static function open_key( $year, $email ) {
+		return (int) $year . ':' . md5( strtolower( trim( $email ) ) );
+	}
+
+	/**
+	 * Dashboard: who still owes money in the chosen year, with a button that
+	 * emails that person the list.
+	 *
+	 * @param array[]  $payments Result of WP_Booking_Simple_Stats::payments().
+	 * @param int      $year     Chosen year, 0 for none.
+	 * @param int[]    $years    Years with bookings.
+	 * @param callable $here     Builds a dashboard link.
+	 * @param callable $money    Formats an amount.
+	 */
+	private function render_open_people( $payments, $year, $years, $here, $money ) {
+		$people = WP_Booking_Simple_Stats::open_by_email( $payments );
+		if ( ! $people ) {
+			return;
+		}
+		$sent = (array) get_option( 'wpbsl_open_sent', array() );
+		?>
+		<h3 id="wpbs-open-people"><?php esc_html_e( 'Send an overview per person', 'wp-booking-simple' ); ?></h3>
+		<?php if ( ! $year ) : ?>
+			<p class="description">
+				<?php esc_html_e( 'Each person gets one email with all unpaid bookings of a year. Choose the year:', 'wp-booking-simple' ); ?>
+				<?php foreach ( $years as $y ) : ?>
+					<a href="<?php echo esc_url( $here( array( 'year' => $y, 'from' => '', 'to' => '' ) ) . '#wpbs-open-people' ); ?>"><?php echo esc_html( $y ); ?></a>
+				<?php endforeach; ?>
+			</p>
+			<?php
+			return;
+		endif;
+		?>
+		<p class="description">
+			<?php
+			/* translators: %d: year */
+			echo esc_html( sprintf( __( 'One email per person with all unpaid bookings of %d, the total and the payment details. Nothing is sent before you click.', 'wp-booking-simple' ), $year ) );
+			?>
+		</p>
+		<ul class="wpbs-open-people">
+			<?php
+			foreach ( $people as $person ) :
+				$count = count( $person['rows'] );
+				$key   = self::open_key( $year, $person['email'] );
+				/* translators: %d: number of bookings */
+				$label = sprintf( _n( '%d booking', '%d bookings', $count, 'wp-booking-simple' ), $count );
+				/* translators: 1: recipient, 2: year, 3: number of bookings, 4: open amount */
+				$ask = sprintf( __( 'Email %1$s the overview %2$d (%3$s, %4$s)?', 'wp-booking-simple' ), $person['email'], $year, $label, $money( $person['open'] ) );
+				?>
+				<li>
+					<span class="wpbs-open-who"><strong><?php echo esc_html( $person['name'] ); ?></strong><br /><small class="wpbs-muted"><?php echo esc_html( '' !== $person['email'] ? $person['email'] : __( 'No email address', 'wp-booking-simple' ) ); ?></small></span>
+					<span class="wpbs-open-sum"><strong><?php echo esc_html( $money( $person['open'] ) ); ?></strong><br /><small class="wpbs-muted"><?php echo esc_html( $label ); ?></small></span>
+					<span class="wpbs-open-send">
+						<?php if ( is_email( $person['email'] ) ) : ?>
+							<button type="button" class="button wpbs-send-open" data-email="<?php echo esc_attr( $person['email'] ); ?>" data-year="<?php echo esc_attr( $year ); ?>" data-ask="<?php echo esc_attr( $ask ); ?>"><?php esc_html_e( 'Send overview', 'wp-booking-simple' ); ?></button>
+						<?php endif; ?>
+						<small class="wpbs-muted" role="status">
+							<?php
+							if ( ! empty( $sent[ $key ] ) ) {
+								/* translators: %s: date */
+								echo esc_html( sprintf( __( 'Sent on %s', 'wp-booking-simple' ), wp_date( get_option( 'date_format' ), (int) $sent[ $key ] ) ) );
+							}
+							?>
+						</small>
+					</span>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+		<?php
 	}
 
 	/**
@@ -717,7 +799,7 @@ class WP_Booking_Simple_Admin {
 		?>
 		<div class="wrap wpbs-admin-wrap">
 			<h1 class="wp-heading-inline"><?php esc_html_e( 'Booking Calendar', 'wp-booking-simple' ); ?></h1>
-			<a href="#" class="page-title-action wpbs-add-booking"><?php esc_html_e( 'Add booking', 'wp-booking-simple' ); ?></a>
+			<a href="#" class="page-title-action wpbsl-add-booking"><?php esc_html_e( 'Add booking', 'wp-booking-simple' ); ?></a>
 			<hr class="wp-header-end" />
 
 			<div class="wpbs-stat-cards">
@@ -886,7 +968,7 @@ class WP_Booking_Simple_Admin {
 		?>
 		<div class="wrap wpbs-admin-wrap">
 			<h1 class="wp-heading-inline"><?php esc_html_e( 'All Bookings', 'wp-booking-simple' ); ?></h1>
-			<a href="#" class="page-title-action wpbs-add-booking"><?php esc_html_e( 'Add booking', 'wp-booking-simple' ); ?></a>
+			<a href="#" class="page-title-action wpbsl-add-booking"><?php esc_html_e( 'Add booking', 'wp-booking-simple' ); ?></a>
 			<a href="<?php echo esc_url( $export_url ); ?>" class="page-title-action"><?php echo esc_html( sprintf( /* translators: %d: number of bookings in the file */ __( 'Export CSV (%d)', 'wp-booking-simple' ), count( $rows ) ) ); ?></a>
 			<hr class="wp-header-end" />
 
@@ -971,7 +1053,7 @@ class WP_Booking_Simple_Admin {
 						<tr>
 							<th scope="row" class="check-column"><input type="checkbox" name="ids[]" value="<?php echo esc_attr( $booking->id ); ?>" aria-label="<?php echo esc_attr( '#' . $booking->id ); ?>" /></th>
 							<td data-label="<?php esc_attr_e( 'ID', 'wp-booking-simple' ); ?>"><?php echo esc_html( $booking->id ); ?></td>
-							<td class="wpbs-col-guest" data-label="<?php esc_attr_e( 'Guest', 'wp-booking-simple' ); ?>"><span>
+							<td class="wpbsl-col-guest" data-label="<?php esc_attr_e( 'Guest', 'wp-booking-simple' ); ?>"><span>
 								<a href="#" class="wpbs-view-booking" data-id="<?php echo esc_attr( $booking->id ); ?>"><strong><?php echo esc_html( trim( $booking->first_name . ' ' . $booking->last_name ) ); ?></strong></a>
 								<?php if ( $booking->email ) : ?>
 									<br /><a class="wpbs-muted" href="mailto:<?php echo esc_attr( $booking->email ); ?>"><?php echo esc_html( $booking->email ); ?></a>
@@ -997,7 +1079,7 @@ class WP_Booking_Simple_Admin {
 							<td data-label="<?php esc_attr_e( 'Status', 'wp-booking-simple' ); ?>">
 								<span class="wpbs-status wpbs-status-<?php echo esc_attr( $booking->status ); ?>"><?php echo esc_html( isset( $statuses[ $booking->status ] ) ? $statuses[ $booking->status ] : $booking->status ); ?></span>
 							</td>
-							<td class="wpbs-col-actions">
+							<td class="wpbsl-col-actions">
 								<a href="#" class="wpbs-view-booking" data-id="<?php echo esc_attr( $booking->id ); ?>"><?php esc_html_e( 'View / Edit', 'wp-booking-simple' ); ?></a>
 								<?php if ( 'confirmed' !== $booking->status && 'cancelled' !== $booking->status ) : ?>
 									<a href="#" class="wpbs-set-status" data-id="<?php echo esc_attr( $booking->id ); ?>" data-status="confirmed"><?php esc_html_e( 'Confirm', 'wp-booking-simple' ); ?></a>
@@ -1045,14 +1127,14 @@ class WP_Booking_Simple_Admin {
 		$statuses = WP_Booking_Simple_Helpers::status_labels();
 		$cur = get_option( 'wpbsl_currency', 'CHF' );
 		?>
-		<div id="wpbs-modal" class="wpbs-modal" style="display:none;" aria-hidden="true">
-			<div class="wpbs-modal-backdrop"></div>
-			<div class="wpbs-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="wpbs-modal-title">
-				<div class="wpbs-modal-head">
-					<h2 id="wpbs-modal-title"><span id="wpbs-modal-kind"><?php esc_html_e( 'Booking', 'wp-booking-simple' ); ?></span> <span id="wpbs-modal-id"></span></h2>
-					<button type="button" class="wpbs-modal-close" aria-label="<?php esc_attr_e( 'Close', 'wp-booking-simple' ); ?>">&times;</button>
+		<div id="wpbsl-modal" class="wpbsl-modal" style="display:none;" aria-hidden="true">
+			<div class="wpbsl-modal-backdrop"></div>
+			<div class="wpbsl-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="wpbsl-modal-title">
+				<div class="wpbsl-modal-head">
+					<h2 id="wpbsl-modal-title"><span id="wpbsl-modal-kind"><?php esc_html_e( 'Booking', 'wp-booking-simple' ); ?></span> <span id="wpbsl-modal-id"></span></h2>
+					<button type="button" class="wpbsl-modal-close" aria-label="<?php esc_attr_e( 'Close', 'wp-booking-simple' ); ?>">&times;</button>
 				</div>
-				<div class="wpbs-modal-body">
+				<div class="wpbsl-modal-body">
 					<form id="wpbs-edit-form" class="wpbs-edit-form">
 						<input type="hidden" name="id" id="wpbs-f-id" value="" />
 						<input type="hidden" name="create" id="wpbs-f-create" value="" />
@@ -1131,7 +1213,7 @@ class WP_Booking_Simple_Admin {
 
 						<label class="wpbs-only-new wpbs-notify"><input type="checkbox" name="notify_guest" value="1" /> <?php esc_html_e( 'Email the confirmation to the guest', 'wp-booking-simple' ); ?></label>
 
-						<div class="wpbs-modal-actions">
+						<div class="wpbsl-modal-actions">
 							<button type="submit" class="button button-primary"><?php esc_html_e( 'Save changes', 'wp-booking-simple' ); ?></button>
 							<button type="button" class="button wpbs-only-edit" id="wpbs-send-reminder"><?php esc_html_e( 'Send payment reminder', 'wp-booking-simple' ); ?></button>
 							<span id="wpbs-edit-msg" class="wpbs-edit-msg"></span>
@@ -1359,23 +1441,24 @@ class WP_Booking_Simple_Admin {
 							?>
 							<tr>
 								<td><a href="<?php echo esc_url( admin_url( 'admin.php?page=wp-booking-simple-list&view=all&s=' . rawurlencode( '#' . $b->id ) ) ); ?>"><strong><?php echo esc_html( '' !== $p['name'] ? $p['name'] : '#' . $b->id ); ?></strong></a><?php echo $b->email ? '<br /><small class="wpbs-muted">' . esc_html( $b->email ) . '</small>' : ''; ?></td>
-								<td><?php echo esc_html( date_i18n( $short, strtotime( $b->check_in ) ) . ' – ' . date_i18n( $short, strtotime( $b->check_out ) ) ); ?></td>
-								<td><?php echo esc_html( $b->owner ? $b->owner : '—' ); ?></td>
-								<td><span class="wpbs-pay wpbs-pay-<?php echo esc_attr( $state ); ?>"><?php echo esc_html( $pay_labels[ $state ] ); ?></span><?php echo $b->paid_on ? '<br /><small class="wpbs-muted">' . esc_html( date_i18n( $short, strtotime( $b->paid_on ) ) . ( isset( $pay_methods[ $b->payment_method ] ) ? ' · ' . $pay_methods[ $b->payment_method ] : '' ) ) . '</small>' : ''; ?><?php echo $p['open'] > 0 && ! $p['over'] ? '<br /><small class="wpbs-muted">' . esc_html__( 'Stay not over yet', 'wp-booking-simple' ) . '</small>' : ''; ?></td>
-								<td><?php echo esc_html( $money( $p['expected'] ) ); ?></td>
-								<td><?php echo esc_html( $money( $p['received'] ) ); ?></td>
-								<td<?php echo $p['open'] > 0 ? ' class="wpbs-dash-open"' : ''; ?>><?php echo esc_html( $money( $p['difference'] ) ); ?></td>
+								<td data-label="<?php esc_attr_e( 'Stay', 'wp-booking-simple' ); ?>"><?php echo esc_html( date_i18n( $short, strtotime( $b->check_in ) ) . ' – ' . date_i18n( $short, strtotime( $b->check_out ) ) ); ?></td>
+								<td data-label="<?php esc_attr_e( 'Owner', 'wp-booking-simple' ); ?>"><?php echo esc_html( $b->owner ? $b->owner : '—' ); ?></td>
+								<td data-label="<?php esc_attr_e( 'Payment', 'wp-booking-simple' ); ?>"><div><span class="wpbs-pay wpbs-pay-<?php echo esc_attr( $state ); ?>"><?php echo esc_html( $pay_labels[ $state ] ); ?></span><?php echo $b->paid_on ? '<br /><small class="wpbs-muted">' . esc_html( date_i18n( $short, strtotime( $b->paid_on ) ) . ( isset( $pay_methods[ $b->payment_method ] ) ? ' · ' . $pay_methods[ $b->payment_method ] : '' ) ) . '</small>' : ''; ?><?php echo $p['open'] > 0 && ! $p['over'] ? '<br /><small class="wpbs-muted">' . esc_html__( 'Stay not over yet', 'wp-booking-simple' ) . '</small>' : ''; ?></div></td>
+								<td data-label="<?php esc_attr_e( 'Expected', 'wp-booking-simple' ); ?>"><?php echo esc_html( $money( $p['expected'] ) ); ?></td>
+								<td data-label="<?php esc_attr_e( 'Received', 'wp-booking-simple' ); ?>"><?php echo esc_html( $money( $p['received'] ) ); ?></td>
+								<td data-label="<?php esc_attr_e( 'Difference', 'wp-booking-simple' ); ?>"<?php echo $p['open'] > 0 ? ' class="wpbs-dash-open"' : ''; ?>><?php echo esc_html( $money( $p['difference'] ) ); ?></td>
 							</tr>
 						<?php endforeach; ?>
 						</tbody>
 						<tfoot><tr>
 							<th colspan="4"><?php esc_html_e( 'Total', 'wp-booking-simple' ); ?></th>
-							<th><?php echo esc_html( $money( array_sum( array_column( $listed, 'expected' ) ) ) ); ?></th>
-							<th><?php echo esc_html( $money( array_sum( array_column( $listed, 'received' ) ) ) ); ?></th>
-							<th><?php echo esc_html( $money( array_sum( array_column( $listed, 'difference' ) ) ) ); ?></th>
+							<th data-label="<?php esc_attr_e( 'Expected', 'wp-booking-simple' ); ?>"><?php echo esc_html( $money( array_sum( array_column( $listed, 'expected' ) ) ) ); ?></th>
+							<th data-label="<?php esc_attr_e( 'Received', 'wp-booking-simple' ); ?>"><?php echo esc_html( $money( array_sum( array_column( $listed, 'received' ) ) ) ); ?></th>
+							<th data-label="<?php esc_attr_e( 'Difference', 'wp-booking-simple' ); ?>"><?php echo esc_html( $money( array_sum( array_column( $listed, 'difference' ) ) ) ); ?></th>
 						</tr></tfoot>
 					</table>
 				<?php endif; ?>
+				<?php $this->render_open_people( $payments, $year, $years, $here, $money ); ?>
 			</div>
 
 			<div class="wpbs-dash-grid">
@@ -1590,7 +1673,7 @@ class WP_Booking_Simple_Admin {
 
 			// Attachments per email type: media-library URLs and the "only while owed" switch.
 			$attachment_values = array();
-			foreach ( array( 'confirmation', 'cancellation', 'reminder', 'arrival', 'departure' ) as $att_slug ) {
+			foreach ( array( 'confirmation', 'cancellation', 'reminder', 'open', 'arrival', 'departure' ) as $att_slug ) {
 				$att_key = 'wpbsl_email_' . $att_slug . '_attachments';
 				$att_ok  = array();
 				if ( isset( $_POST[ $att_key ] ) ) {
@@ -1619,17 +1702,19 @@ class WP_Booking_Simple_Admin {
 			}
 			$ical_names = isset( $_POST['wpbsl_ical_export_names'] ) ? 1 : 0;
 
-			// Scheduled guest emails: switch, days before, hour of day.
+			// A switch for every automatic email; days before and hour of day for the scheduled ones.
 			$schedule_values = array();
+			foreach ( array_keys( WP_Booking_Simple_Email::automatic() ) as $mail_type ) {
+				$schedule_values[ 'wpbsl_mail_' . $mail_type . '_enabled' ] = isset( $_POST[ 'wpbsl_mail_' . $mail_type . '_enabled' ] ) ? 1 : 0;
+			}
 			foreach ( array_keys( WP_Booking_Simple_Scheduler::types() ) as $sched_type ) {
-				$schedule_values[ 'wpbsl_mail_' . $sched_type . '_enabled' ] = isset( $_POST[ 'wpbsl_mail_' . $sched_type . '_enabled' ] ) ? 1 : 0;
 				$schedule_values[ 'wpbsl_mail_' . $sched_type . '_days' ]    = isset( $_POST[ 'wpbsl_mail_' . $sched_type . '_days' ] ) ? min( 60, absint( $_POST[ 'wpbsl_mail_' . $sched_type . '_days' ] ) ) : 0;
 				$schedule_values[ 'wpbsl_mail_' . $sched_type . '_hour' ]    = isset( $_POST[ 'wpbsl_mail_' . $sched_type . '_hour' ] ) ? min( 23, absint( $_POST[ 'wpbsl_mail_' . $sched_type . '_hour' ] ) ) : 9;
 			}
 
 			// Visual builder blocks (JSON) per template.
 			$block_values = array();
-			foreach ( array( 'confirmation', 'cancellation', 'reminder', 'admin', 'arrival', 'departure' ) as $slug ) {
+			foreach ( array( 'confirmation', 'cancellation', 'reminder', 'open', 'admin', 'arrival', 'departure' ) as $slug ) {
 				$block_key                   = 'wpbsl_email_' . $slug . '_blocks';
 				$block_raw                   = isset( $_POST[ $block_key ] ) ? wp_unslash( $_POST[ $block_key ] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated by sanitize_blocks_json().
 				$block_values[ $block_key ]  = $this->sanitize_blocks_json( $block_raw );
@@ -2063,6 +2148,27 @@ class WP_Booking_Simple_Admin {
 			</div><!-- /form -->
 
 			<div class="wpbs-tab-panel<?php echo 'email' === $active ? ' is-active' : ''; ?>" data-tab="email">
+			<h2 class="title"><?php esc_html_e( 'Automatic emails', 'wp-booking-simple' ); ?></h2>
+			<p class="description wpbs-intro"><?php esc_html_e( 'Only ticked emails are sent. Payment reminders and the overview of unpaid bookings are never sent on their own, only when you click Send.', 'wp-booking-simple' ); ?></p>
+			<div class="wpbs-mail-switches">
+				<?php foreach ( array( 'guest' => __( 'To the guest', 'wp-booking-simple' ), 'admin' => __( 'To you', 'wp-booking-simple' ) ) as $mail_to => $mail_title ) : ?>
+					<fieldset>
+						<legend><?php echo esc_html( $mail_title ); ?></legend>
+						<?php
+						foreach ( WP_Booking_Simple_Email::automatic() as $mail_slug => $mail ) :
+							if ( $mail_to !== $mail['to'] ) {
+								continue;
+							}
+							?>
+							<label>
+								<input type="checkbox" name="wpbsl_mail_<?php echo esc_attr( $mail_slug ); ?>_enabled" value="1" <?php checked( WP_Booking_Simple_Email::is_on( $mail_slug ) ); ?> />
+								<span><strong><?php echo esc_html( $mail['label'] ); ?></strong><br /><span class="description"><?php echo esc_html( $mail['when'] ); ?></span></span>
+							</label>
+						<?php endforeach; ?>
+					</fieldset>
+				<?php endforeach; ?>
+			</div>
+
 			<h2 class="title"><?php esc_html_e( 'Email Delivery (SMTP)', 'wp-booking-simple' ); ?></h2>
 			<p class="description wpbs-intro">
 				<?php esc_html_e( 'Booking confirmation and notification emails are sent automatically through WordPress. By default WordPress uses your server\'s mail, which is often unreliable. Enable SMTP below to send through a real mailbox such as Gmail / Google Workspace for dependable delivery.', 'wp-booking-simple' ); ?>
@@ -2160,6 +2266,7 @@ class WP_Booking_Simple_Admin {
 			</p>
 			<p class="description wpbs-intro wpbs-merge-tags">
 				<code>{site_name}</code> <code>{guest_name}</code> <code>{first_name}</code> <code>{last_name}</code> <code>{guest_email}</code> <code>{guest_phone}</code> <code>{check_in}</code> <code>{check_out}</code> <code>{adults}</code> <code>{kids}</code> <code>{guests}</code> <code>{guests_per_night}</code> <code>{guest_nights}</code> <code>{total_price}</code> <code>{status}</code> <code>{owner}</code> <code>{visitors_welcome}</code> <code>{payment_status}</code> <code>{payment_method}</code> <code>{amount_paid}</code> <code>{amount_due}</code> <code>{notes}</code> <code>{booking_details}</code> <code>{payment_info}</code> <code>{payment_account}</code> <code>{payment_bank}</code> <code>{payment_iban}</code> <code>{payment_twint}</code> <code>{manage_link}</code> <code>{manage_url}</code> <code>{admin_link}</code>
+				<br /><?php esc_html_e( 'Only in the overview of unpaid bookings:', 'wp-booking-simple' ); ?> <code>{year}</code> <code>{open_bookings}</code> <code>{open_total}</code>
 			</p>
 			<?php
 			$de_starters = array(
@@ -2328,6 +2435,29 @@ Herzliche Grüsse
 				</tr>
 				<?php $this->render_attachment_row( 'reminder' ); ?>
 
+				<tr>
+					<th scope="row" colspan="2" class="wpbs-email-heading"><h3><?php esc_html_e( 'Overview of unpaid bookings', 'wp-booking-simple' ); ?></h3></th>
+				</tr>
+				<tr>
+					<th scope="row"><label for="wpbsl_email_open_subject"><?php esc_html_e( 'Subject', 'wp-booking-simple' ); ?></label></th>
+					<td><input type="text" id="wpbsl_email_open_subject" name="wpbsl_email_open_subject" value="<?php echo esc_attr( $eff( 'wpbsl_email_open_subject', $email->default_open_subject() ) ); ?>" class="large-text" /></td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Content', 'wp-booking-simple' ); ?></th>
+					<td>
+						<input type="hidden" class="wpbs-builder-data" name="wpbsl_email_open_blocks" value="<?php echo esc_attr( get_option( 'wpbsl_email_open_blocks', '' ) ); ?>" />
+						<div class="wpbs-builder" data-slug="open"></div>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="wpbsl_email_open_body"><?php esc_html_e( 'Body (fallback)', 'wp-booking-simple' ); ?></label></th>
+					<td>
+						<textarea id="wpbsl_email_open_body" name="wpbsl_email_open_body" rows="6" class="large-text code"><?php echo esc_textarea( $eff( 'wpbsl_email_open_body', $email->default_open_body() ) ); ?></textarea>
+						<p class="description"><?php esc_html_e( 'Used only when no content blocks are added above. Sent from the dashboard, per person and year.', 'wp-booking-simple' ); ?></p>
+					</td>
+				</tr>
+				<?php $this->render_attachment_row( 'open' ); ?>
+
 				<?php
 				$wpbs_schedules = array(
 					'arrival'   => array(
@@ -2354,12 +2484,12 @@ Herzliche Grüsse
 					<th scope="row" colspan="2" class="wpbs-email-heading"><h3><?php echo esc_html( $wpbs_sched['title'] ); ?></h3></th>
 				</tr>
 				<tr>
-					<th scope="row"><?php esc_html_e( 'Send automatically', 'wp-booking-simple' ); ?></th>
+					<th scope="row"><?php esc_html_e( 'When', 'wp-booking-simple' ); ?></th>
 					<td>
-						<label>
-							<input type="checkbox" name="wpbsl_mail_<?php echo esc_attr( $wpbs_slug ); ?>_enabled" value="1" <?php checked( $wpbs_conf['enabled'] ); ?> />
-							<?php echo esc_html( $wpbs_sched['help'] ); ?>
-						</label>
+						<?php echo esc_html( $wpbs_sched['help'] ); ?>
+						<?php if ( ! $wpbs_conf['enabled'] ) : ?>
+							<strong><?php esc_html_e( 'Switched off at the moment: turn it on under Email.', 'wp-booking-simple' ); ?></strong>
+						<?php endif; ?>
 						<p class="wpbs-schedule-row">
 							<input type="number" class="small-text" min="0" max="60" name="wpbsl_mail_<?php echo esc_attr( $wpbs_slug ); ?>_days" value="<?php echo esc_attr( $wpbs_conf['days'] ); ?>" />
 							<?php echo esc_html( $wpbs_sched['label'] ); ?>,

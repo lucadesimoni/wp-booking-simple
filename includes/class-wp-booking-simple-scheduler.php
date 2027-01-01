@@ -67,7 +67,7 @@ class WP_Booking_Simple_Scheduler {
 		$default_days = 'arrival' === $type ? 7 : 1;
 
 		return array(
-			'enabled' => (bool) get_option( 'wpbsl_mail_' . $type . '_enabled', 0 ),
+			'enabled' => WP_Booking_Simple_Email::is_on( $type ),
 			'days'    => min( 60, absint( get_option( 'wpbsl_mail_' . $type . '_days', $default_days ) ) ),
 			'hour'    => min( 23, absint( get_option( 'wpbsl_mail_' . $type . '_hour', 9 ) ) ),
 		);

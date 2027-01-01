@@ -1011,6 +1011,70 @@ check_equals( array( 4 ), $ids( array( 's' => '#4' ) ), 'list: search by number'
 check_equals( array( 4, 3, 5, 2, 1 ), $ids( array( 'orderby' => 'guest', 'order' => 'asc' ) ), 'list: sort by guest' );
 check_equals( array( 5, 4, 3, 2, 1 ), $ids( array( 'orderby' => 'evil' ) ), 'list: an unknown column falls back to the arrival' );
 
+echo "\nSwitches of the automatic emails\n";
+$M = 'WP_Booking_Simple_Email';
+check( $M::is_on( 'confirmation' ) && $M::is_on( 'admin' ) && $M::is_on( 'cancellation' ) && $M::is_on( 'nights' ), 'mails that were always sent stay on' );
+check( ! $M::is_on( 'arrival' ) && ! $M::is_on( 'departure' ) && ! $M::is_on( 'unknown' ), 'reminders start switched off' );
+$GLOBALS['_wpbsl_mails'] = array();
+if ( ! function_exists( 'get_theme_mod' ) ) { function get_theme_mod( $k, $d = false ) { return $d; } }
+if ( ! function_exists( 'wp_kses_post' ) ) { function wp_kses_post( $t ) { return $t; } }
+if ( ! function_exists( 'get_temp_dir' ) ) { function get_temp_dir() { return sys_get_temp_dir(); } }
+if ( ! function_exists( 'trailingslashit' ) ) { function trailingslashit( $p ) { return rtrim( $p, '/' ) . '/'; } }
+if ( ! function_exists( 'wp_delete_file' ) ) { function wp_delete_file( $p ) { unlink( $p ); } }
+if ( ! function_exists( 'remove_action' ) ) { function remove_action() { return true; } }
+if ( ! function_exists( 'is_email' ) ) { function is_email( $e ) { return filter_var( $e, FILTER_VALIDATE_EMAIL ); } }
+if ( ! function_exists( 'wp_mail' ) ) { function wp_mail( $to, $subject, $message ) { $GLOBALS['_wpbsl_mails'][] = array( $to, $subject, $message ); return true; } }
+$mail_list = function () { $to = array_column( $GLOBALS['_wpbsl_mails'], 0 ); $GLOBALS['_wpbsl_mails'] = array(); sort( $to ); return $to; };
+$opt       = &$GLOBALS['_wpbsl_test']['options'];
+$opt_saved = $opt;
+$opt['wpbsl_admin_notification_email'] = 'host@example.test';
+$stay                = $mk( 7, '2026-06-01', '2026-06-03', 'confirmed', 'Guest' );
+$stay->booking_token = str_repeat( 'a', 64 );
+$email_obj->send_booking_confirmation( $stay );
+check_equals( array( 'guest@example.test', 'host@example.test' ), $mail_list(), 'default: guest and host are emailed' );
+$opt['wpbsl_mail_confirmation_enabled'] = 0;
+$email_obj->send_booking_confirmation( $stay );
+check_equals( array( 'host@example.test' ), $mail_list(), 'confirmation off: only the host' );
+$email_obj->send_booking_confirmation( $stay, true );
+check_equals( array( 'guest@example.test' ), $mail_list(), 'sent by hand: only the guest, whatever the switch says' );
+$opt['wpbsl_mail_admin_enabled']        = 0;
+$opt['wpbsl_mail_cancellation_enabled'] = 0;
+$opt['wpbsl_mail_nights_enabled']       = 0;
+$email_obj->send_booking_confirmation( $stay );
+$email_obj->send_booking_cancellation( $stay );
+$email_obj->send_nights_notice( $stay, $stay );
+check_equals( array(), $mail_list(), 'everything off: nothing is sent' );
+$email_obj->send_payment_reminder( $stay );
+check_equals( array( 'guest@example.test' ), $mail_list(), 'a payment reminder sent by hand always goes out' );
+
+echo "\nOverview of unpaid bookings\n";
+$a = $mk( 11, '2026-05-01', '2026-05-03', 'confirmed', 'Rossi', '', 100 );
+$b = $mk( 12, '2026-07-01', '2026-07-03', 'confirmed', 'ROSSI', '', 80 );
+$b->email          = ' Rossi@Example.test';
+$b->amount_paid    = 30;
+$b->payment_status = 'partial';
+$c = $mk( 13, '2026-08-01', '2026-08-03', 'pending', 'Rossi', '', 500 );
+$d = $mk( 14, '2026-08-05', '2026-08-07', 'confirmed', 'Bianchi', '', 400 );
+$e = $mk( 15, '2026-08-09', '2026-08-11', 'confirmed', 'Rossi', '', 90, 90 );
+foreach ( array( $a, $b, $c, $d, $e ) as $x ) { $x->booking_token = str_repeat( 'b', 64 ); }
+$people = WP_Booking_Simple_Stats::open_by_email( WP_Booking_Simple_Stats::payments( array( $a, $b, $c, $d, $e ), '2026-06-15' ) );
+check_equals( array( 'bianchi@example.test', 'rossi@example.test' ), array_column( $people, 'email' ), 'one entry per address, highest amount first' );
+check_equals( 150.0, $people[1]['open'], 'paid and unconfirmed bookings are not claimed, part payments are deducted' );
+check( $email_obj->send_open_overview( $people[1], 2026 ), 'overview sent' );
+$sent = $GLOBALS['_wpbsl_mails'][0];
+check_equals( 'rossi@example.test', $sent[0], 'to that person only' );
+check( false !== strpos( $sent[1], '2026' ) && false === strpos( $sent[1] . $sent[2], '{' . 'open' ) && false === strpos( $sent[2], '{year}' ), 'all tags are filled in' );
+check( false !== strpos( $sent[2], '150.00' ) && false !== strpos( $sent[2], '50.00' ) && false === strpos( $sent[2], '400.00' ) && false === strpos( $sent[2], '500.00' ), 'own open amounts and the total, nobody else\'s' );
+check( ! $email_obj->send_open_overview( array( 'email' => '', 'rows' => $people[1]['rows'] ), 2026 ), 'no address, no email' );
+$GLOBALS['_wpbsl_mails'] = array();
+$opt                     = $opt_saved;
+unset( $opt );
+
+echo "\nNo style names shared with WP Booking System\n";
+foreach ( array( 'includes/class-wp-booking-simple-admin.php', 'assets/js/admin.js', 'assets/css/admin.css' ) as $file ) {
+	check( ! preg_match( '/\bwpbs-(col-|modal|add-booking|legend-item)/', file_get_contents( $plugin_dir . '/' . $file ) ), $file );
+}
+
 echo "\nAdmin screens exist\n";
 foreach ( glob( $plugin_dir . '/includes/class-*.php' ) as $file ) {
 	$src = file_get_contents( $file );
