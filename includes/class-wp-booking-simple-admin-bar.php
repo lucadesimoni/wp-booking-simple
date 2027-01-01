@@ -135,7 +135,7 @@ class WP_Booking_Simple_Admin_Bar {
 				'id'    => 'wpbsl-new',
 				'title' => '<span class="ab-icon" aria-hidden="true"></span>'
 					. ( $count ? '<span class="wpbsl-bar-count">' . esc_html( number_format_i18n( $count ) ) . '</span>' : '' )
-					. '<span class="ab-label">' . esc_html( $text ) . '</span>',
+					. '<span class="screen-reader-text">' . esc_html( $text ) . '</span>',
 				'href'  => $newest,
 			)
 		);
@@ -186,7 +186,7 @@ class WP_Booking_Simple_Admin_Bar {
 		wp_add_inline_style(
 			'admin-bar',
 			'#wpadminbar #wp-admin-bar-wpbsl-new>.ab-item .ab-icon:before{content:"\f145";top:2px}'
-			. '#wpadminbar .wpbsl-bar-count{display:inline-block;box-sizing:border-box;min-width:18px;height:18px;margin-right:6px;padding:0 5px;border-radius:9px;background:#d63638;color:#fff;font-size:11px;line-height:18px;text-align:center;vertical-align:middle}'
+			. '#wpadminbar .wpbsl-bar-count{display:inline-block;box-sizing:border-box;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#d63638;color:#fff;font-size:11px;line-height:18px;text-align:center;vertical-align:middle}'
 			. '#wpadminbar .wpbsl-bar-tag{margin-left:6px;padding:1px 7px;border-radius:9px;background:#f0c33c;color:#1d2327;font-size:11px}'
 			. '@media screen and (max-width:782px){#wpadminbar li#wp-admin-bar-wpbsl-new{display:block;position:relative}'
 			. '#wpadminbar #wp-admin-bar-wpbsl-new>.ab-item{width:52px;padding:0;text-align:center}'
