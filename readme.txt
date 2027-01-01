@@ -4,7 +4,7 @@ Tags: booking, calendar, reservation, booking-system
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 1.36.0
+Stable tag: 1.36.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -151,6 +151,10 @@ your site:
   configure under Settings > Email. The SMTP password is stored encrypted.
 
 == Changelog ==
+
+= 1.36.1 =
+* Improved - Booking page: one line per night, shorter dates, and a hint that fits what the guest can still change.
+* Improved - The hint after booking says exactly what the booking link is for.
 
 = 1.36.0 =
 * New - Every automatic email has its own switch under Settings > Email: booking confirmation, cancellation, arrival reminder and departure note for the guest, new booking and corrected guest numbers for you.

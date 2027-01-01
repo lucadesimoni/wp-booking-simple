@@ -539,6 +539,9 @@ msgstr ""
 msgid "Customise the wording of the automatic emails. Clear a field and save to restore its default. You can use these merge tags, which are replaced with each booking's details:"
 msgstr ""
 
+msgid "D, M j"
+msgstr ""
+
 msgid "Dashboard"
 msgstr ""
 
@@ -699,6 +702,9 @@ msgid "First name"
 msgstr ""
 
 msgid "For Gmail: host smtp.gmail.com, port 587 (TLS), your full address as the username, and a Google \"App Password\" (not your normal password) as the password."
+msgstr ""
+
+msgid "For anything else about this stay, please contact us."
 msgstr ""
 
 msgid "For the calendar, form, booking page and standard emails. The rest of the site stays as it is."
@@ -1208,7 +1214,7 @@ msgstr ""
 msgid "Please fill in this field."
 msgstr ""
 
-msgid "Please keep this link: with it you can view, change or cancel your booking."
+msgid "Please keep this link: with it you can view or cancel your booking, and correct the number of guests from the day of arrival."
 msgstr ""
 
 msgid "Please select a valid date range (check-out after check-in)."

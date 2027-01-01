@@ -1,5 +1,9 @@
 *** WP Booking Simple Changelog ***
 
+2027.01.01 - version 1.36.1
+ * Improved - Booking page: one line per night, shorter dates, and a hint that fits what the guest can still change.
+ * Improved - The hint after booking says exactly what the booking link is for.
+
 2027.01.01 - version 1.36.0
  * New - Every automatic email has its own switch under Settings > Email: booking confirmation, cancellation, arrival reminder and departure note for the guest, new booking and corrected guest numbers for you.
  * New - Dashboard: send a person one email with all their unpaid bookings of a year, the total and the payment details. It is only sent when you click, and its text can be edited.
