@@ -679,26 +679,22 @@
 	text-decoration: line-through !important;
 }
 
-/* The chosen stay: half a day at each end, too. */
+/* The chosen stay: every day filled completely, arrival and departure too. */
 .wpbs-calendar-shortcode { --wpbs-selected: var(--wpbs-primary); }
 
-.wpbs-calendar-shortcode .wpbs-selected-range {
-	--wpbs-am: color-mix(in srgb, var(--wpbs-selected) 45%, transparent);
-	--wpbs-pm: color-mix(in srgb, var(--wpbs-selected) 45%, transparent);
+.wpbs-calendar-shortcode .wpbs-selected-range,
+.wpbs-calendar-shortcode .wpbs-selected-edge {
+	--wpbs-am: var(--wpbs-selected);
+	--wpbs-pm: var(--wpbs-selected);
 }
 
-.wpbs-calendar-shortcode .wpbs-selected-in { --wpbs-pm: var(--wpbs-selected); }
-.wpbs-calendar-shortcode .wpbs-selected-out { --wpbs-am: var(--wpbs-selected); }
-
+.wpbs-calendar-shortcode .wpbs-selected-range .fc-daygrid-day-number,
 .wpbs-calendar-shortcode .wpbs-selected-edge .fc-daygrid-day-number {
-	margin: 4px;
-	padding: 2px 6px;
-	background: var(--wpbs-surface);
-	border-radius: var(--wpbs-radius-sm);
-	color: var(--wpbs-text) !important;
-	font-weight: 700;
+	color: #ffffff !important;
 	text-decoration: none !important;
 }
+
+.wpbs-calendar-shortcode .wpbs-selected-edge .fc-daygrid-day-number { font-weight: 700; }
 
 .wpbs-widget-calendar .fc-event,
 .wpbs-calendar-shortcode .fc-event { border-radius: 3px; cursor: default; }
