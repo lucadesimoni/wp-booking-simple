@@ -33,6 +33,13 @@ DOMAIN = "wp-booking-simple"
 from informal import INFORMAL  # noqa: E402
 
 NEW_TRANSLATIONS = {
+    "Form of address (German)": "Anrede",
+    "Like the site language": "Wie die Sprache der Website",
+    "Informal (du)": "Informell (Du)",
+    "Formal (Sie)": "Formell",
+    "For the calendar, form, booking page and standard emails. The rest of the site stays as it is.": "Gilt für Kalender, Formular, Buchungsseite und Standard-E-Mails. Der Rest der Website bleibt unverändert.",
+    "Payable to:": "Zugunsten von:",
+    "Bank:": "Bank:",
     "From the afternoon": "Ab Nachmittag",
     "Until the morning": "Bis Vormittag",
     "Arrival or departure day": "An- oder Abreisetag",

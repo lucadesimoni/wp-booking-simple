@@ -234,6 +234,16 @@ class WP_Booking_Simple_Theme {
 			'--wpbs-surface-alt'     => 'var(--ast-global-color-5, #f7f7f7)',
 			'--wpbs-muted'           => 'color-mix(in srgb, var(--wpbs-text) 78%, var(--wpbs-surface))',
 			'--wpbs-border'          => 'color-mix(in srgb, var(--wpbs-text) 14%, var(--wpbs-surface))',
+			// Status colours from the same palette: calm for "fine", brand for "to do".
+			'--wpbs-ok-bg'           => 'var(--wpbs-surface-alt)',
+			'--wpbs-ok-fg'           => 'var(--wpbs-heading-color)',
+			'--wpbs-confirm-icon'    => 'var(--wpbs-primary)',
+			'--wpbs-warn-bg'         => 'var(--wpbs-surface-alt)',
+			'--wpbs-warn-fg'         => 'var(--wpbs-text)',
+			'--wpbs-bad-bg'          => 'color-mix(in srgb, var(--wpbs-primary) 9%, var(--wpbs-surface))',
+			'--wpbs-bad-fg'          => 'var(--wpbs-primary)',
+			'--wpbs-neutral-bg'      => 'var(--wpbs-surface-alt)',
+			'--wpbs-neutral-fg'      => 'var(--wpbs-muted)',
 		);
 
 		// Astra's Customizer button settings, when set.

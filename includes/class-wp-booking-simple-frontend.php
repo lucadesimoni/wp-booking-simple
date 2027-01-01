@@ -131,6 +131,8 @@ class WP_Booking_Simple_Frontend {
 					'payIntro'      => __( 'Scan the QR code with TWINT or your banking app to pay.', 'wp-booking-simple' ),
 					'payWithTwint'  => __( 'Pay with TWINT', 'wp-booking-simple' ),
 					'labelAmount'   => __( 'Amount:', 'wp-booking-simple' ),
+					'labelName'     => __( 'Payable to:', 'wp-booking-simple' ),
+					'labelBank'     => __( 'Bank:', 'wp-booking-simple' ),
 					'labelIban'     => __( 'IBAN:', 'wp-booking-simple' ),
 					'labelReference' => __( 'Reference:', 'wp-booking-simple' ),
 					'confirmCancel' => __( 'Are you sure you want to cancel this booking?', 'wp-booking-simple' ),
@@ -452,16 +454,18 @@ class WP_Booking_Simple_Frontend {
 	public function render_booking_manage( $atts = array() ) {
 		$this->enqueue_assets();
 
+		$atts = shortcode_atts( array( 'title' => __( 'Your booking', 'wp-booking-simple' ) ), $atts, 'wp_booking_manage_simple' );
+
 		$token = isset( $_GET['token'] ) ? sanitize_text_field( wp_unslash( $_GET['token'] ) ) : '';
 
 		if ( empty( $token ) || ! WP_Booking_Simple_Helpers::is_valid_token( $token ) ) {
-			return '<div class="wpbs-booking-manage-wrapper"><p>' . esc_html__( 'Invalid or missing booking link.', 'wp-booking-simple' ) . '</p></div>';
+			return '<div class="wpbs-booking-manage-wrapper"><p class="wpbs-manage-empty">' . esc_html__( 'Invalid or missing booking link.', 'wp-booking-simple' ) . '</p></div>';
 		}
 
 		$booking = wp_booking_simple()->database->get_booking_by_token( $token );
 
 		if ( ! $booking ) {
-			return '<p>' . esc_html__( 'Booking not found.', 'wp-booking-simple' ) . '</p>';
+			return '<div class="wpbs-booking-manage-wrapper"><p class="wpbs-manage-empty">' . esc_html__( 'Booking not found.', 'wp-booking-simple' ) . '</p></div>';
 		}
 
 		$currency       = get_option( 'wpbsl_currency', 'CHF' );
@@ -480,31 +484,33 @@ class WP_Booking_Simple_Frontend {
 		ob_start();
 		?>
 		<div class="wpbs-booking-manage-wrapper">
-			<h2><?php esc_html_e( 'Manage Your Booking', 'wp-booking-simple' ); ?></h2>
+			<?php if ( ! self::is_off( $atts['title'] ) ) : ?>
+				<h2><?php echo esc_html( $atts['title'] ); ?></h2>
+			<?php endif; ?>
 
 			<div class="wpbs-manage-banner wpbs-manage-banner-<?php echo esc_attr( $bstatus ); ?>">
-				<span class="wpbs-manage-banner-text"><?php echo esc_html( $status_icon[ $bstatus ] . ' ' . $status_message[ $bstatus ] ); ?></span>
+				<span class="wpbs-manage-banner-text"><span class="wpbs-manage-icon" aria-hidden="true"><?php echo esc_html( $status_icon[ $bstatus ] ); ?></span><?php echo esc_html( $status_message[ $bstatus ] ); ?></span>
 				<span class="wpbs-manage-ref"><?php echo esc_html( sprintf( /* translators: %d: booking id */ __( 'Booking #%d', 'wp-booking-simple' ), (int) $booking->id ) ); ?></span>
 			</div>
 
-			<div class="wpbs-booking-details">
-				<p><strong><?php esc_html_e( 'Guest:', 'wp-booking-simple' ); ?></strong> <?php echo esc_html( $booking->first_name . ' ' . $booking->last_name ); ?></p>
-				<p><strong><?php esc_html_e( 'Check-in:', 'wp-booking-simple' ); ?></strong> <?php echo esc_html( date_i18n( get_option( 'date_format' ), strtotime( $booking->check_in ) ) ); ?></p>
-				<p><strong><?php esc_html_e( 'Check-out:', 'wp-booking-simple' ); ?></strong> <?php echo esc_html( date_i18n( get_option( 'date_format' ), strtotime( $booking->check_out ) ) ); ?>
-					<span class="wpbs-nights">(<?php echo esc_html( sprintf( _n( '%d night', '%d nights', $nights, 'wp-booking-simple' ), $nights ) ); ?>)</span></p>
-				<p><strong><?php esc_html_e( 'Guests:', 'wp-booking-simple' ); ?></strong> <?php echo esc_html( WP_Booking_Simple_Helpers::guests_label( $booking ) ); ?></p>
+			<dl class="wpbs-booking-details">
+				<div><dt><?php esc_html_e( 'Guest:', 'wp-booking-simple' ); ?></dt><dd><?php echo esc_html( $booking->first_name . ' ' . $booking->last_name ); ?></dd></div>
+				<div><dt><?php esc_html_e( 'Check-in:', 'wp-booking-simple' ); ?></dt><dd><?php echo esc_html( date_i18n( get_option( 'date_format' ), strtotime( $booking->check_in ) ) ); ?></dd></div>
+				<div><dt><?php esc_html_e( 'Check-out:', 'wp-booking-simple' ); ?></dt><dd><?php echo esc_html( date_i18n( get_option( 'date_format' ), strtotime( $booking->check_out ) ) ); ?>
+					<span class="wpbs-nights">(<?php echo esc_html( sprintf( _n( '%d night', '%d nights', $nights, 'wp-booking-simple' ), $nights ) ); ?>)</span></dd></div>
+				<div><dt><?php esc_html_e( 'Guests:', 'wp-booking-simple' ); ?></dt><dd><?php echo esc_html( WP_Booking_Simple_Helpers::guests_label( $booking ) ); ?></dd></div>
 				<?php $wpbs_per_night = WP_Booking_Simple_Helpers::nightly_summary( $booking ); ?>
 				<?php if ( '' !== $wpbs_per_night ) : ?>
-					<p><strong><?php esc_html_e( 'Per night:', 'wp-booking-simple' ); ?></strong> <?php echo esc_html( $wpbs_per_night ); ?></p>
+					<div><dt><?php esc_html_e( 'Per night:', 'wp-booking-simple' ); ?></dt><dd><?php echo esc_html( $wpbs_per_night ); ?></dd></div>
 				<?php endif; ?>
-				<p><strong><?php esc_html_e( 'Total Price:', 'wp-booking-simple' ); ?></strong> <?php echo esc_html( number_format( $booking->total_price, 2 ) . ' ' . $currency ); ?></p>
-				<p><strong><?php esc_html_e( 'Payment:', 'wp-booking-simple' ); ?></strong>
+				<div><dt><?php esc_html_e( 'Total Price:', 'wp-booking-simple' ); ?></dt><dd><?php echo esc_html( number_format( $booking->total_price, 2 ) . ' ' . $currency ); ?></dd></div>
+				<div><dt><?php esc_html_e( 'Payment:', 'wp-booking-simple' ); ?></dt><dd>
 					<span class="wpbs-pay wpbs-pay-<?php echo esc_attr( $pstatus ); ?>"><?php echo esc_html( isset( $pay_labels[ $pstatus ] ) ? $pay_labels[ $pstatus ] : ucfirst( $pstatus ) ); ?></span>
 					<?php if ( $due > 0 && 'cancelled' !== $booking->status ) : ?>
 						<span class="wpbs-outstanding"><?php echo esc_html( sprintf( /* translators: %s: amount */ __( '%s outstanding', 'wp-booking-simple' ), number_format( $due, 2 ) . ' ' . $currency ) ); ?></span>
 					<?php endif; ?>
-				</p>
-			</div>
+				</dd></div>
+			</dl>
 
 			<?php if ( WP_Booking_Simple_Helpers::guest_can_edit_nights( $booking ) ) : ?>
 				<?php echo $this->render_nights_form( $booking, $token ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?>
@@ -516,16 +522,22 @@ class WP_Booking_Simple_Frontend {
 				wp_enqueue_script( 'wpbs-qrcode' );
 				?>
 				<div class="wpbs-qr-pay">
-					<h3><?php esc_html_e( 'Pay with TWINT', 'wp-booking-simple' ); ?></h3>
-					<p><?php esc_html_e( 'Scan this QR code with TWINT or your banking app to pay the outstanding balance.', 'wp-booking-simple' ); ?></p>
-					<div id="wpbs-qr" class="wpbs-qr" data-payload="<?php echo esc_attr( $pay['qr_payload'] ); ?>" aria-label="<?php esc_attr_e( 'Swiss QR payment code', 'wp-booking-simple' ); ?>"></div>
-					<ul class="wpbs-qr-info">
-						<li><strong><?php esc_html_e( 'Amount:', 'wp-booking-simple' ); ?></strong> <?php echo esc_html( $pay['amount'] ); ?></li>
-						<?php if ( '' !== $pay['name'] ) : ?><li><?php echo esc_html( $pay['name'] ); ?></li><?php endif; ?>
-						<?php if ( '' !== $pay['bank'] ) : ?><li><?php echo esc_html( $pay['bank'] ); ?></li><?php endif; ?>
-						<li><strong><?php esc_html_e( 'IBAN:', 'wp-booking-simple' ); ?></strong> <?php echo esc_html( $pay['iban'] ); ?></li>
-						<li><strong><?php esc_html_e( 'Reference:', 'wp-booking-simple' ); ?></strong> <?php echo esc_html( $pay['reference'] ); ?></li>
-					</ul>
+					<h3><?php esc_html_e( 'Payment', 'wp-booking-simple' ); ?></h3>
+					<?php if ( '' !== $pay['qr_payload'] ) : ?>
+						<p><?php esc_html_e( 'Scan this QR code with TWINT or your banking app to pay the outstanding balance.', 'wp-booking-simple' ); ?></p>
+						<div id="wpbs-qr" class="wpbs-qr" data-payload="<?php echo esc_attr( $pay['qr_payload'] ); ?>" aria-label="<?php esc_attr_e( 'Swiss QR payment code', 'wp-booking-simple' ); ?>"></div>
+					<?php endif; ?>
+					<dl class="wpbs-qr-info">
+						<div><dt><?php esc_html_e( 'Amount:', 'wp-booking-simple' ); ?></dt><dd><strong><?php echo esc_html( $pay['amount'] ); ?></strong></dd></div>
+						<?php if ( '' !== $pay['name'] ) : ?>
+							<div><dt><?php esc_html_e( 'Payable to:', 'wp-booking-simple' ); ?></dt><dd><?php echo esc_html( $pay['name'] ); ?></dd></div>
+						<?php endif; ?>
+						<?php if ( '' !== $pay['bank'] ) : ?>
+							<div><dt><?php esc_html_e( 'Bank:', 'wp-booking-simple' ); ?></dt><dd><?php echo esc_html( $pay['bank'] ); ?></dd></div>
+						<?php endif; ?>
+						<div><dt><?php esc_html_e( 'IBAN:', 'wp-booking-simple' ); ?></dt><dd><?php echo esc_html( $pay['iban'] ); ?></dd></div>
+						<div><dt><?php esc_html_e( 'Reference:', 'wp-booking-simple' ); ?></dt><dd><?php echo esc_html( $pay['reference'] ); ?></dd></div>
+					</dl>
 					<?php if ( '' !== $pay['paylink'] ) : ?>
 						<a class="wpbs-twint-btn" href="<?php echo esc_url( $pay['paylink'] ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Pay with TWINT', 'wp-booking-simple' ); ?></a>
 					<?php endif; ?>

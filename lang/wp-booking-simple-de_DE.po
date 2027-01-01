@@ -216,6 +216,9 @@ msgstr "Bank"
 msgid "Bank name (optional)"
 msgstr "Bankname (optional)"
 
+msgid "Bank:"
+msgstr "Bank:"
+
 msgid "Before you leave"
 msgstr "Vor der Abreise"
 
@@ -513,19 +516,19 @@ msgid "Day cell height"
 msgstr "Höhe der Tageszelle"
 
 msgid "Dear {guest_name},\n\nThank you for your booking! We are pleased to confirm your reservation.\n\n{booking_details}\n\n{payment_info}\n\nYou can manage or cancel your booking using the link below:\n\n{manage_link}\n\nWe look forward to welcoming you!\n\nBest regards,\n{site_name}"
-msgstr "Hallo {guest_name},\n\nvielen Dank für deine Buchung! Wir freuen uns, deine Reservierung zu bestätigen.\n\n{booking_details}\n\n{payment_info}\n\nDu kannst deine Buchung über den folgenden Link verwalten oder stornieren:\n\n{manage_link}\n\nWir freuen uns darauf, dich zu begrüßen!\n\nHerzliche Grüße,\n{site_name}"
+msgstr "Hallo {first_name},\n\nvielen Dank für deine Buchung! Wir freuen uns, deine Reservierung zu bestätigen.\n\n{booking_details}\n\n{payment_info}\n\nDu kannst deine Buchung über den folgenden Link verwalten oder stornieren:\n\n{manage_link}\n\nWir freuen uns darauf, dich zu begrüßen!\n\nHerzliche Grüße,\n{site_name}"
 
 msgid "Dear {guest_name},\n\nThis is a friendly reminder about the balance for your booking.\n\n{booking_details}\n\nAmount paid: {amount_paid}\nOutstanding balance: {amount_due}\n\nYou can review your booking using the link below:\n\n{manage_link}\n\nThank you,\n{site_name}"
-msgstr "Hallo {guest_name},\n\ndies ist eine freundliche Erinnerung an den offenen Betrag für deine Buchung.\n\n{booking_details}\n\nBezahlter Betrag: {amount_paid}\nOffener Betrag: {amount_due}\n\nDu kannst deine Buchung über den folgenden Link einsehen:\n\n{manage_link}\n\nVielen Dank,\n{site_name}"
+msgstr "Hallo {first_name},\n\ndies ist eine freundliche Erinnerung an den offenen Betrag für deine Buchung.\n\n{booking_details}\n\nBezahlter Betrag: {amount_paid}\nOffener Betrag: {amount_due}\n\nDu kannst deine Buchung über den folgenden Link einsehen:\n\n{manage_link}\n\nVielen Dank,\n{site_name}"
 
 msgid "Dear {guest_name},\n\nYour booking has been cancelled as requested.\n\nWe hope to welcome you in the future!\n\nBest regards,\n{site_name}"
-msgstr "Hallo {guest_name},\n\ndeine Buchung wurde wie gewünscht storniert.\n\nWir hoffen, dich in Zukunft begrüßen zu dürfen!\n\nHerzliche Grüße,\n{site_name}"
+msgstr "Hallo {first_name},\n\ndeine Buchung wurde wie gewünscht storniert.\n\nWir hoffen, dich in Zukunft begrüßen zu dürfen!\n\nHerzliche Grüße,\n{site_name}"
 
 msgid "Dear {guest_name},\n\nYour stay is almost over. On your booking page you can enter how many people stayed each night; the price is then worked out automatically.\n\n{manage_link}\n\n{payment_info}\n\nWe wish you a safe journey.\n\nBest regards,\n{site_name}"
-msgstr "Hallo {guest_name},\n\ndein Aufenthalt geht bald zu Ende. Auf deiner Buchungsseite kannst du eintragen, wie viele Personen pro Nacht übernachtet haben; der Preis wird dann automatisch berechnet.\n\n{manage_link}\n\n{payment_info}\n\nWir wünschen dir eine gute Heimreise.\n\nHerzliche Grüße,\n{site_name}"
+msgstr "Hallo {first_name},\n\ndein Aufenthalt geht bald zu Ende. Auf deiner Buchungsseite kannst du eintragen, wie viele Personen pro Nacht übernachtet haben; der Preis wird dann automatisch berechnet.\n\n{manage_link}\n\n{payment_info}\n\nWir wünschen dir eine gute Heimreise.\n\nHerzliche Grüße,\n{site_name}"
 
 msgid "Dear {guest_name},\n\nYour stay is coming up soon.\n\n{booking_details}\n\nPlease let us know about any changes or a cancellation as soon as possible.\n\n{manage_link}\n\nBest regards,\n{site_name}"
-msgstr "Hallo {guest_name},\n\ndein Aufenthalt steht kurz bevor.\n\n{booking_details}\n\nBitte teile uns Änderungen oder eine Stornierung so bald wie möglich mit.\n\n{manage_link}\n\nHerzliche Grüße,\n{site_name}"
+msgstr "Hallo {first_name},\n\ndein Aufenthalt steht kurz bevor.\n\n{booking_details}\n\nBitte teile uns Änderungen oder eine Stornierung so bald wie möglich mit.\n\n{manage_link}\n\nHerzliche Grüße,\n{site_name}"
 
 msgid "Default"
 msgstr "Vorgabe"
@@ -638,17 +641,26 @@ msgstr "Vorname"
 msgid "For Gmail: host smtp.gmail.com, port 587 (TLS), your full address as the username, and a Google \"App Password\" (not your normal password) as the password."
 msgstr "Für Gmail: Host smtp.gmail.com, Port 587 (TLS), deine vollständige Adresse als Benutzername und ein Google-„App-Passwort“ (nicht dein normales Passwort) als Passwort."
 
+msgid "For the calendar, form, booking page and standard emails. The rest of the site stays as it is."
+msgstr "Gilt für Kalender, Formular, Buchungsseite und Standard-E-Mails. Der Rest der Website bleibt unverändert."
+
 msgid "Form Settings"
 msgstr "Formulareinstellungen"
 
 msgid "Form background"
 msgstr "Hintergrund des Formulars"
 
+msgid "Form of address (German)"
+msgstr "Anrede"
+
 msgid "Form padding"
 msgstr "Innenabstand des Formulars"
 
 msgid "Form shadow"
 msgstr "Schatten des Formulars"
+
+msgid "Formal (Sie)"
+msgstr "Formell"
 
 msgid "Free"
 msgstr "Gratis"
@@ -743,6 +755,9 @@ msgstr "Import aus WP Booking System"
 msgid "Imported: a single day in WP Booking System, taken over as one night."
 msgstr "Importiert: im WP Booking System nur ein Tag, als eine Nacht übernommen."
 
+msgid "Informal (du)"
+msgstr "Informell (Du)"
+
 msgid "Insert German starter templates"
 msgstr "Deutsche Vorlagen einsetzen"
 
@@ -806,6 +821,9 @@ msgstr "Nachname"
 msgid "Leave this field empty"
 msgstr "Dieses Feld leer lassen"
 
+msgid "Like the site language"
+msgstr "Wie die Sprache der Website"
+
 msgid "List"
 msgstr "Liste"
 
@@ -817,9 +835,6 @@ msgstr "Listet Buchungen auf, optional gefiltert nach Status (pending, confirmed
 
 msgid "Manage Booking"
 msgstr "Buchung verwalten"
-
-msgid "Manage Your Booking"
-msgstr "Verwalte deine Buchung"
 
 msgid "Manage booking page"
 msgstr "Seite „Buchung verwalten“"
@@ -988,6 +1003,9 @@ msgstr "Jetzt bezahlen"
 
 msgid "Pay with TWINT"
 msgstr "Mit TWINT bezahlen"
+
+msgid "Payable to:"
+msgstr "Zugunsten von:"
 
 msgid "Payment"
 msgstr "Zahlung"

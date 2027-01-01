@@ -1181,6 +1181,7 @@ class WP_Booking_Simple_Admin {
 			$show_owner       = isset( $_POST['wpbsl_show_owner'] ) ? 1 : 0;
 			$owners           = isset( $_POST['wpbsl_owners'] ) ? sanitize_textarea_field( wp_unslash( $_POST['wpbsl_owners'] ) ) : '';
 			$show_visitors    = isset( $_POST['wpbsl_show_visitors'] ) ? 1 : 0;
+			$form_of_address  = WP_Booking_Simple_Abilities::sanitize_value( isset( $_POST['wpbsl_form_of_address'] ) ? sanitize_key( wp_unslash( $_POST['wpbsl_form_of_address'] ) ) : '', 'form_of_address' );
 			$color_scheme     = ( isset( $_POST['wpbsl_color_scheme'] ) && 'theme' === $_POST['wpbsl_color_scheme'] ) ? 'theme' : 'plugin';
 
 			// Children who take a bed by default (the groups have their own numbers).
@@ -1344,6 +1345,7 @@ class WP_Booking_Simple_Admin {
 				update_option( 'wpbsl_owners', $owners );
 				update_option( 'wpbsl_show_visitors', $show_visitors );
 				update_option( 'wpbsl_color_scheme', $color_scheme );
+				update_option( 'wpbsl_form_of_address', $form_of_address );
 				update_option( 'wpbsl_smtp_enabled', $smtp_enabled );
 				update_option( 'wpbsl_smtp_host', $smtp_host );
 				update_option( 'wpbsl_smtp_port', $smtp_port );
@@ -1674,6 +1676,18 @@ class WP_Booking_Simple_Admin {
 					</td>
 				</tr>
 				<tr>
+					<th scope="row"><label for="wpbsl_form_of_address"><?php esc_html_e( 'Form of address (German)', 'wp-booking-simple' ); ?></label></th>
+					<td>
+						<?php $wpbsl_address = get_option( 'wpbsl_form_of_address', '' ); ?>
+						<select id="wpbsl_form_of_address" name="wpbsl_form_of_address">
+							<option value="" <?php selected( '', $wpbsl_address ); ?>><?php esc_html_e( 'Like the site language', 'wp-booking-simple' ); ?></option>
+							<option value="du" <?php selected( 'du', $wpbsl_address ); ?>><?php esc_html_e( 'Informal (du)', 'wp-booking-simple' ); ?></option>
+							<option value="sie" <?php selected( 'sie', $wpbsl_address ); ?>><?php esc_html_e( 'Formal (Sie)', 'wp-booking-simple' ); ?></option>
+						</select>
+						<p class="description"><?php esc_html_e( 'For the calendar, form, booking page and standard emails. The rest of the site stays as it is.', 'wp-booking-simple' ); ?></p>
+					</td>
+				</tr>
+				<tr>
 					<th scope="row"><label for="wpbsl_color_scheme"><?php esc_html_e( 'Colors', 'wp-booking-simple' ); ?></label></th>
 					<td>
 						<select id="wpbsl_color_scheme" name="wpbsl_color_scheme">
@@ -1835,7 +1849,7 @@ Herzliche Grüsse
 				$de_starters = array(
 					'confirmation' => array(
 						'subject' => 'Buchungsbestätigung – {site_name}',
-						'body'    => "Hallo {guest_name}
+						'body'    => "Hallo {first_name}
 
 vielen Dank für deine Buchung – wir freuen uns sehr auf deinen Aufenthalt!
 
@@ -1852,7 +1866,7 @@ Herzliche Grüsse
 					),
 					'cancellation' => array(
 						'subject' => 'Buchung storniert – {site_name}',
-						'body'    => "Hallo {guest_name}
+						'body'    => "Hallo {first_name}
 
 deine Buchung wurde storniert. Falls dies ein Versehen war, melde dich bitte bei uns.
 
@@ -1861,7 +1875,7 @@ Herzliche Grüsse
 					),
 					'reminder'     => array(
 						'subject' => 'Zahlungserinnerung – {site_name}',
-						'body'    => "Hallo {guest_name}
+						'body'    => "Hallo {first_name}
 
 eine freundliche Erinnerung an den offenen Betrag für deine Buchung.
 

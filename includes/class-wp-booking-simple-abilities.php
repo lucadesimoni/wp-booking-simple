@@ -63,6 +63,7 @@ class WP_Booking_Simple_Abilities {
 			'wpbsl_show_visitors'            => 'bool',
 			'wpbsl_show_notes'               => 'bool',
 			'wpbsl_color_scheme'             => 'text',
+			'wpbsl_form_of_address'          => 'form_of_address',
 			'wpbsl_email_from'               => 'email',
 			'wpbsl_email_from_name'          => 'text',
 			'wpbsl_admin_notification_email' => 'email',
@@ -315,6 +316,8 @@ class WP_Booking_Simple_Abilities {
 		switch ( $type ) {
 			case 'int':
 				return absint( $value );
+			case 'form_of_address':
+				return in_array( $value, array( 'du', 'sie' ), true ) ? $value : '';
 			case 'child_groups':
 				return WP_Booking_Simple_Helpers::sanitize_child_groups( $value );
 			case 'float':

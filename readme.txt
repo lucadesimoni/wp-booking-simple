@@ -4,7 +4,7 @@ Tags: booking, calendar, reservation, booking-system
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 1.34.2
+Stable tag: 1.34.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -151,6 +151,15 @@ your site:
   configure under Settings > Email. The SMTP password is stored encrypted.
 
 == Changelog ==
+
+= 1.34.3 =
+* New - Form of address for German sites: informal (du) or formal (Sie) under Settings > Booking form, independent of the site language.
+* Improved - Booking page: one clear card with aligned details, and a quiet cancel button. The title can be changed or hidden (title="no").
+* Improved - Payment box: amount, account holder, bank, IBAN and reference are labelled and aligned.
+* Improved - With "Theme colors" every color of the guest pages comes from the theme, including status messages, badges, the cancel and the TWINT button.
+* Improved - Emails: payment details are aligned like the booking details; the informal German texts greet by first name.
+* Fixed - The QR code stays square on narrow phones, and is only shown when the account holder's postal code and town are set (banks require them).
+* Fixed - The Swiss QR code uses the structured address that banks require since November 2025.
 
 = 1.34.2 =
 * Improved - Booking calendar in the admin: on phones and tablets the month stands above the arrows and the view buttons, and everything lines up on every screen size.

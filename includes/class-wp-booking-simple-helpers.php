@@ -92,17 +92,20 @@ class WP_Booking_Simple_Helpers {
 			return function_exists( 'mb_substr' ) ? mb_substr( $value, 0, $max ) : substr( $value, 0, $max );
 		};
 
+		$street = self::split_street( $a['address'] );
+		$town   = self::split_town( $a['city'] );
+
 		$lines = array(
 			'SPC',                                   // QRType.
 			'0200',                                  // Version.
 			'1',                                     // Coding type.
 			self::normalize_iban( $a['iban'] ),      // Account (IBAN).
-			'K',                                     // Creditor address type: combined.
+			'S',                                     // Structured address; banks no longer accept combined ones ('K').
 			$clip( $a['name'], 70 ),                 // Creditor name.
-			$clip( $a['address'], 70 ),              // Address line 1.
-			$clip( $a['city'], 70 ),                 // Address line 2.
-			'',                                      // Postal code (empty for combined).
-			'',                                      // Town (empty for combined).
+			$clip( $street[0], 70 ),                 // Street.
+			$clip( $street[1], 16 ),                 // Building number.
+			$clip( $town[0], 16 ),                   // Postal code.
+			$clip( $town[1], 35 ),                   // Town.
 			strtoupper( substr( (string) $a['country'], 0, 2 ) ), // Country.
 			'', '', '', '', '', '', '',              // Ultimate creditor (unused).
 			number_format( (float) $a['amount'], 2, '.', '' ),    // Amount.
@@ -115,6 +118,30 @@ class WP_Booking_Simple_Helpers {
 		);
 
 		return implode( "\n", $lines );
+	}
+
+	/**
+	 * Split "Musterstrasse 1a" into street and building number.
+	 *
+	 * @param string $address Street line.
+	 * @return array Street, building number.
+	 */
+	public static function split_street( $address ) {
+		$address = trim( preg_replace( '/\s+/', ' ', (string) $address ) );
+
+		return preg_match( '/^(.*\D)\s(\d+\s?[a-zA-Z]?(?:[-\/.]\d+[a-zA-Z]?)?)$/u', $address, $m ) ? array( trim( $m[1] ), $m[2] ) : array( $address, '' );
+	}
+
+	/**
+	 * Split "8000 Zürich" (or "CH-8000 Zürich") into postal code and town.
+	 *
+	 * @param string $city Postal code and town.
+	 * @return array Postal code, town.
+	 */
+	public static function split_town( $city ) {
+		$city = trim( preg_replace( '/\s+/', ' ', (string) $city ) );
+
+		return preg_match( '/^(?:[A-Z]{1,2}-)?(\d{4,5})\s+(.+)$/u', $city, $m ) ? array( $m[1], $m[2] ) : array( '', $city );
 	}
 
 	/**
@@ -1332,6 +1359,35 @@ class WP_Booking_Simple_Helpers {
 	}
 
 	/**
+	 * Translation file for the chosen form of address (du or Sie), whatever
+	 * German variant the site itself runs in. Other languages are untouched.
+	 *
+	 * @param string $mofile Path of the .mo file WordPress is about to load.
+	 * @param string $domain Text domain.
+	 * @return string
+	 */
+	public static function address_mofile( $mofile, $domain ) {
+		if ( 'wp-booking-simple' !== $domain || ! preg_match( '/-(de_[A-Z]{2})(_formal|_informal)?\.mo$/', (string) $mofile, $m ) ) {
+			return $mofile;
+		}
+
+		$address = (string) get_option( 'wpbsl_form_of_address', '' );
+		if ( ! in_array( $address, array( 'du', 'sie' ), true ) ) {
+			return $mofile;
+		}
+
+		// Switzerland has its own spelling (no "ß"); Austria shares the German texts.
+		if ( 'de_CH' === $m[1] ) {
+			$locale = 'du' === $address ? 'de_CH_informal' : 'de_CH';
+		} else {
+			$locale = 'du' === $address ? 'de_DE' : 'de_DE_formal';
+		}
+		$file = WP_BOOKING_SIMPLE_PLUGIN_DIR . 'lang/wp-booking-simple-' . $locale . '.mo';
+
+		return is_readable( $file ) ? $file : $mofile;
+	}
+
+	/**
 	 * Whether German texts should address the reader informally (du).
 	 *
 	 * Follows WordPress' own locales: de_DE and de_CH_informal are informal,
@@ -1340,7 +1396,13 @@ class WP_Booking_Simple_Helpers {
 	 * @return bool
 	 */
 	public static function is_informal_german() {
-		$informal = in_array( determine_locale(), array( 'de_DE', 'de_CH_informal', 'de_AT_informal' ), true );
+		$locale   = determine_locale();
+		$informal = in_array( $locale, array( 'de_DE', 'de_CH_informal', 'de_AT_informal' ), true );
+		$address  = (string) get_option( 'wpbsl_form_of_address', '' );
+
+		if ( '' !== $address && 0 === strpos( $locale, 'de' ) ) {
+			$informal = 'du' === $address;
+		}
 
 		return (bool) apply_filters( 'wp_booking_simple_informal_german', $informal );
 	}

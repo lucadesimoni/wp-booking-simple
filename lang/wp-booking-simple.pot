@@ -216,6 +216,9 @@ msgstr ""
 msgid "Bank name (optional)"
 msgstr ""
 
+msgid "Bank:"
+msgstr ""
+
 msgid "Before you leave"
 msgstr ""
 
@@ -638,16 +641,25 @@ msgstr ""
 msgid "For Gmail: host smtp.gmail.com, port 587 (TLS), your full address as the username, and a Google \"App Password\" (not your normal password) as the password."
 msgstr ""
 
+msgid "For the calendar, form, booking page and standard emails. The rest of the site stays as it is."
+msgstr ""
+
 msgid "Form Settings"
 msgstr ""
 
 msgid "Form background"
 msgstr ""
 
+msgid "Form of address (German)"
+msgstr ""
+
 msgid "Form padding"
 msgstr ""
 
 msgid "Form shadow"
+msgstr ""
+
+msgid "Formal (Sie)"
 msgstr ""
 
 msgid "Free"
@@ -743,6 +755,9 @@ msgstr ""
 msgid "Imported: a single day in WP Booking System, taken over as one night."
 msgstr ""
 
+msgid "Informal (du)"
+msgstr ""
+
 msgid "Insert German starter templates"
 msgstr ""
 
@@ -806,6 +821,9 @@ msgstr ""
 msgid "Leave this field empty"
 msgstr ""
 
+msgid "Like the site language"
+msgstr ""
+
 msgid "List"
 msgstr ""
 
@@ -816,9 +834,6 @@ msgid "Lists bookings, optionally filtered by status (pending, confirmed, cancel
 msgstr ""
 
 msgid "Manage Booking"
-msgstr ""
-
-msgid "Manage Your Booking"
 msgstr ""
 
 msgid "Manage booking page"
@@ -987,6 +1002,9 @@ msgid "Pay now"
 msgstr ""
 
 msgid "Pay with TWINT"
+msgstr ""
+
+msgid "Payable to:"
 msgstr ""
 
 msgid "Payment"

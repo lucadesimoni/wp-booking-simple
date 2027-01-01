@@ -216,6 +216,9 @@ msgstr "Bank"
 msgid "Bank name (optional)"
 msgstr "Bankname (optional)"
 
+msgid "Bank:"
+msgstr "Bank:"
+
 msgid "Before you leave"
 msgstr "Vor der Abreise"
 
@@ -638,17 +641,26 @@ msgstr "Vorname"
 msgid "For Gmail: host smtp.gmail.com, port 587 (TLS), your full address as the username, and a Google \"App Password\" (not your normal password) as the password."
 msgstr "Für Gmail: Host smtp.gmail.com, Port 587 (TLS), Ihre vollständige Adresse als Benutzername und ein Google-„App-Passwort“ (nicht Ihr normales Passwort) als Passwort."
 
+msgid "For the calendar, form, booking page and standard emails. The rest of the site stays as it is."
+msgstr "Gilt für Kalender, Formular, Buchungsseite und Standard-E-Mails. Der Rest der Website bleibt unverändert."
+
 msgid "Form Settings"
 msgstr "Formulareinstellungen"
 
 msgid "Form background"
 msgstr "Hintergrund des Formulars"
 
+msgid "Form of address (German)"
+msgstr "Anrede"
+
 msgid "Form padding"
 msgstr "Innenabstand des Formulars"
 
 msgid "Form shadow"
 msgstr "Schatten des Formulars"
+
+msgid "Formal (Sie)"
+msgstr "Formell"
 
 msgid "Free"
 msgstr "Gratis"
@@ -743,6 +755,9 @@ msgstr "Import aus WP Booking System"
 msgid "Imported: a single day in WP Booking System, taken over as one night."
 msgstr "Importiert: im WP Booking System nur ein Tag, als eine Nacht übernommen."
 
+msgid "Informal (du)"
+msgstr "Informell (Du)"
+
 msgid "Insert German starter templates"
 msgstr "Deutsche Vorlagen einsetzen"
 
@@ -806,6 +821,9 @@ msgstr "Nachname"
 msgid "Leave this field empty"
 msgstr "Dieses Feld leer lassen"
 
+msgid "Like the site language"
+msgstr "Wie die Sprache der Website"
+
 msgid "List"
 msgstr "Liste"
 
@@ -817,9 +835,6 @@ msgstr "Listet Buchungen auf, optional gefiltert nach Status (pending, confirmed
 
 msgid "Manage Booking"
 msgstr "Buchung verwalten"
-
-msgid "Manage Your Booking"
-msgstr "Verwalten Sie Ihre Buchung"
 
 msgid "Manage booking page"
 msgstr "Seite „Buchung verwalten“"
@@ -988,6 +1003,9 @@ msgstr "Jetzt bezahlen"
 
 msgid "Pay with TWINT"
 msgstr "Mit TWINT bezahlen"
+
+msgid "Payable to:"
+msgstr "Zugunsten von:"
 
 msgid "Payment"
 msgstr "Zahlung"

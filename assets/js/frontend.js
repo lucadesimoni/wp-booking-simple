@@ -270,8 +270,8 @@
 		ctx.fillStyle = '#000000';
 		ctx.fillRect(bx, bx, sq, sq);
 		ctx.fillStyle = '#ffffff';
-		const arm = Math.round(sq * 0.16);
-		const armLen = Math.round(sq * 0.56);
+		const arm = Math.round(sq * 0.19);
+		const armLen = Math.round(sq * 0.62);
 		ctx.fillRect(Math.round(center - arm / 2), Math.round(center - armLen / 2), arm, armLen);
 		ctx.fillRect(Math.round(center - armLen / 2), Math.round(center - arm / 2), armLen, arm);
 
@@ -294,25 +294,23 @@
 	 */
 	function buildPaymentPanel(p) {
 		const i18n = (wpbsFrontend && wpbsFrontend.i18n) || {};
-		const infoLi = function (label, value) {
-			const li = $('<li></li>');
-			if (label) { li.append($('<strong></strong>').text(label)); li.append(document.createTextNode(' ')); }
-			li.append(document.createTextNode(value));
-			return li;
+		const row = function (label, value) {
+			return $('<div></div>').append($('<dt></dt>').text(label), $('<dd></dd>').text(value));
 		};
 
 		const wrap = $('<div class="wpbs-qr-pay"></div>');
 		wrap.append($('<h3></h3>').text(i18n.payTitle));
-		wrap.append($('<p></p>').text(i18n.payIntro));
-		wrap.append($('<div class="wpbs-qr"></div>'));
+		if (p.qr_payload) {
+			wrap.append($('<p></p>').text(i18n.payIntro));
+			wrap.append($('<div class="wpbs-qr"></div>'));
+		}
 
-		const ul = $('<ul class="wpbs-qr-info"></ul>');
-		ul.append(infoLi(i18n.labelAmount, p.amount));
-		if (p.name) { ul.append(infoLi('', p.name)); }
-		if (p.bank) { ul.append(infoLi('', p.bank)); }
-		ul.append(infoLi(i18n.labelIban, p.iban));
-		ul.append(infoLi(i18n.labelReference, p.reference));
-		wrap.append(ul);
+		const info = $('<dl class="wpbs-qr-info"></dl>');
+		info.append(row(i18n.labelAmount, p.amount));
+		if (p.name) { info.append(row(i18n.labelName, p.name)); }
+		if (p.bank) { info.append(row(i18n.labelBank, p.bank)); }
+		info.append(row(i18n.labelIban, p.iban), row(i18n.labelReference, p.reference));
+		wrap.append(info);
 
 		if (p.paylink) {
 			wrap.append(
@@ -708,7 +706,7 @@
 
 		// Offer payment right at checkout when configured (QR + bank details + TWINT).
 		let payPanel = null;
-		if (payment && payment.qr_payload) {
+		if (payment && payment.iban) {
 			payPanel = buildPaymentPanel(payment);
 			panel.append(payPanel);
 		}

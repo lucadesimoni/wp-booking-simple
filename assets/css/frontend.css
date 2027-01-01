@@ -256,7 +256,6 @@
 }
 
 .wpbs-booking-form-wrapper .wpbs-submit-button,
-.wpbs-booking-confirmation .wpbs-book-another,
 .wpbs-nights-form .wpbs-nights-save {
 	background: var(--wpbs-button-bg);
 	color: var(--wpbs-button-color);
@@ -269,7 +268,6 @@
 }
 
 .wpbs-booking-form-wrapper .wpbs-submit-button:hover,
-.wpbs-booking-confirmation .wpbs-book-another:hover,
 .wpbs-nights-form .wpbs-nights-save:hover {
 	background: var(--wpbs-button-bg-hover);
 	color: var(--wpbs-button-color);
@@ -290,20 +288,30 @@
 	cursor: not-allowed;
 }
 
+.wpbs-booking-confirmation .wpbs-book-another,
 .wpbs-booking-manage-wrapper .wpbs-cancel-booking {
-	background: var(--wpbs-bad-fg);
-	color: #ffffff;
+	/* Second-rank actions: outlined, so the main button stands out. */
+	padding: 10px 22px;
+	background: transparent;
+	border: 1px solid color-mix(in srgb, var(--wpbs-primary) 45%, transparent);
+	color: var(--wpbs-primary);
+	font-size: 0.95em;
+	letter-spacing: 0;
+	text-transform: none;
 }
 
-.wpbs-booking-manage-wrapper .wpbs-cancel-booking:hover { background: #8f2324; }
+.wpbs-booking-confirmation .wpbs-book-another:hover,
+.wpbs-booking-confirmation .wpbs-book-another:focus,
+.wpbs-booking-manage-wrapper .wpbs-cancel-booking:hover,
+.wpbs-booking-manage-wrapper .wpbs-cancel-booking:focus { background: color-mix(in srgb, var(--wpbs-primary) 8%, transparent); color: var(--wpbs-primary); }
 
 .wpbs-twint-btn {
 	margin-top: 14px;
-	background: #000000;
-	color: #ffffff !important;
+	background: var(--wpbs-button-bg);
+	color: var(--wpbs-button-color) !important;
 }
 
-.wpbs-twint-btn:hover { background: #222222; }
+.wpbs-twint-btn:hover { background: var(--wpbs-button-bg-hover); }
 
 /* Messages and the post-submit confirmation share the status colours. */
 .wpbs-form-messages {
@@ -340,7 +348,7 @@
 	height: 56px;
 	margin: 0 auto 14px;
 	border-radius: 50%;
-	background: var(--wpbs-ok-fg);
+	background: var(--wpbs-confirm-icon, var(--wpbs-ok-fg));
 	color: #ffffff;
 	font-size: 30px;
 	font-weight: 700;
@@ -379,33 +387,37 @@
 .wpbs-manage-banner-pending { background: var(--wpbs-warn-bg); color: var(--wpbs-warn-fg); }
 .wpbs-manage-banner-cancelled { background: var(--wpbs-bad-bg); color: var(--wpbs-bad-fg); }
 
-.wpbs-booking-details {
-	margin-bottom: var(--wpbs-gap);
-	padding: 18px 20px;
-	background: var(--wpbs-surface-alt);
-	border-radius: var(--wpbs-radius-sm);
-}
-
-.wpbs-booking-details p {
-	margin: 0;
-	padding: 9px 0;
-	border-bottom: 1px solid var(--wpbs-border);
-	font-size: 1em;
+/* Label left, value right of it: long values wrap in their own column. */
+.wpbs-booking-details,
+.wpbs-qr-info {
+	margin: 0 0 var(--wpbs-gap);
+	padding: 0;
 	line-height: 1.5;
-	color: var(--wpbs-muted);
 }
 
-.wpbs-booking-details p:last-child { border-bottom: 0; }
-
-.wpbs-booking-details strong {
-	display: inline-block;
-	min-width: 110px;
-	color: var(--wpbs-text);
-	font-weight: 600;
+.wpbs-booking-details > div,
+.wpbs-qr-info > div {
+	display: grid;
+	grid-template-columns: minmax(118px, 30%) 1fr;
+	gap: 4px 16px;
+	padding: 12px 0;
+	border-bottom: 1px solid var(--wpbs-border);
 }
 
-.wpbs-nights { color: var(--wpbs-muted); font-weight: 400; }
-.wpbs-outstanding { margin-left: 6px; color: var(--wpbs-warn-fg); font-size: 0.9em; }
+.wpbs-booking-details > div:last-child,
+.wpbs-qr-info > div:last-child { border-bottom: 0; }
+
+.wpbs-booking-details dt,
+.wpbs-qr-info dt { margin: 0; color: var(--wpbs-muted); font-weight: 400; }
+
+.wpbs-booking-details dd,
+.wpbs-qr-info dd { margin: 0; color: var(--wpbs-text); font-weight: 500; overflow-wrap: anywhere; }
+
+/* Status text and icon: the tick carries the brand colour. */
+.wpbs-manage-icon { margin-right: 4px; color: var(--wpbs-primary); }
+
+.wpbs-nights { white-space: nowrap; color: var(--wpbs-muted); font-weight: 400; }
+.wpbs-outstanding { margin-right: 6px; display: inline-block; white-space: nowrap; color: var(--wpbs-warn-fg); font-size: 0.9em; }
 
 .wpbs-status,
 .wpbs-pay {
@@ -455,22 +467,21 @@
 .wpbs-qr canvas {
 	display: block;
 	width: 240px;
-	height: 240px;
 	max-width: 100%;
+	height: auto; /* stays square on narrow phones, or it cannot be scanned */
 }
 
-.wpbs-qr-info {
-	max-width: 360px;
-	margin: 16px auto 0;
-	padding: 0;
-	list-style: none;
-	text-align: left;
-	font-size: 0.95em;
-	overflow-wrap: anywhere;
+.wpbs-qr-pay .wpbs-qr-info { max-width: 420px; margin: 16px auto 0; text-align: left; font-size: 0.95em; }
+.wpbs-qr-pay .wpbs-qr-info > div { padding: 8px 0; }
+@media (max-width: 480px) {
+	.wpbs-qr-pay { padding: 20px 14px; }
+	.wpbs-booking-confirmation { padding: 24px 12px; }
+	.wpbs-booking-confirmation .wpbs-qr-pay { padding-left: 0; padding-right: 0; }
+	.wpbs-booking-form-wrapper .wpbs-form-row-pair input[type] { padding-left: 10px !important; padding-right: 10px !important; }
+	.wpbs-booking-form-wrapper .wpbs-form-row-pair input::placeholder { font-size: 0.92em; letter-spacing: -0.01em; }
+	.wpbs-qr-pay .wpbs-qr-info > div { grid-template-columns: 1fr; gap: 0; }
 }
-
-.wpbs-qr-info li { padding: 6px 0; border-bottom: 1px solid var(--wpbs-border); }
-.wpbs-qr-info li:last-child { border-bottom: 0; }
+.wpbs-manage-empty { margin: 0; text-align: center; }
 
 /* =========================================================================
    Availability calendar (FullCalendar adds `.fc` onto `.wpbs-calendar-shortcode`,

@@ -631,7 +631,7 @@ class WP_Booking_Simple_Email {
 	private function button_html( $url, $label ) {
 		$color = $this->brand_color();
 
-		return '<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:20px 0 4px;"><tr><td align="center" bgcolor="' . esc_attr( $color ) . '" style="background-color:' . esc_attr( $color ) . ';border-radius:6px;"><a href="' . esc_url( $url ) . '" style="display:inline-block;padding:13px 28px;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:6px;">' . esc_html( $label ) . '</a></td></tr></table>';
+		return '<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:20px 0;"><tr><td align="center" bgcolor="' . esc_attr( $color ) . '" style="background-color:' . esc_attr( $color ) . ';border-radius:6px;"><a href="' . esc_url( $url ) . '" style="display:inline-block;padding:13px 28px;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:6px;">' . esc_html( $label ) . '</a></td></tr></table>';
 	}
 
 	/**
@@ -719,7 +719,11 @@ class WP_Booking_Simple_Email {
 			)
 		);
 
-		$payload = WP_Booking_Simple_Helpers::build_swiss_qr_payload(
+		// Banks refuse a QR bill without name, postal code and town: then only
+		// the bank details are shown.
+		$town    = WP_Booking_Simple_Helpers::split_town( get_option( 'wpbsl_qr_creditor_city', '' ) );
+		$can_qr  = '' !== trim( (string) get_option( 'wpbsl_qr_creditor_name', '' ) ) && '' !== $town[0] && '' !== $town[1];
+		$payload = ! $can_qr ? '' : WP_Booking_Simple_Helpers::build_swiss_qr_payload(
 			array(
 				'iban'     => $iban,
 				'name'     => get_option( 'wpbsl_qr_creditor_name', '' ),
@@ -760,19 +764,23 @@ class WP_Booking_Simple_Email {
 		?>
 		<div class="payment-info" style="background-color:#f7f5f2; color:#222222; padding:16px 18px; margin:18px 0; border-left:4px solid <?php echo esc_attr( $this->brand_color() ); ?>; border-radius:4px; font-family:Arial,Helvetica,sans-serif; font-size:14px; line-height:1.6;">
 			<h3 style="color:<?php echo esc_attr( $this->brand_color() ); ?>; margin:0 0 8px; font-size:13px; letter-spacing:1px; text-transform:uppercase;"><?php esc_html_e( 'Payment Details', 'wp-booking-simple' ); ?></h3>
-			<p style="margin:8px 0;">
-				<?php if ( '' !== $ctx['name'] ) : ?><?php echo esc_html( $ctx['name'] ); ?><br /><?php endif; ?>
-				<?php if ( '' !== $ctx['bank'] ) : ?><?php echo esc_html( $ctx['bank'] ); ?><br /><?php endif; ?>
-				<strong><?php esc_html_e( 'IBAN:', 'wp-booking-simple' ); ?></strong> <?php echo esc_html( $ctx['iban'] ); ?>
-			</p>
-			<p style="margin:8px 0;">
-				<strong><?php esc_html_e( 'Amount:', 'wp-booking-simple' ); ?></strong> <?php echo esc_html( $ctx['amount'] ); ?><br />
-				<strong><?php esc_html_e( 'Reference:', 'wp-booking-simple' ); ?></strong> <?php echo esc_html( $ctx['reference'] ); ?>
-			</p>
+			<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+				<?php
+				// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- detail_row() escapes.
+				echo $this->detail_row( __( 'Amount:', 'wp-booking-simple' ), $ctx['amount'] );
+				echo '' !== $ctx['name'] ? $this->detail_row( __( 'Payable to:', 'wp-booking-simple' ), $ctx['name'] ) : '';
+				echo '' !== $ctx['bank'] ? $this->detail_row( __( 'Bank:', 'wp-booking-simple' ), $ctx['bank'] ) : '';
+				echo $this->detail_row( __( 'IBAN:', 'wp-booking-simple' ), $ctx['iban'] );
+				echo $this->detail_row( __( 'Reference:', 'wp-booking-simple' ), $ctx['reference'] );
+				// phpcs:enable
+				?>
+			</table>
 			<?php if ( '' !== $ctx['paylink'] ) : ?>
 				<p style="margin:10px 0 0;"><?php esc_html_e( 'Or pay by TWINT:', 'wp-booking-simple' ); ?> <a href="<?php echo esc_url( $ctx['paylink'] ); ?>" style="color:<?php echo esc_attr( $this->brand_color() ); ?>; font-weight:bold;"><?php esc_html_e( 'Pay with TWINT', 'wp-booking-simple' ); ?></a></p>
 			<?php endif; ?>
-			<p style="margin:10px 0 0; font-size:13px; color:#666666;"><?php esc_html_e( 'You can also scan the Swiss QR code on your booking page.', 'wp-booking-simple' ); ?></p>
+			<?php if ( '' !== $ctx['qr_payload'] ) : ?>
+				<p style="margin:10px 0 0; font-size:13px; color:#666666;"><?php esc_html_e( 'You can also scan the Swiss QR code on your booking page.', 'wp-booking-simple' ); ?></p>
+			<?php endif; ?>
 		</div>
 		<?php
 		return ob_get_clean();
