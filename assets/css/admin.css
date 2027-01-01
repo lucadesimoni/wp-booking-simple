@@ -20,6 +20,16 @@
 	--wpbs-a-warn-fg: #9a5b00;
 	--wpbs-a-bad-bg: #fce8e6;
 	--wpbs-a-bad-fg: #b32d2e;
+	/* Calendar: soft pastel fills with dark text. */
+	--wpbs-a-cal-ok: #cfe8d4;
+	--wpbs-a-cal-ok-line: #a3d3ab;
+	--wpbs-a-cal-ok-fg: #1f4d2b;
+	--wpbs-a-cal-warn: #fbe6c2;
+	--wpbs-a-cal-warn-line: #f0c987;
+	--wpbs-a-cal-warn-fg: #6b4300;
+	--wpbs-a-cal-bad: #f6d5d5;
+	--wpbs-a-cal-bad-line: #e6adad;
+	--wpbs-a-cal-bad-fg: #7a2626;
 	--wpbs-a-neutral-bg: #eef0f2;
 	--wpbs-a-neutral-fg: #555d66;
 }
@@ -106,9 +116,9 @@
 	border-radius: 50%;
 }
 
-.wpbs-dot-pending { background: #ff9800; }
-.wpbs-dot-confirmed { background: #4caf50; }
-.wpbs-dot-cancelled { background: #f44336; }
+.wpbs-dot-pending { background: var(--wpbs-a-cal-warn-line); }
+.wpbs-dot-confirmed { background: var(--wpbs-a-cal-ok-line); }
+.wpbs-dot-cancelled { background: var(--wpbs-a-cal-bad-line); }
 
 #wpbs-calendar {
 	max-width: 1100px;
@@ -142,6 +152,9 @@
 
 #wpbs-calendar .fc-button:focus { box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--wpbs-a-accent); }
 #wpbs-calendar .fc-event { padding: 2px 6px; border-radius: 4px; cursor: pointer; }
+#wpbs-calendar .wpbs-event-pending { --fc-event-bg-color: var(--wpbs-a-cal-warn); --fc-event-border-color: var(--wpbs-a-cal-warn-line); --fc-event-text-color: var(--wpbs-a-cal-warn-fg); }
+#wpbs-calendar .wpbs-event-confirmed { --fc-event-bg-color: var(--wpbs-a-cal-ok); --fc-event-border-color: var(--wpbs-a-cal-ok-line); --fc-event-text-color: var(--wpbs-a-cal-ok-fg); }
+#wpbs-calendar .wpbs-event-cancelled { --fc-event-bg-color: var(--wpbs-a-cal-bad); --fc-event-border-color: var(--wpbs-a-cal-bad-line); --fc-event-text-color: var(--wpbs-a-cal-bad-fg); }
 #wpbs-calendar .fc-day-today { background: color-mix(in srgb, var(--wpbs-a-accent) 6%, transparent) !important; }
 
 /* =========================================================================
@@ -280,6 +293,10 @@
 .wpbs-notes-field textarea { width: 100%; max-width: 100%; margin-top: 4px; font-weight: 400; box-sizing: border-box; }
 
 .wpbs-notes-field { margin-top: 14px; }
+.wpbs-owner-field { color: #1d2327; font-size: 12px; font-weight: 600; }
+.wpbs-owner-choices { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; }
+.wpbs-edit-grid .wpbs-owner-choices label { flex-direction: row; align-items: center; gap: 6px; font-size: 13px; font-weight: 400; }
+.wpbs-edit-grid .wpbs-owner-choices input { width: 1rem; margin: 0; }
 .wpbs-price-row { display: flex; gap: 8px; }
 .wpbs-price-row input { flex: 1; }
 

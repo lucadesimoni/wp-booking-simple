@@ -423,7 +423,7 @@ class WP_Booking_Simple_Ajax {
 				'title'         => $name . ' (' . $guests . ')',
 				'start'         => $booking->check_in,
 				'end'           => gmdate( 'Y-m-d', strtotime( $booking->check_out . ' +1 day' ) ),
-				'color'         => $this->get_status_color( $booking->status ),
+				'classNames'    => array( 'wpbs-event-' . sanitize_html_class( $booking->status ) ),
 				'extendedProps' => array(
 					'status'  => WP_Booking_Simple_Helpers::status_labels()[ $booking->status ] ?? $booking->status,
 					'guestsLabel' => WP_Booking_Simple_Helpers::guests_label( $booking ),
@@ -531,7 +531,12 @@ class WP_Booking_Simple_Ajax {
 		$payment_status = isset( $post['payment_status'] ) ? sanitize_text_field( $post['payment_status'] ) : 'unpaid';
 		$payment_method = isset( $post['payment_method'] ) ? sanitize_text_field( $post['payment_method'] ) : '';
 		$owner          = isset( $post['owner'] ) ? $post['owner'] : '';
-		$allowed_owners = WP_Booking_Simple_Helpers::parse_owners( get_option( 'wpbsl_owners', '' ) );
+		// Names already on the booking stay possible after they left the settings.
+		$allowed_owners = array_merge(
+			WP_Booking_Simple_Helpers::parse_owners( get_option( 'wpbsl_owners', '' ) ),
+			WP_Booking_Simple_Helpers::parse_owners( isset( $booking->owner ) ? $booking->owner : '' )
+		);
+		$allowed_owners = array_values( array_unique( $allowed_owners ) );
 
 		$adults   = isset( $post['adults'] ) ? max( 1, absint( $post['adults'] ) ) : (int) $booking->adults;
 		$children = WP_Booking_Simple_Helpers::read_children( $post );
@@ -1052,21 +1057,4 @@ class WP_Booking_Simple_Ajax {
 
 		wp_send_json_success( $events );
 	}
-
-	/**
-	 * Get status color for calendar.
-	 *
-	 * @param string $status Booking status.
-	 * @return string
-	 */
-	private function get_status_color( $status ) {
-		$colors = array(
-			'pending'  => '#ff9800',
-			'confirmed' => '#4caf50',
-			'cancelled' => '#f44336',
-		);
-
-		return isset( $colors[ $status ] ) ? $colors[ $status ] : '#757575';
-	}
 }
-

@@ -590,6 +590,9 @@ msgstr ""
 msgid "Encryption"
 msgstr ""
 
+msgid "Enter the owner names in the settings"
+msgstr ""
+
 msgid "Export CSV"
 msgstr ""
 

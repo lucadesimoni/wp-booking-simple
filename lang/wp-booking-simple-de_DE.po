@@ -590,6 +590,9 @@ msgstr "QR-Zahlungen aktivieren"
 msgid "Encryption"
 msgstr "Verschlüsselung"
 
+msgid "Enter the owner names in the settings"
+msgstr "Eigentümernamen in den Einstellungen erfassen"
+
 msgid "Export CSV"
 msgstr "CSV exportieren"
 

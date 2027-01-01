@@ -477,8 +477,8 @@ class WP_Booking_Simple_Admin {
 
 		$cards = array(
 			array( __( 'Upcoming stays', 'wp-booking-simple' ), $upcoming, '#2271b1' ),
-			array( __( 'Pending', 'wp-booking-simple' ), $counts['pending'], '#ff9800' ),
-			array( __( 'Confirmed', 'wp-booking-simple' ), $counts['confirmed'], '#4caf50' ),
+			array( __( 'Pending', 'wp-booking-simple' ), $counts['pending'], '#f0c987' ),
+			array( __( 'Confirmed', 'wp-booking-simple' ), $counts['confirmed'], '#a3d3ab' ),
 			array( __( 'Total bookings', 'wp-booking-simple' ), count( $bookings ), '#757575' ),
 		);
 		?>
@@ -834,14 +834,13 @@ class WP_Booking_Simple_Admin {
 							<?php foreach ( WP_Booking_Simple_Helpers::child_groups() as $group_key => $group ) : ?>
 							<label><?php echo esc_html( $group['label'] ); ?><input type="number" min="0" name="children[<?php echo esc_attr( $group_key ); ?>]" class="wpbs-f-children" data-group="<?php echo esc_attr( $group_key ); ?>" /></label>
 							<?php endforeach; ?>
-							<label><?php esc_html_e( 'Owner', 'wp-booking-simple' ); ?>
-								<input type="text" name="owner" id="wpbs-f-owner" list="wpbs-owner-list" autocomplete="off" />
-								<datalist id="wpbs-owner-list">
-									<?php foreach ( $owners as $o ) : ?>
-										<option value="<?php echo esc_attr( $o ); ?>"></option>
-									<?php endforeach; ?>
-								</datalist>
-							</label>
+							<div class="wpbs-owner-field" role="group" aria-labelledby="wpbs-owner-label">
+								<span id="wpbs-owner-label"><?php esc_html_e( 'Owner', 'wp-booking-simple' ); ?></span>
+								<div id="wpbs-owner-choices" class="wpbs-owner-choices" data-owners="<?php echo esc_attr( wp_json_encode( $owners ) ); ?>"></div>
+								<?php if ( ! $owners ) : ?>
+									<small><a href="<?php echo esc_url( admin_url( 'admin.php?page=wp-booking-simple-settings#form' ) ); ?>"><?php esc_html_e( 'Enter the owner names in the settings', 'wp-booking-simple' ); ?></a></small>
+								<?php endif; ?>
+							</div>
 							<label><?php esc_html_e( 'Visitors welcome', 'wp-booking-simple' ); ?>
 								<select name="visitors_welcome" id="wpbs-f-visitors_welcome">
 									<option value="0"><?php esc_html_e( 'No', 'wp-booking-simple' ); ?></option>
@@ -956,8 +955,8 @@ class WP_Booking_Simple_Admin {
 			array( __( 'Guests', 'wp-booking-simple' ), $t['guests'], '#00a32a' ),
 			array( __( 'Guest nights', 'wp-booking-simple' ), $t['guest_nights'], '#007a7a' ),
 			array( __( 'Revenue', 'wp-booking-simple' ), $money( $t['revenue'] ), '#8B0000' ),
-			array( __( 'Collected', 'wp-booking-simple' ), $money( $t['collected'] ), '#4caf50' ),
-			array( __( 'Outstanding', 'wp-booking-simple' ), $money( $t['outstanding'] ), '#ff9800' ),
+			array( __( 'Collected', 'wp-booking-simple' ), $money( $t['collected'] ), '#a3d3ab' ),
+			array( __( 'Outstanding', 'wp-booking-simple' ), $money( $t['outstanding'] ), '#f0c987' ),
 		);
 		?>
 		<div class="wrap wpbs-admin-wrap">

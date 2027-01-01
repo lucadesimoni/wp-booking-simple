@@ -5,6 +5,7 @@
  * New - Bookings list rebuilt: tabs (upcoming, past, open balance, pending, confirmed, cancelled), search, year and owner filters, sortable columns, pages, bulk actions, and cards on phones.
  * New - Add a booking yourself: "Add booking" on the list and the calendar, or drag over free days in the calendar. The confirmation email is optional.
  * New - The WP Booking System import is also available as an ability (preview first, then confirm). Single-day bookings are taken over as one night with a note instead of being skipped.
+ * Improved - Calmer calendars: soft pastel red and green for booked and free days and for booking statuses. Owners are picked from the list in the settings when editing a booking.
  * Improved - The CSV export holds exactly what the list shows, has translated headings and opens correctly in Excel.
  * Fixed - The calendar page in the admin stopped with an error since 1.31.0.
  * Fixed - Bookings without an email address (e.g. imported ones) can be edited; statuses appear in the site language; stays imported as paid carry the paid amount.

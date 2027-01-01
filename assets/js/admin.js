@@ -319,6 +319,20 @@
 		return out;
 	}
 
+	// One checkbox per owner from the settings, plus names only this booking has.
+	function buildOwners(value) {
+		const $box = $('#wpbs-owner-choices').empty();
+		const chosen = String(value || '').split(',').map(function(n) { return n.trim(); }).filter(Boolean);
+		const names = ($box.data('owners') || []).slice();
+		chosen.forEach(function(n) { if (names.indexOf(n) === -1) { names.push(n); } });
+		names.forEach(function(name) {
+			$box.append($('<label></label>').append(
+				$('<input type="checkbox" name="owner[]">').val(name).prop('checked', chosen.indexOf(name) !== -1),
+				document.createTextNode(name)
+			));
+		});
+	}
+
 	function setMode(isNew) {
 		$('.wpbs-only-new').toggle(isNew);
 		$('.wpbs-only-edit').toggle(!isNew);
@@ -340,9 +354,10 @@
 		setMode(false);
 		$('#wpbs-modal-id').text('#' + b.id);
 		['id','first_name','last_name','email','phone','check_in','check_out','adults',
-		 'owner','total_price','status','payment_status','payment_method','amount_paid','notes'].forEach(function(f) {
+		 'total_price','status','payment_status','payment_method','amount_paid','notes'].forEach(function(f) {
 			setVal(f, b[f]);
 		});
+		buildOwners(b.owner);
 		setVal('visitors_welcome', (b.visitors_welcome == 1) ? '1' : '0');
 
 		const booked = splitKids(b.kids, parseMap(b.child_groups));

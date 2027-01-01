@@ -33,6 +33,7 @@ DOMAIN = "wp-booking-simple"
 from informal import INFORMAL  # noqa: E402
 
 NEW_TRANSLATIONS = {
+    "Enter the owner names in the settings": "Eigentümernamen in den Einstellungen erfassen",
     "Imported: a single day in WP Booking System, taken over as one night.": "Importiert: im WP Booking System nur ein Tag, als eine Nacht übernommen.",
     "%1$s on %2$s": "%1$s am %2$s",
     "%d booking": ("%d Buchung", "%d Buchungen"),
