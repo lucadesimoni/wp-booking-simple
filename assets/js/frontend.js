@@ -400,6 +400,8 @@
 			calendarEl.querySelectorAll('.fc-daygrid-day').forEach(function(cell) {
 				const d = cell.getAttribute('data-date');
 				cell.classList.toggle('wpbs-selected-range', !!(ci && co && d > ci && d < co));
+				cell.classList.toggle('wpbs-selected-in', !!(ci && d === ci));
+				cell.classList.toggle('wpbs-selected-out', !!(co && d === co));
 				cell.classList.toggle('wpbs-selected-edge', !!(d === ci || (co && d === co)));
 			});
 		};
