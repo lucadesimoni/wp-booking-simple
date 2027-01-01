@@ -363,11 +363,17 @@
 		const today = toYmd(now);
 		const first = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (parseInt((wpbsFrontend.config || {}).minAdvanceDays, 10) || 0));
 
-		if (day < today) { return [i18n.tipPast]; }
-		if (halves.am && halves.pm) { return [i18n.tipBooked]; }
-		if (halves.pm) { return [i18n.tipDeparture]; }
-		if (day < toYmd(first)) { return [i18n.tipSoon]; }
-		return halves.am ? [i18n.tipArrival] : [i18n.tipAvailable, true];
+		// Who is staying, if the site shows that; on a change-over day both.
+		const who = (wpbsFrontend.stays || []).filter(function(s) {
+			return s[2] && s[0] <= day && day <= s[1];
+		}).sort(function(a, b) { return a[0] < b[0] ? -1 : 1; }).map(function(s) { return s[2]; });
+		const withWho = function(text) { return [who.concat(text).join('\n\n')]; };
+
+		if (day < today) { return who.length ? withWho([]) : [i18n.tipPast]; }
+		if (halves.am && halves.pm) { return who.length ? withWho([]) : [i18n.tipBooked]; }
+		if (halves.pm) { return withWho(i18n.tipDeparture); }
+		if (day < toYmd(first)) { return withWho(i18n.tipSoon); }
+		return halves.am ? withWho(i18n.tipArrival) : [i18n.tipAvailable, true];
 	}
 
 	function setTip(el, tip) {
@@ -400,7 +406,7 @@
 			const above = day.top - box.offsetHeight - 6;
 			box.style.left = Math.max(8, Math.min(left, document.documentElement.clientWidth - box.offsetWidth - 8)) + 'px';
 			box.style.top = (above > 8 ? above : day.bottom + 6) + 'px';
-			if (touch) { timer = setTimeout(hide, 3000); }
+			if (touch) { timer = setTimeout(hide, 5000); }
 		};
 
 		document.addEventListener('pointerover', function(e) { if (e.pointerType === 'mouse') { show(e, false); } });

@@ -835,8 +835,9 @@
 .wpbs-tip {
 	position: fixed;
 	z-index: 100001;
-	max-width: 240px;
-	padding: 6px 10px;
+	max-width: 260px;
+	padding: 8px 12px;
+	white-space: pre-line;
 	background: var(--wpbs-text);
 	color: var(--wpbs-surface);
 	border-radius: var(--wpbs-radius-sm);

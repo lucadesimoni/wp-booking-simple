@@ -1620,6 +1620,7 @@ class WP_Booking_Simple_Admin {
 			$show_owner       = isset( $_POST['wpbsl_show_owner'] ) ? 1 : 0;
 			$owners           = isset( $_POST['wpbsl_owners'] ) ? sanitize_textarea_field( wp_unslash( $_POST['wpbsl_owners'] ) ) : '';
 			$show_visitors    = isset( $_POST['wpbsl_show_visitors'] ) ? 1 : 0;
+			$tooltip          = isset( $_POST['wpbsl_tooltip'] ) ? sanitize_textarea_field( wp_unslash( $_POST['wpbsl_tooltip'] ) ) : '';
 			$form_of_address  = WP_Booking_Simple_Abilities::sanitize_value( isset( $_POST['wpbsl_form_of_address'] ) ? sanitize_key( wp_unslash( $_POST['wpbsl_form_of_address'] ) ) : '', 'form_of_address' );
 			$color_scheme     = ( isset( $_POST['wpbsl_color_scheme'] ) && 'theme' === $_POST['wpbsl_color_scheme'] ) ? 'theme' : 'plugin';
 
@@ -1790,6 +1791,7 @@ class WP_Booking_Simple_Admin {
 				update_option( 'wpbsl_show_visitors', $show_visitors );
 				update_option( 'wpbsl_color_scheme', $color_scheme );
 				update_option( 'wpbsl_form_of_address', $form_of_address );
+				update_option( 'wpbsl_tooltip', $tooltip );
 				update_option( 'wpbsl_smtp_enabled', $smtp_enabled );
 				update_option( 'wpbsl_smtp_host', $smtp_host );
 				update_option( 'wpbsl_smtp_port', $smtp_port );
@@ -2144,6 +2146,18 @@ class WP_Booking_Simple_Admin {
 							<?php esc_html_e( 'Show a "Visitors welcome?" yes/no field on the booking form.', 'wp-booking-simple' ); ?>
 						</label>
 						<p class="description"><?php esc_html_e( 'Available in emails as {visitors_welcome}.', 'wp-booking-simple' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="wpbsl_tooltip"><?php esc_html_e( 'Calendar tooltip for booked days', 'wp-booking-simple' ); ?></label></th>
+					<td>
+						<textarea id="wpbsl_tooltip" name="wpbsl_tooltip" rows="3" class="large-text code" placeholder="{first_name} ({owner})&#10;{check_in} – {check_out}, {nights}"><?php echo esc_textarea( get_option( 'wpbsl_tooltip', '' ) ); ?></textarea>
+						<p class="description">
+							<?php esc_html_e( 'Shown when a visitor points at or taps a booked day. Everyone who can open the calendar page sees it. Leave empty to show only "Already booked".', 'wp-booking-simple' ); ?><br />
+							<?php foreach ( array_keys( WP_Booking_Simple_Helpers::tooltip_vars() ) as $wpbsl_var ) : ?>
+								<code><?php echo esc_html( $wpbsl_var ); ?></code>
+							<?php endforeach; ?>
+						</p>
 					</td>
 				</tr>
 				<tr>

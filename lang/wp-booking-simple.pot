@@ -422,6 +422,9 @@ msgstr ""
 msgid "Calendar Sync"
 msgstr ""
 
+msgid "Calendar tooltip for booked days"
+msgstr ""
+
 msgid "Cancel"
 msgstr ""
 
@@ -1470,6 +1473,9 @@ msgid "Shown as the location of the calendar file (.ics) attached to booking ema
 msgstr ""
 
 msgid "Shown in the payment details on the confirmation email and at checkout."
+msgstr ""
+
+msgid "Shown when a visitor points at or taps a booked day. Everyone who can open the calendar page sees it. Leave empty to show only \"Already booked\"."
 msgstr ""
 
 msgid "Statistics"

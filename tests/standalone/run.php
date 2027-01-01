@@ -1113,6 +1113,9 @@ check( ! WP_Booking_Simple_Frontend::is_off( 'Notes' ), 'a real title stays' );
 echo "\nHalf days\n";
 $front_js = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/frontend.js' );
 check( false !== strpos( $front_js, 'disable: [function(date) { return bookedHalves(date).am; }]' ), 'the next arrival day can be chosen as departure' );
+$tip_stay = (object) array( 'first_name' => 'Nora', 'last_name' => 'Keller', 'owner' => '', 'email' => 'nora@example.test', 'check_in' => '2027-01-08', 'check_out' => '2027-01-10', 'adults' => 2, 'kids' => 0, 'visitors_welcome' => 0 );
+check_equals( "Nora\n2 nights", WP_Booking_Simple_Helpers::tooltip_text( "{first_name} ({owner})\n{owner}\n{nights}", $tip_stay ), 'the tooltip leaves out empty values' );
+check_equals( '{guest_email}', WP_Booking_Simple_Helpers::tooltip_text( '{guest_email}', $tip_stay ), 'the public tooltip never fills in contact details' );
 check( false !== strpos( $front_js, "e.pointerType !== 'mouse'" ) && false === strpos( $front_js, "setAttribute('title', tip)" ), 'day hints also work by tap' );
 check( false === strpos( $front_js, 'toISOString' ), "today is the visitor's date, not UTC" );
 
