@@ -126,6 +126,7 @@ class WP_Booking_Simple_Frontend {
 					'tipBooked'     => __( 'Already booked', 'wp-booking-simple' ),
 					'tipArrival'    => __( 'Free from the afternoon: arrival possible', 'wp-booking-simple' ),
 					'tipDeparture'  => __( 'Free until the morning: only departure possible', 'wp-booking-simple' ),
+					'tipSoon'       => __( 'Too short notice to book online: please contact us', 'wp-booking-simple' ),
 					'tipPast'       => __( 'This date has already passed', 'wp-booking-simple' ),
 					'selectDates'   => __( 'Please select check-in and check-out dates', 'wp-booking-simple' ),
 					'invalidDates'  => __( 'Check-out date must be after check-in date', 'wp-booking-simple' ),

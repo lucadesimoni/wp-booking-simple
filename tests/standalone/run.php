@@ -1113,6 +1113,7 @@ check( ! WP_Booking_Simple_Frontend::is_off( 'Notes' ), 'a real title stays' );
 echo "\nHalf days\n";
 $front_js = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/frontend.js' );
 check( false !== strpos( $front_js, 'disable: [function(date) { return bookedHalves(date).am; }]' ), 'the next arrival day can be chosen as departure' );
+check( false !== strpos( $front_js, "e.pointerType !== 'mouse'" ) && false === strpos( $front_js, "setAttribute('title', tip)" ), 'day hints also work by tap' );
 check( false === strpos( $front_js, 'toISOString' ), "today is the visitor's date, not UTC" );
 
 /* --------------------------------------------------------------------------

@@ -1645,6 +1645,9 @@ msgstr ""
 msgid "Too many requests. Please try again in an hour or contact us directly."
 msgstr ""
 
+msgid "Too short notice to book online: please contact us"
+msgstr ""
+
 msgid "Total"
 msgstr ""
 

@@ -33,6 +33,7 @@ DOMAIN = "wp-booking-simple"
 from informal import INFORMAL  # noqa: E402
 
 NEW_TRANSLATIONS = {
+    'Too short notice to book online: please contact us': 'Zu kurzfristig für die Online-Buchung: Bitte kontaktieren Sie uns',
     'New bookings': 'Neue Buchungen',
     'No new bookings': 'Keine neuen Buchungen',
     'Request': 'Anfrage',
