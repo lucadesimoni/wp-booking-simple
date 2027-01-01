@@ -4,7 +4,7 @@ Tags: booking, calendar, reservation, booking-system
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 1.33.0
+Stable tag: 1.34.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,11 +19,12 @@ WP Booking Simple is a clean and modern booking solution for WordPress. It provi
 * Per-booking payment tracking (status, method: Bank/TWINT/Cash, amount paid) with a full booking editor
 * TWINT / Swiss QR-bill payments: guests pay the outstanding balance by scanning a QR code — free, no merchant account (just your IBAN)
 * Change history: every later edit to a booking is recorded with who changed what, and when
-* CSV export of all bookings and payments (respects the dashboard's date range)
+* Bookings list with tabs, search, filters, sorting and bulk actions; add bookings yourself
+* CSV export of bookings and payments (exactly what the list shows, or the dashboard's date range), ready for Excel
 * Date-range filter on the dashboard, and a payment-reminder email with an outstanding-balance merge tag
 * Frontend booking form with date selection
 * No external CDN — date picker and calendar libraries are bundled with the plugin
-* Price calculation based on number of adults and kids
+* Price calculation based on number of adults and kids, with optional age groups for kids (own price, free of charge, with or without a bed)
 * Email notifications for booking confirmations and cancellations
 * Built-in SMTP delivery (e.g. Gmail / Google Workspace) with a test-email button for reliable sending
 * Customizable email templates (subject and body) with merge tags
@@ -121,7 +122,7 @@ Open WP Booking Simple > Dashboard for insights across all non-cancelled booking
 
 = Can I export my bookings, or send a payment reminder? =
 
-Yes. The All Bookings and Dashboard screens have an "Export CSV" button that downloads every booking with its payment details (amount paid, outstanding balance, status and method); on the Dashboard the export respects the active date range. To chase an unpaid balance, open a booking via "View / Edit" and click "Send payment reminder" — it emails the guest using the Payment Reminder template (editable under Settings > Email Templates), which supports an {amount_due} merge tag for the outstanding balance.
+Yes. The All Bookings and Dashboard screens have an "Export CSV" button that downloads the bookings with their payment details (amount paid, outstanding balance, status and method). On the bookings list the file holds exactly what the tab, search and filters show; on the Dashboard the export respects the active date range. To chase an unpaid balance, open a booking via "View / Edit" and click "Send payment reminder" — it emails the guest using the Payment Reminder template (editable under Settings > Email Templates), which supports an {amount_due} merge tag for the outstanding balance.
 
 = Can it replace WP Booking System? =
 
@@ -150,6 +151,15 @@ your site:
   configure under Settings > Email. The SMTP password is stored encrypted.
 
 == Changelog ==
+
+= 1.34.0 =
+* New - Age groups for kids: set up as many as you need (up to eight) under Settings > General, each with its own name, price per night (0 = free), default number and whether it needs a bed. The booking form, guests per night, admin editor, emails, dashboard and export follow. Without groups everything stays as it was.
+* New - Bookings list rebuilt: tabs (upcoming, past, open balance, pending, confirmed, cancelled), search, year and owner filters, sortable columns, pages, bulk actions, and cards on phones.
+* New - Add a booking yourself: "Add booking" on the list and the calendar, or drag over free days in the calendar. The confirmation email is optional.
+* New - The WP Booking System import is also available as an ability (preview first, then confirm). Single-day bookings are taken over as one night with a note instead of being skipped.
+* Improved - The CSV export holds exactly what the list shows, has translated headings and opens correctly in Excel.
+* Fixed - The calendar page in the admin stopped with an error since 1.31.0.
+* Fixed - Bookings without an email address (e.g. imported ones) can be edited; statuses appear in the site language; stays imported as paid carry the paid amount.
 
 = 1.33.0 =
 * New - Guests per night: from the arrival day the guest can enter on their booking page how many adults and children actually stayed each night; the price is recalculated from these numbers and you get an email with the change.

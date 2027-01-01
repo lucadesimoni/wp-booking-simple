@@ -80,13 +80,7 @@ class WP_Booking_Simple_Ajax {
 		$check_in  = isset( $_POST['check_in'] ) ? sanitize_text_field( wp_unslash( $_POST['check_in'] ) ) : '';
 		$check_out = isset( $_POST['check_out'] ) ? sanitize_text_field( wp_unslash( $_POST['check_out'] ) ) : '';
 		$adults    = isset( $_POST['adults'] ) ? absint( $_POST['adults'] ) : 1;
-		$kids      = isset( $_POST['kids'] ) ? absint( $_POST['kids'] ) : 0;
-
-		// Mirror submit_booking(): with the kids field switched off there are no
-		// kids to charge for, so the quoted price matches what is booked.
-		if ( ! WP_Booking_Simple_Helpers::shows_field( 'kids' ) ) {
-			$kids = 0;
-		}
+		$party     = $this->requested_party( $adults );
 
 		if ( empty( $check_in ) || empty( $check_out ) ) {
 			wp_send_json_error( array( 'message' => __( 'Please select both dates.', 'wp-booking-simple' ) ) );
@@ -100,7 +94,7 @@ class WP_Booking_Simple_Ajax {
 		// Validate capacity.
 		$max_capacity = absint( get_option( 'wpbsl_chalet_capacity', 10 ) );
 
-		if ( WP_Booking_Simple_Helpers::exceeds_capacity( $adults, $kids, $max_capacity ) ) {
+		if ( WP_Booking_Simple_Helpers::beds_needed( $adults, $party['children'] ) > $max_capacity ) {
 			wp_send_json_error(
 				array(
 					'message' => sprintf(
@@ -118,7 +112,7 @@ class WP_Booking_Simple_Ajax {
 			wp_send_json_error( array( 'message' => $rule_error ) );
 		}
 
-		$price = $this->calculate_booking_price( $check_in, $check_out, $adults, $kids );
+		$price    = WP_Booking_Simple_Helpers::current_price( array_merge( $party['fields'], array( 'check_in' => $check_in, 'check_out' => $check_out ) ) );
 		$currency = get_option( 'wpbsl_currency', 'CHF' );
 
 		wp_send_json_success(
@@ -158,7 +152,6 @@ class WP_Booking_Simple_Ajax {
 			'check_in'   => isset( $_POST['check_in'] ) ? sanitize_text_field( wp_unslash( $_POST['check_in'] ) ) : '',
 			'check_out'  => isset( $_POST['check_out'] ) ? sanitize_text_field( wp_unslash( $_POST['check_out'] ) ) : '',
 			'adults'     => isset( $_POST['adults'] ) ? absint( $_POST['adults'] ) : 1,
-			'kids'       => isset( $_POST['kids'] ) ? absint( $_POST['kids'] ) : 0,
 			'notes'      => isset( $_POST['notes'] ) ? sanitize_textarea_field( wp_unslash( $_POST['notes'] ) ) : '',
 		);
 
@@ -183,9 +176,8 @@ class WP_Booking_Simple_Ajax {
 			}
 		}
 
-		if ( ! $fields['kids'] ) {
-			$data['kids'] = 0;
-		}
+		$party = $this->requested_party( $data['adults'] );
+		$data  = array_merge( $data, $party['fields'] );
 
 		if ( ! $fields['visitors'] ) {
 			$data['visitors_welcome'] = 0;
@@ -222,7 +214,7 @@ class WP_Booking_Simple_Ajax {
 		// Validate capacity.
 		$max_capacity = absint( get_option( 'wpbsl_chalet_capacity', 10 ) );
 
-		if ( WP_Booking_Simple_Helpers::exceeds_capacity( $data['adults'], $data['kids'], $max_capacity ) ) {
+		if ( WP_Booking_Simple_Helpers::beds_needed( $data['adults'], $party['children'] ) > $max_capacity ) {
 			wp_send_json_error(
 				array(
 					'message' => sprintf(
@@ -247,7 +239,7 @@ class WP_Booking_Simple_Ajax {
 		}
 
 		// Calculate price.
-		$data['total_price'] = $this->calculate_booking_price( $data['check_in'], $data['check_out'], $data['adults'], $data['kids'] );
+		$data['total_price'] = WP_Booking_Simple_Helpers::current_price( $data );
 
 		// Auto-confirm new bookings when enabled.
 		$data['status'] = (int) get_option( 'wpbsl_auto_confirm', 0 ) ? 'confirmed' : 'pending';
@@ -368,7 +360,7 @@ class WP_Booking_Simple_Ajax {
 		if ( ! WP_Booking_Simple_Helpers::shows_field( 'kids' ) && 0 === (int) $booking->kids ) {
 			foreach ( $raw as $night => $row ) {
 				if ( is_array( $row ) ) {
-					$raw[ $night ]['kids'] = 0;
+					$raw[ $night ] = array( 'adults' => isset( $row['adults'] ) ? $row['adults'] : '', 'kids' => 0 );
 				}
 			}
 		}
@@ -381,7 +373,7 @@ class WP_Booking_Simple_Ajax {
 			wp_send_json_error( array( 'message' => $error ) );
 		}
 
-		$fields['total_price'] = WP_Booking_Simple_Helpers::price_from_nights( $probe, floatval( get_option( 'wpbsl_price_adult', 50 ) ), floatval( get_option( 'wpbsl_price_kid', 25 ) ) );
+		$fields['total_price'] = WP_Booking_Simple_Helpers::current_price( $probe );
 
 		$changes = WP_Booking_Simple_Helpers::compute_changes( $booking, $fields );
 
@@ -433,7 +425,8 @@ class WP_Booking_Simple_Ajax {
 				'end'           => gmdate( 'Y-m-d', strtotime( $booking->check_out . ' +1 day' ) ),
 				'color'         => $this->get_status_color( $booking->status ),
 				'extendedProps' => array(
-					'status'  => ucfirst( $booking->status ),
+					'status'  => WP_Booking_Simple_Helpers::status_labels()[ $booking->status ] ?? $booking->status,
+					'guestsLabel' => WP_Booking_Simple_Helpers::guests_label( $booking ),
 					'guests'  => $guests,
 					'owner'   => isset( $booking->owner ) ? $booking->owner : '',
 					'checkIn' => $booking->check_in,
@@ -487,7 +480,27 @@ class WP_Booking_Simple_Ajax {
 		}
 
 		$id      = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
+		$is_new  = ! $id && ! empty( $_POST['create'] );
 		$booking = $id ? wp_booking_simple()->database->get_booking( $id ) : null;
+
+		if ( $is_new ) {
+			$booking = (object) array(
+				'first_name'     => '',
+				'last_name'      => '',
+				'email'          => '',
+				'phone'          => '',
+				'check_in'       => '',
+				'check_out'      => '',
+				'adults'         => 1,
+				'kids'           => 0,
+				'child_groups'   => '',
+				'nightly_guests' => '',
+				'total_price'    => 0,
+				'status'         => 'confirmed',
+				'amount_paid'    => 0,
+				'notes'          => '',
+			);
+		}
 
 		if ( ! $booking ) {
 			wp_send_json_error( array( 'message' => __( 'Booking not found.', 'wp-booking-simple' ) ) );
@@ -507,8 +520,10 @@ class WP_Booking_Simple_Ajax {
 			wp_send_json_error( array( 'message' => __( 'Those dates overlap another booking.', 'wp-booking-simple' ) ) );
 		}
 
-		$email = isset( $post['email'] ) ? sanitize_email( $post['email'] ) : $booking->email;
-		if ( ! is_email( $email ) ) {
+		// Bookings taken by phone or imported ones may have no email address.
+		$typed_email = isset( $post['email'] ) ? trim( sanitize_text_field( $post['email'] ) ) : (string) $booking->email;
+		$email       = sanitize_email( $typed_email );
+		if ( '' !== $typed_email && ! is_email( $email ) ) {
 			wp_send_json_error( array( 'message' => __( 'Please enter a valid email address.', 'wp-booking-simple' ) ) );
 		}
 
@@ -518,6 +533,12 @@ class WP_Booking_Simple_Ajax {
 		$owner          = isset( $post['owner'] ) ? $post['owner'] : '';
 		$allowed_owners = WP_Booking_Simple_Helpers::parse_owners( get_option( 'wpbsl_owners', '' ) );
 
+		$adults   = isset( $post['adults'] ) ? max( 1, absint( $post['adults'] ) ) : (int) $booking->adults;
+		$children = WP_Booking_Simple_Helpers::read_children( $post );
+		if ( null === $children ) {
+			$children = WP_Booking_Simple_Helpers::split_kids( $booking->kids, isset( $booking->child_groups ) ? (string) $booking->child_groups : '' );
+		}
+
 		$new = array(
 			'first_name'       => isset( $post['first_name'] ) ? sanitize_text_field( $post['first_name'] ) : $booking->first_name,
 			'last_name'        => isset( $post['last_name'] ) ? sanitize_text_field( $post['last_name'] ) : $booking->last_name,
@@ -525,8 +546,9 @@ class WP_Booking_Simple_Ajax {
 			'phone'            => isset( $post['phone'] ) ? sanitize_text_field( $post['phone'] ) : $booking->phone,
 			'check_in'         => $check_in,
 			'check_out'        => $check_out,
-			'adults'           => isset( $post['adults'] ) ? max( 1, absint( $post['adults'] ) ) : (int) $booking->adults,
-			'kids'             => isset( $post['kids'] ) ? absint( $post['kids'] ) : (int) $booking->kids,
+			'adults'           => $adults,
+			'kids'             => array_sum( $children ),
+			'child_groups'     => WP_Booking_Simple_Helpers::encode_children( $children ),
 			'owner'            => WP_Booking_Simple_Helpers::clean_owners( $owner, $allowed_owners ),
 			'visitors_welcome' => ( isset( $post['visitors_welcome'] ) && '1' === (string) $post['visitors_welcome'] ) ? 1 : 0,
 			'total_price'      => isset( $post['total_price'] ) ? max( 0, floatval( $post['total_price'] ) ) : (float) $booking->total_price,
@@ -547,6 +569,14 @@ class WP_Booking_Simple_Ajax {
 			wp_send_json_error( array( 'message' => $rule_error ) );
 		}
 
+		if ( '' === trim( $new['first_name'] . $new['last_name'] ) ) {
+			wp_send_json_error( array( 'message' => __( 'Please enter a name.', 'wp-booking-simple' ) ) );
+		}
+
+		if ( $is_new ) {
+			$this->create_from_admin( $new, ! empty( $post['notify_guest'] ) );
+		}
+
 		$changes = WP_Booking_Simple_Helpers::compute_changes( $booking, $new );
 
 		wp_booking_simple()->database->update_booking( $id, $new );
@@ -556,7 +586,7 @@ class WP_Booking_Simple_Ajax {
 		}
 
 		// Email the guest if an admin edit cancelled the booking.
-		if ( 'cancelled' === $new['status'] && 'cancelled' !== $booking->status ) {
+		if ( 'cancelled' === $new['status'] && 'cancelled' !== $booking->status && '' !== $email ) {
 			wp_booking_simple()->email->send_booking_cancellation( wp_booking_simple()->database->get_booking( $id ) );
 		}
 
@@ -565,6 +595,36 @@ class WP_Booking_Simple_Ajax {
 				'message' => empty( $changes ) ? __( 'No changes to save.', 'wp-booking-simple' ) : __( 'Booking updated.', 'wp-booking-simple' ),
 				'booking' => wp_booking_simple()->database->get_booking( $id ),
 				'history' => $this->format_history( wp_booking_simple()->database->get_history( $id ) ),
+			)
+		);
+	}
+
+	/**
+	 * Save a booking entered by an administrator and end the request.
+	 *
+	 * @param array $data   Checked booking fields.
+	 * @param bool  $notify Email the confirmation to the guest.
+	 */
+	private function create_from_admin( $data, $notify ) {
+		$database = wp_booking_simple()->database;
+		$id       = $database->insert_booking( $data );
+
+		if ( ! $id ) {
+			wp_send_json_error( array( 'message' => __( 'Failed to create booking. Please try again.', 'wp-booking-simple' ) ) );
+		}
+
+		$database->insert_history( $id, array( 'status' => array( 'from' => '', 'to' => $data['status'] ) ), $this->current_actor() );
+
+		$booking = $database->get_booking( $id );
+		if ( $notify && is_email( $booking->email ) ) {
+			wp_booking_simple()->email->send_booking_confirmation( $booking );
+		}
+
+		wp_send_json_success(
+			array(
+				'message' => __( 'Booking created.', 'wp-booking-simple' ),
+				'booking' => $booking,
+				'history' => $this->format_history( $database->get_history( $id ) ),
 			)
 		);
 	}
@@ -706,7 +766,8 @@ class WP_Booking_Simple_Ajax {
 
 		switch ( $field ) {
 			case 'status':
-				return ucfirst( (string) $value );
+				$map = WP_Booking_Simple_Helpers::status_labels();
+				return isset( $map[ $value ] ) ? $map[ $value ] : (string) $value;
 			case 'payment_status':
 				$map = WP_Booking_Simple_Helpers::payment_statuses();
 				return isset( $map[ $value ] ) ? $map[ $value ] : (string) $value;
@@ -725,10 +786,23 @@ class WP_Booking_Simple_Ajax {
 				}
 				$parts = array();
 				foreach ( $map as $night => $row ) {
-					$parts[] = gmdate( _x( 'j.n.', 'short date in the per-night guest summary', 'wp-booking-simple' ), strtotime( $night ) ) . ' ' . (int) $row[0] . '+' . (int) $row[1];
+					$who     = array(
+						'adults'       => (int) $row[0],
+						'kids'         => (int) $row[1],
+						'child_groups' => isset( $row[2] ) ? wp_json_encode( $row[2] ) : '',
+					);
+					$parts[] = gmdate( _x( 'j.n.', 'short date in the per-night guest summary', 'wp-booking-simple' ), strtotime( $night ) ) . ' ' . WP_Booking_Simple_Helpers::guests_label( $who );
 				}
-				return implode( ', ', $parts );
-						case 'check_in':
+				return implode( ' · ', $parts );
+			case 'child_groups':
+				$map    = json_decode( (string) $value, true );
+				$groups = WP_Booking_Simple_Helpers::configured_child_groups();
+				$parts  = array();
+				foreach ( is_array( $map ) ? $map : array() as $key => $n ) {
+					$parts[] = (int) $n . ' × ' . ( isset( $groups[ $key ] ) ? $groups[ $key ]['label'] : $key );
+				}
+				return $parts ? implode( ', ', $parts ) : '—';
+			case 'check_in':
 			case 'check_out':
 				return $value ? date_i18n( get_option( 'date_format' ), strtotime( $value ) ) : '—';
 			default:
@@ -812,22 +886,26 @@ class WP_Booking_Simple_Ajax {
 	}
 
 	/**
-	 * Calculate booking price using the configured nightly rates.
+	 * The adults and children sent with the booking form. With the kids field
+	 * switched off there are no kids, so the quoted price matches the booking.
 	 *
-	 * @param string $check_in Check-in date.
-	 * @param string $check_out Check-out date.
-	 * @param int    $adults Number of adults.
-	 * @param int    $kids Number of kids.
-	 * @return float
+	 * @param int $adults Adults.
+	 * @return array array( 'children' => group key => number, 'fields' => adults, kids, child_groups ).
 	 */
-	private function calculate_booking_price( $check_in, $check_out, $adults, $kids ) {
-		return WP_Booking_Simple_Helpers::calculate_price(
-			$check_in,
-			$check_out,
-			$adults,
-			$kids,
-			floatval( get_option( 'wpbsl_price_adult', 50 ) ),
-			floatval( get_option( 'wpbsl_price_kid', 25 ) )
+	private function requested_party( $adults ) {
+		$children = array();
+		if ( WP_Booking_Simple_Helpers::shows_field( 'kids' ) ) {
+			$children = WP_Booking_Simple_Helpers::read_children( wp_unslash( $_POST ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce checked by the caller; reduced to whole numbers.
+			$children = null === $children ? array() : $children;
+		}
+
+		return array(
+			'children' => $children,
+			'fields'   => array(
+				'adults'       => $adults,
+				'kids'         => array_sum( $children ),
+				'child_groups' => WP_Booking_Simple_Helpers::encode_children( $children ),
+			),
 		);
 	}
 
@@ -869,7 +947,7 @@ class WP_Booking_Simple_Ajax {
 		}
 
 		// Notify the guest when their booking is cancelled by an admin.
-		if ( 'cancelled' === $status && 'cancelled' !== $booking->status ) {
+		if ( 'cancelled' === $status && 'cancelled' !== $booking->status && is_email( $booking->email ) ) {
 			wp_booking_simple()->email->send_booking_cancellation( $booking );
 		}
 
@@ -877,6 +955,7 @@ class WP_Booking_Simple_Ajax {
 			array(
 				'message' => __( 'Booking status updated.', 'wp-booking-simple' ),
 				'status'  => $status,
+				'label'   => WP_Booking_Simple_Helpers::status_labels()[ $status ],
 			)
 		);
 	}

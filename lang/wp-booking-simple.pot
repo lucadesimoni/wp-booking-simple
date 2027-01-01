@@ -23,6 +23,9 @@ msgstr ""
 msgid "%1$s - Booking #%2$d"
 msgstr ""
 
+msgid "%1$s on %2$s"
+msgstr ""
+
 msgid "%1$s updated the guests per night - %2$s"
 msgstr ""
 
@@ -30,6 +33,14 @@ msgid "%d adult"
 msgid_plural "%d adults"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "%d booking"
+msgid_plural "%d bookings"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%d bookings changed."
+msgstr ""
 
 msgid "%d kid"
 msgid_plural "%d kids"
@@ -44,7 +55,13 @@ msgstr[1] ""
 msgid "%s entered how many people actually stayed each night."
 msgstr ""
 
+msgid "%s open"
+msgstr ""
+
 msgid "%s outstanding"
+msgstr ""
+
+msgid "%s per night"
 msgstr ""
 
 msgid "A confirmation email with a link to manage your booking is on its way. If you don't see it shortly, please check your spam folder."
@@ -70,7 +87,13 @@ msgstr ""
 msgid "Actions"
 msgstr ""
 
+msgid "Add age group"
+msgstr ""
+
 msgid "Add block"
+msgstr ""
+
+msgid "Add booking"
 msgstr ""
 
 msgid "Add from media library"
@@ -103,7 +126,19 @@ msgstr ""
 msgid "Adults: %d"
 msgstr ""
 
+msgid "Age groups for kids"
+msgstr ""
+
+msgid "All"
+msgstr ""
+
 msgid "All Bookings"
+msgstr ""
+
+msgid "All owners"
+msgstr ""
+
+msgid "All years"
 msgstr ""
 
 msgid "Already booked"
@@ -259,6 +294,9 @@ msgstr ""
 msgid "Booking confirmation and notification emails are sent automatically through WordPress. By default WordPress uses your server's mail, which is often unreliable. Enable SMTP below to send through a real mailbox such as Gmail / Google Workspace for dependable delivery."
 msgstr ""
 
+msgid "Booking created."
+msgstr ""
+
 msgid "Booking deleted successfully."
 msgstr ""
 
@@ -304,6 +342,9 @@ msgid "Bookings welcoming visitors: %d"
 msgstr ""
 
 msgid "Bookings, settings and email templates of WP Booking Simple."
+msgstr ""
+
+msgid "Bulk actions"
 msgstr ""
 
 msgid "Button"
@@ -372,7 +413,7 @@ msgstr ""
 msgid "Change history"
 msgstr ""
 
-msgid "Changes a booking: status (pending, confirmed, cancelled), owner, notes, payment_status, payment_method, amount_paid, and nightly_guests (people who actually stayed each night: {\"YYYY-MM-DD\": {\"adults\": n, \"kids\": n}}; the price is recalculated from the current rates, and the global rules apply: at least one adult and at most the capacity per night). Cancelling emails the guest and the change is recorded in the booking history."
+msgid "Changes a booking: status (pending, confirmed, cancelled), owner, notes, payment_status, payment_method, amount_paid, and nightly_guests (people who actually stayed each night: {\"YYYY-MM-DD\": {\"adults\": n, \"kids\": n}} or, with age groups, {\"adults\": n, \"children\": {\"group key\": n}}}; the price is recalculated from the current rates, and the global rules apply: at least one adult and at most the capacity per night). Cancelling emails the guest and the change is recorded in the booking history."
 msgstr ""
 
 msgid "Changes one or more settings or email templates. Pass only the options to change, keyed by option name (see get-settings). Unknown options are rejected."
@@ -435,6 +476,9 @@ msgstr ""
 msgid "Copies the bookings of WP Booking System into this plugin. The old data is not changed or deleted, nothing is emailed, and you can run it again safely: bookings already imported are skipped. Use \"Preview\" first and make a backup before importing."
 msgstr ""
 
+msgid "Copies the bookings of WP Booking System. Without \"confirm\": true it only returns a preview. The old data is not changed, nothing is emailed, and bookings already imported are skipped."
+msgstr ""
+
 msgid "Correct how many people actually stayed each night. Empty fields mean \"as booked\". Click \"Recalc\" to price the stay from these numbers."
 msgstr ""
 
@@ -444,7 +488,13 @@ msgstr ""
 msgid "Create a new secret address when saving (the old one stops working)"
 msgstr ""
 
+msgid "Created"
+msgstr ""
+
 msgid "Currency"
+msgstr ""
+
+msgid "Current and upcoming"
 msgstr ""
 
 msgid "Customise the wording of the automatic emails. Clear a field and save to restore its default. You can use these merge tags, which are replaced with each booking's details:"
@@ -472,6 +522,9 @@ msgid "Dear {guest_name},\n\nYour stay is almost over. On your booking page you 
 msgstr ""
 
 msgid "Dear {guest_name},\n\nYour stay is coming up soon.\n\n{booking_details}\n\nPlease let us know about any changes or a cancellation as soon as possible.\n\n{manage_link}\n\nBest regards,\n{site_name}"
+msgstr ""
+
+msgid "Default"
 msgstr ""
 
 msgid "Default Adults"
@@ -528,6 +581,9 @@ msgstr ""
 msgid "Email address to receive notifications when new bookings are made."
 msgstr ""
 
+msgid "Email the confirmation to the guest"
+msgstr ""
+
 msgid "Enable QR payments"
 msgstr ""
 
@@ -535,6 +591,9 @@ msgid "Encryption"
 msgstr ""
 
 msgid "Export CSV"
+msgstr ""
+
+msgid "Export CSV (%d)"
 msgstr ""
 
 msgid "Export bookings"
@@ -561,6 +620,9 @@ msgstr ""
 msgid "Fills the guest confirmation, cancellation and payment-reminder emails with ready-made German text (used as the fallback body — you can still edit it). Then click Save Settings."
 msgstr ""
 
+msgid "Filter bookings"
+msgstr ""
+
 msgid "First Name"
 msgstr ""
 
@@ -580,6 +642,9 @@ msgid "Form padding"
 msgstr ""
 
 msgid "Form shadow"
+msgstr ""
+
+msgid "Free"
 msgstr ""
 
 msgid "From"
@@ -660,6 +725,9 @@ msgstr ""
 msgid "Import from WP Booking System"
 msgstr ""
 
+msgid "Imported: a single day in WP Booking System, taken over as one night."
+msgstr ""
+
 msgid "Insert German starter templates"
 msgstr ""
 
@@ -705,7 +773,7 @@ msgstr ""
 msgid "Kids Field"
 msgstr ""
 
-msgid "Kids on %s"
+msgid "Kids by age group"
 msgstr ""
 
 msgid "Kids: %d"
@@ -723,6 +791,9 @@ msgstr ""
 msgid "Leave this field empty"
 msgstr ""
 
+msgid "List"
+msgstr ""
+
 msgid "List bookings"
 msgstr ""
 
@@ -736,6 +807,9 @@ msgid "Manage Your Booking"
 msgstr ""
 
 msgid "Manage booking page"
+msgstr ""
+
+msgid "Mark as paid"
 msgstr ""
 
 msgid "Mark stays that already ended as paid"
@@ -753,19 +827,28 @@ msgstr ""
 msgid "Maximum nights cannot be less than minimum nights."
 msgstr ""
 
-msgid "Maximum number of guests (adults + kids) that can be accommodated."
-msgstr ""
-
 msgid "Minimum Advance Notice (days)"
 msgstr ""
 
 msgid "Minimum Stay (nights)"
 msgstr ""
 
+msgid "Month"
+msgstr ""
+
 msgid "Months shown:"
 msgstr ""
 
 msgid "N/A"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Name, email, phone, note or #ID"
+msgstr ""
+
+msgid "Needs a bed"
 msgstr ""
 
 msgid "New Booking Received"
@@ -775,6 +858,9 @@ msgid "New Booking Received - {site_name}"
 msgstr ""
 
 msgid "New Bookings"
+msgstr ""
+
+msgid "New booking"
 msgstr ""
 
 msgid "New total:"
@@ -837,6 +923,12 @@ msgstr ""
 msgid "Only attach while the booking still has an outstanding balance"
 msgstr ""
 
+msgid "Only without age groups; each group has its own default number."
+msgstr ""
+
+msgid "Optional, up to eight. Each group gets its own field on the booking form and its own price; 0 means free. Without groups the form has one \"Kids\" field. \"Needs a bed\" decides whether the group counts towards the maximum capacity."
+msgstr ""
+
 msgid "Options"
 msgstr ""
 
@@ -861,10 +953,19 @@ msgstr ""
 msgid "Owner usage"
 msgstr ""
 
+msgid "Pages"
+msgstr ""
+
 msgid "Paid"
 msgstr ""
 
 msgid "Partially paid"
+msgstr ""
+
+msgid "Past"
+msgstr ""
+
+msgid "Past with open balance"
 msgstr ""
 
 msgid "Pay now"
@@ -909,10 +1010,16 @@ msgstr ""
 msgid "Per night:"
 msgstr ""
 
+msgid "Permanently delete the selected bookings?"
+msgstr ""
+
 msgid "Phone"
 msgstr ""
 
 msgid "Phone Field"
+msgstr ""
+
+msgid "Please enter a name."
 msgstr ""
 
 msgid "Please enter a valid Swiss/Liechtenstein IBAN (CH… or LI…) to enable TWINT / QR-bill payments."
@@ -967,6 +1074,9 @@ msgid "Price per Adult (per night)"
 msgstr ""
 
 msgid "Price per Kid (per night)"
+msgstr ""
+
+msgid "Price per night"
 msgstr ""
 
 msgid "Pricing & Notifications"
@@ -1047,7 +1157,16 @@ msgstr ""
 msgid "Scan this QR code with TWINT or your banking app to pay the outstanding balance."
 msgstr ""
 
+msgid "Search bookings"
+msgstr ""
+
 msgid "Select a date"
+msgstr ""
+
+msgid "Select all"
+msgstr ""
+
+msgid "Select at least one booking and an action."
 msgstr ""
 
 msgid "Selected dates are not available."
@@ -1217,6 +1336,9 @@ msgid_plural "The maximum stay is %d nights."
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "The number of beds: adults plus kids per night. Age groups without \"Needs a bed\" do not count."
+msgstr ""
+
 msgid "The owner choice only appears when at least one name is listed; guests can tick several. Available in emails as {owner}."
 msgstr ""
 
@@ -1286,10 +1408,16 @@ msgstr ""
 msgid "To change or cancel this stay now, please contact us."
 msgstr ""
 
+msgid "Today"
+msgstr ""
+
 msgid "Too many requests. Please try again in an hour or contact us directly."
 msgstr ""
 
 msgid "Total Price:"
+msgstr ""
+
+msgid "Total bookings"
 msgstr ""
 
 msgid "Total price"
@@ -1325,6 +1453,9 @@ msgstr ""
 msgid "Unspecified"
 msgstr ""
 
+msgid "Upcoming stays"
+msgstr ""
+
 msgid "Update a booking"
 msgstr ""
 
@@ -1335,6 +1466,9 @@ msgid "Use 1 in narrow sidebars."
 msgstr ""
 
 msgid "Use a username and password to authenticate (required for Gmail)."
+msgstr ""
+
+msgid "Used as long as no age groups are set up below."
 msgstr ""
 
 msgid "Used only when no content blocks are added above."
@@ -1391,6 +1525,9 @@ msgstr ""
 msgid "With this off, every booking counts as adults only and the kid price is never applied."
 msgstr ""
 
+msgid "Year"
+msgstr ""
+
 msgid "Yes"
 msgstr ""
 
@@ -1421,9 +1558,6 @@ msgstr ""
 msgid "[%s] Test email from WP Booking Simple"
 msgstr ""
 
-msgid "adults"
-msgstr ""
-
 msgid "as booked"
 msgstr ""
 
@@ -1448,6 +1582,9 @@ msgstr ""
 msgid "e.g. Example Street 1, 8000 Zurich"
 msgstr ""
 
+msgid "e.g. Kids up to 6 years"
+msgstr ""
+
 msgid "e.g. Pay with TWINT"
 msgstr ""
 
@@ -1461,9 +1598,6 @@ msgid "iCal feed URLs"
 msgstr ""
 
 msgid "invalid dates"
-msgstr ""
-
-msgid "kids"
 msgstr ""
 
 msgid "no guest data"

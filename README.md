@@ -58,7 +58,8 @@ Download the latest `wp-booking-simple.zip` from the
 2. In WordPress open **Plugins → Add New → Upload Plugin**, choose the zip and
    activate. A "Book Now" and a "Manage Booking" page are created for you.
 3. Open **WP Booking Simple → Settings** and set:
-   - price per adult and per kid (per night) and the currency
+   - price per adult and per kid (per night), optional age groups for kids with
+     their own price, and the currency
    - maximum capacity and the stay rules
    - payment details (account name, IBAN, TWINT) for the QR-bill
    - sender name and address, and the admin notification address

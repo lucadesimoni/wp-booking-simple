@@ -226,7 +226,9 @@ class WP_Booking_Simple_Frontend {
 		);
 
 		$default_adults = max( 1, absint( get_option( 'wpbsl_default_adults', 2 ) ) );
-		$default_kids   = absint( get_option( 'wpbsl_default_kids', 0 ) );
+		$child_groups   = WP_Booking_Simple_Helpers::child_groups();
+		$has_groups     = array() !== WP_Booking_Simple_Helpers::configured_child_groups();
+		$currency       = get_option( 'wpbsl_currency', 'CHF' );
 		$owners         = WP_Booking_Simple_Helpers::parse_owners( get_option( 'wpbsl_owners', '' ) );
 
 		// Which optional fields this site shows. The AJAX handler reads the same
@@ -262,16 +264,24 @@ class WP_Booking_Simple_Frontend {
 					</div>
 				</div>
 
-				<div class="wpbs-form-row wpbs-form-row-pair">
+				<div class="wpbs-form-row wpbs-form-row-pair wpbs-guest-row">
 					<div class="wpbs-form-group<?php echo $show_kids ? '' : ' wpbs-form-group-full'; ?>">
 						<label for="wpbs-adults"><?php esc_html_e( 'Adults', 'wp-booking-simple' ); ?></label>
 						<input type="number" id="wpbs-adults" name="adults" min="1" value="<?php echo esc_attr( $default_adults ); ?>" required />
+						<?php if ( $show_kids && $has_groups ) : ?>
+						<span class="wpbs-field-hint"><?php echo esc_html( $this->rate_hint( get_option( 'wpbsl_price_adult', 50 ), $currency ) ); ?></span>
+						<?php endif; ?>
 					</div>
 					<?php if ( $show_kids ) : ?>
+						<?php foreach ( $child_groups as $group_key => $group ) : ?>
 					<div class="wpbs-form-group">
-						<label for="wpbs-kids"><?php esc_html_e( 'Kids', 'wp-booking-simple' ); ?></label>
-						<input type="number" id="wpbs-kids" name="kids" min="0" value="<?php echo esc_attr( $default_kids ); ?>" required />
+						<label for="wpbs-children-<?php echo esc_attr( $group_key ); ?>"><?php echo esc_html( $group['label'] ); ?></label>
+						<input type="number" id="wpbs-children-<?php echo esc_attr( $group_key ); ?>" class="wpbs-children" data-group="<?php echo esc_attr( $group_key ); ?>" name="children[<?php echo esc_attr( $group_key ); ?>]" min="0" value="<?php echo esc_attr( $group['default'] ); ?>" required />
+							<?php if ( $has_groups ) : ?>
+						<span class="wpbs-field-hint"><?php echo esc_html( $this->rate_hint( $group['price'], $currency ) ); ?></span>
+							<?php endif; ?>
 					</div>
+						<?php endforeach; ?>
 					<?php endif; ?>
 				</div>
 
@@ -355,6 +365,22 @@ class WP_Booking_Simple_Frontend {
 	}
 
 	/**
+	 * "Free" or "20.00 CHF per night" under a guest field.
+	 *
+	 * @param float  $price    Price per person and night.
+	 * @param string $currency Currency.
+	 * @return string
+	 */
+	private function rate_hint( $price, $currency ) {
+		if ( (float) $price <= 0 ) {
+			return __( 'Free', 'wp-booking-simple' );
+		}
+
+		/* translators: %s: price with currency */
+		return sprintf( __( '%s per night', 'wp-booking-simple' ), number_format_i18n( (float) $price, 2 ) . ' ' . $currency );
+	}
+
+	/**
 	 * The form a guest uses (from the arrival day on) to enter how many
 	 * people actually stayed each night.
 	 *
@@ -367,12 +393,12 @@ class WP_Booking_Simple_Frontend {
 		$show_kids = WP_Booking_Simple_Helpers::shows_field( 'kids' ) || (int) $booking->kids > 0;
 		$currency  = get_option( 'wpbsl_currency', 'CHF' );
 		$p_adult   = floatval( get_option( 'wpbsl_price_adult', 50 ) );
-		$p_kid     = floatval( get_option( 'wpbsl_price_kid', 25 ) );
+		$groups    = $show_kids ? WP_Booking_Simple_Helpers::child_groups() : array();
 		$capacity  = absint( get_option( 'wpbsl_chalet_capacity', 10 ) );
 
 		ob_start();
 		?>
-		<form class="wpbs-nights-form" data-token="<?php echo esc_attr( $token ); ?>" data-price-adult="<?php echo esc_attr( $p_adult ); ?>" data-price-kid="<?php echo esc_attr( $p_kid ); ?>" data-currency="<?php echo esc_attr( $currency ); ?>">
+		<form class="wpbs-nights-form" data-token="<?php echo esc_attr( $token ); ?>" data-currency="<?php echo esc_attr( $currency ); ?>">
 			<h3><?php esc_html_e( 'Who stayed each night?', 'wp-booking-simple' ); ?></h3>
 			<p class="wpbs-nights-intro"><?php esc_html_e( 'Please enter how many people actually stayed each night. The price is worked out from these numbers.', 'wp-booking-simple' ); ?></p>
 			<div class="wpbs-nights-table-wrap">
@@ -381,19 +407,21 @@ class WP_Booking_Simple_Frontend {
 						<tr>
 							<th scope="col"><?php esc_html_e( 'Night', 'wp-booking-simple' ); ?></th>
 							<th scope="col"><?php esc_html_e( 'Adults', 'wp-booking-simple' ); ?></th>
-							<?php if ( $show_kids ) : ?>
-								<th scope="col"><?php esc_html_e( 'Kids', 'wp-booking-simple' ); ?></th>
-							<?php endif; ?>
+							<?php foreach ( $groups as $group ) : ?>
+								<th scope="col"><?php echo esc_html( $group['label'] ); ?></th>
+							<?php endforeach; ?>
 						</tr>
 					</thead>
 					<tbody>
 						<?php foreach ( $nights as $date => $row ) : ?>
 							<tr>
 								<th scope="row"><?php echo esc_html( date_i18n( 'D, ' . get_option( 'date_format' ), strtotime( $date ) ) ); ?></th>
-								<td><input type="number" inputmode="numeric" min="1" max="<?php echo esc_attr( $capacity ); ?>" name="nightly[<?php echo esc_attr( $date ); ?>][adults]" value="<?php echo esc_attr( $row[0] ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: date */ __( 'Adults on %s', 'wp-booking-simple' ), $date ) ); ?>" /></td>
-								<?php if ( $show_kids ) : ?>
-									<td><input type="number" inputmode="numeric" min="0" max="<?php echo esc_attr( $capacity ); ?>" name="nightly[<?php echo esc_attr( $date ); ?>][kids]" value="<?php echo esc_attr( $row[1] ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: date */ __( 'Kids on %s', 'wp-booking-simple' ), $date ) ); ?>" /></td>
-								<?php else : ?>
+								<td><input type="number" inputmode="numeric" min="1" max="<?php echo esc_attr( $capacity ); ?>" data-price="<?php echo esc_attr( $p_adult ); ?>" name="nightly[<?php echo esc_attr( $date ); ?>][adults]" value="<?php echo esc_attr( $row[0] ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: date */ __( 'Adults on %s', 'wp-booking-simple' ), $date ) ); ?>" /></td>
+								<?php $children = isset( $row[2] ) ? $row[2] : WP_Booking_Simple_Helpers::split_kids( $row[1], array() ); ?>
+								<?php foreach ( $groups as $group_key => $group ) : ?>
+									<td><input type="number" inputmode="numeric" min="0" max="<?php echo esc_attr( $group['beds'] ? $capacity : 99 ); ?>" data-price="<?php echo esc_attr( $group['price'] ); ?>" name="nightly[<?php echo esc_attr( $date ); ?>][children][<?php echo esc_attr( $group_key ); ?>]" value="<?php echo esc_attr( $children[ $group_key ] ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: 1: age group, 2: date */ __( '%1$s on %2$s', 'wp-booking-simple' ), $group['label'], $date ) ); ?>" /></td>
+								<?php endforeach; ?>
+								<?php if ( ! $groups ) : ?>
 									<input type="hidden" name="nightly[<?php echo esc_attr( $date ); ?>][kids]" value="0" />
 								<?php endif; ?>
 							</tr>
@@ -401,7 +429,7 @@ class WP_Booking_Simple_Frontend {
 					</tbody>
 				</table>
 			</div>
-			<p class="wpbs-nights-total"><?php esc_html_e( 'New total:', 'wp-booking-simple' ); ?> <strong class="wpbs-nights-price"><?php echo esc_html( number_format_i18n( WP_Booking_Simple_Helpers::price_from_nights( $booking, $p_adult, $p_kid ), 2 ) . ' ' . $currency ); ?></strong></p>
+			<p class="wpbs-nights-total"><?php esc_html_e( 'New total:', 'wp-booking-simple' ); ?> <strong class="wpbs-nights-price"><?php echo esc_html( number_format_i18n( WP_Booking_Simple_Helpers::current_price( $booking ), 2 ) . ' ' . $currency ); ?></strong></p>
 			<button type="submit" class="wpbs-submit-button wpbs-nights-save"><?php esc_html_e( 'Save guest numbers', 'wp-booking-simple' ); ?></button>
 			<div class="wpbs-form-messages wpbs-nights-messages" role="status"></div>
 		</form>

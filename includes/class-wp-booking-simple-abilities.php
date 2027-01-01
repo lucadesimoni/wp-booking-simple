@@ -35,7 +35,8 @@ class WP_Booking_Simple_Abilities {
 	/**
 	 * Settings that may be read and written, with the type used to sanitise them.
 	 *
-	 * Types: text, textarea, html, email, int, float, bool, url.
+	 * Types: text, textarea, html, email, int, float, bool, url, child_groups
+	 * (list of {label, price, beds, default, key}).
 	 *
 	 * @return array Option name => type.
 	 */
@@ -43,6 +44,7 @@ class WP_Booking_Simple_Abilities {
 		$settings = array(
 			'wpbsl_price_adult'              => 'float',
 			'wpbsl_price_kid'                => 'float',
+			'wpbsl_child_groups'             => 'child_groups',
 			'wpbsl_currency'                 => 'text',
 			'wpbsl_chalet_capacity'          => 'int',
 			'wpbsl_min_nights'               => 'int',
@@ -219,7 +221,7 @@ class WP_Booking_Simple_Abilities {
 				$common,
 				array(
 					'label'               => __( 'Update a booking', 'wp-booking-simple' ),
-					'description'         => __( 'Changes a booking: status (pending, confirmed, cancelled), owner, notes, payment_status, payment_method, amount_paid, and nightly_guests (people who actually stayed each night: {"YYYY-MM-DD": {"adults": n, "kids": n}}; the price is recalculated from the current rates, and the global rules apply: at least one adult and at most the capacity per night). Cancelling emails the guest and the change is recorded in the booking history.', 'wp-booking-simple' ),
+					'description'         => __( 'Changes a booking: status (pending, confirmed, cancelled), owner, notes, payment_status, payment_method, amount_paid, and nightly_guests (people who actually stayed each night: {"YYYY-MM-DD": {"adults": n, "kids": n}} or, with age groups, {"adults": n, "children": {"group key": n}}}; the price is recalculated from the current rates, and the global rules apply: at least one adult and at most the capacity per night). Cancelling emails the guest and the change is recorded in the booking history.', 'wp-booking-simple' ),
 					'input_schema'        => array(
 						'type'       => 'object',
 						'properties' => array(
@@ -243,6 +245,63 @@ class WP_Booking_Simple_Abilities {
 				)
 			)
 		);
+
+		if ( ! WP_Booking_Simple_Importer::available() ) {
+			return;
+		}
+
+		wp_register_ability(
+			'wp-booking-simple/import-wpbs',
+			array_merge(
+				$common,
+				array(
+					'label'               => __( 'Import from WP Booking System', 'wp-booking-simple' ),
+					'description'         => __( 'Copies the bookings of WP Booking System. Without "confirm": true it only returns a preview. The old data is not changed, nothing is emailed, and bookings already imported are skipped.', 'wp-booking-simple' ),
+					'input_schema'        => array(
+						'type'       => 'object',
+						'properties' => array(
+							'confirm'        => array( 'type' => 'boolean', 'default' => false ),
+							'include_trash'  => array( 'type' => 'boolean', 'default' => false ),
+							'mark_past_paid' => array( 'type' => 'boolean', 'default' => false ),
+							'recalc_prices'  => array( 'type' => 'boolean', 'default' => false ),
+							'calendar_id'    => array( 'type' => 'integer', 'default' => 0 ),
+						),
+					),
+					'output_schema'       => array( 'type' => 'object' ),
+					'execute_callback'    => array( $this, 'import_wpbs' ),
+					'meta'                => array(
+						'show_in_rest' => true,
+						'annotations'  => array( 'readonly' => false, 'destructive' => false, 'idempotent' => true ),
+					),
+				)
+			)
+		);
+	}
+
+	/**
+	 * Ability: preview or run the import from WP Booking System.
+	 *
+	 * @param array $input Options.
+	 * @return array
+	 */
+	public function import_wpbs( $input = array() ) {
+		$input = is_array( $input ) ? $input : array();
+		$opts  = array_merge(
+			WP_Booking_Simple_Importer::default_options(),
+			array(
+				'include_trash'  => ! empty( $input['include_trash'] ),
+				'mark_past_paid' => ! empty( $input['mark_past_paid'] ),
+				'recalc_prices'  => ! empty( $input['recalc_prices'] ),
+				'calendar_id'    => isset( $input['calendar_id'] ) ? absint( $input['calendar_id'] ) : 0,
+			)
+		);
+
+		if ( empty( $input['confirm'] ) ) {
+			$plan = WP_Booking_Simple_Importer::plan( $opts );
+			return array( 'preview' => $plan );
+		}
+
+		return array( 'result' => WP_Booking_Simple_Importer::run( $opts ) );
 	}
 
 	/**
@@ -256,6 +315,8 @@ class WP_Booking_Simple_Abilities {
 		switch ( $type ) {
 			case 'int':
 				return absint( $value );
+			case 'child_groups':
+				return WP_Booking_Simple_Helpers::sanitize_child_groups( $value );
 			case 'float':
 				return max( 0, (float) $value );
 			case 'bool':
@@ -412,7 +473,7 @@ class WP_Booking_Simple_Abilities {
 			if ( '' !== $error ) {
 				return new WP_Error( 'wpbs_invalid_guests', $error );
 			}
-			$fields['total_price'] = WP_Booking_Simple_Helpers::price_from_nights( $probe, floatval( get_option( 'wpbsl_price_adult', 50 ) ), floatval( get_option( 'wpbsl_price_kid', 25 ) ) );
+			$fields['total_price'] = WP_Booking_Simple_Helpers::current_price( $probe );
 			foreach ( WP_Booking_Simple_Helpers::compute_changes( $booking, $fields ) as $field => $pair ) {
 				$data[ $field ] = $fields[ $field ];
 			}

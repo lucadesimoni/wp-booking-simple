@@ -32,7 +32,7 @@
 		// builder renders after load (Elementor editor, popups, tabs).
 		$(document).on('submit', '#wpbs-booking-form', handleFormSubmit);
 		$(document).on('change', '#wpbs-check-in, #wpbs-check-out', handleDateChange);
-		$(document).on('change', '#wpbs-adults, #wpbs-kids', calculatePrice);
+		$(document).on('change', '#wpbs-adults, .wpbs-children', calculatePrice);
 		$(document).on('click', '.wpbs-cancel-booking', handleCancelBooking);
 		$(document).on('input change', '.wpbs-nights-form input', updateNightsPrice);
 		$(document).on('submit', '.wpbs-nights-form', handleNightsSubmit);
@@ -543,7 +543,8 @@
 		const checkIn = $('#wpbs-check-in').val();
 		const checkOut = $('#wpbs-check-out').val();
 		const adults = parseInt($('#wpbs-adults').val()) || 1;
-		const kids = parseInt($('#wpbs-kids').val()) || 0;
+		const children = {};
+		$('.wpbs-children').each(function() { children[this.getAttribute('data-group')] = parseInt(this.value, 10) || 0; });
 
 		if (!checkIn || !checkOut) {
 			$('#wpbs-price-summary').hide();
@@ -565,7 +566,7 @@
 					check_in: checkIn,
 					check_out: checkOut,
 					adults: adults,
-					kids: kids
+					children: children
 				};
 			},
 			beforeSend: function() {
@@ -673,11 +674,10 @@
 	 */
 	function updateNightsPrice() {
 		const form = $(this).closest('.wpbs-nights-form');
-		const pa = parseFloat(form.data('price-adult')) || 0;
-		const pk = parseFloat(form.data('price-kid')) || 0;
 		let total = 0;
-		form.find('input[name$="[adults]"]').each(function() { total += (parseInt(this.value, 10) || 0) * pa; });
-		form.find('input[name$="[kids]"]').each(function() { total += (parseInt(this.value, 10) || 0) * pk; });
+		form.find('input[data-price]').each(function() {
+			total += (parseInt(this.value, 10) || 0) * (parseFloat(this.getAttribute('data-price')) || 0);
+		});
 		let text = total.toFixed(2) + ' ' + form.data('currency');
 		try {
 			text = new Intl.NumberFormat((wpbsFrontend.config && wpbsFrontend.config.locale) || undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(total) + ' ' + form.data('currency');

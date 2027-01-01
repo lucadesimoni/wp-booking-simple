@@ -146,6 +146,11 @@ class WP_Booking_Simple_Importer {
 
 		$check_in  = substr( (string) $row->start_date, 0, 10 );
 		$check_out = substr( (string) $row->end_date, 0, 10 );
+		// The old plugin allowed single-day bookings; here a stay has at least one night.
+		$one_day = $check_in === $check_out && false !== strtotime( $check_in );
+		if ( $one_day ) {
+			$check_out = gmdate( 'Y-m-d', strtotime( $check_in . ' 12:00:00 UTC' ) + DAY_IN_SECONDS );
+		}
 		if ( ! WP_Booking_Simple_Helpers::is_valid_range( $check_in, $check_out ) ) {
 			return array( 'data' => null, 'skip' => 'dates' );
 		}
@@ -174,6 +179,12 @@ class WP_Booking_Simple_Importer {
 			$price = WP_Booking_Simple_Helpers::calculate_price( $check_in, $check_out, $adults, 0, (float) get_option( 'wpbsl_price_adult', 50 ), (float) get_option( 'wpbsl_price_kid', 25 ) );
 		}
 
+		$notes = self::field_value( $fields, 'notes' );
+		$notes = sanitize_textarea_field( is_array( $notes ) ? '' : (string) $notes );
+		if ( $one_day ) {
+			$notes = trim( $notes . "\n" . __( 'Imported: a single day in WP Booking System, taken over as one night.', 'wp-booking-simple' ) );
+		}
+
 		return array(
 			'data' => array(
 				'first_name'       => $first,
@@ -189,7 +200,8 @@ class WP_Booking_Simple_Importer {
 				'total_price'      => $price,
 				'status'           => $status_map[ $old_status ],
 				'payment_status'   => $paid ? 'paid' : 'unpaid',
-				'notes'            => sanitize_textarea_field( is_array( self::field_value( $fields, 'notes' ) ) ? '' : (string) self::field_value( $fields, 'notes' ) ),
+				'amount_paid'      => $paid ? $price : 0.0,
+				'notes'            => $notes,
 				'created_at'       => ! empty( $row->date_created ) ? (string) $row->date_created : '',
 			),
 			'skip' => '',

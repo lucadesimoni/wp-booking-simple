@@ -131,6 +131,15 @@
 
 .wpbs-form-group-full { grid-column: 1 / -1; }
 
+/* Adults and age groups: as many columns as fit, labels of different length
+   keep the fields on one line. */
+.wpbs-form-row.wpbs-guest-row { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
+.wpbs-form-row.wpbs-guest-row { row-gap: 0; }
+.wpbs-guest-row .wpbs-form-group { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-items: end; margin-bottom: var(--wpbs-gap); }
+.wpbs-guest-row .wpbs-field-hint { align-self: start; }
+.wpbs-form-row.wpbs-guest-row { margin-bottom: calc(-1 * var(--wpbs-gap)); }
+.wpbs-field-hint { margin-top: 4px; color: var(--wpbs-muted); font-size: 0.85em; }
+
 .wpbs-booking-form-wrapper .wpbs-booking-form label {
 	margin: 0 0 6px;
 	font-size: 0.9em;
@@ -808,12 +817,14 @@
 	background: var(--wpbs-surface-alt);
 }
 
-.wpbs-nights-table tbody th { font-weight: 600; color: var(--wpbs-text); white-space: nowrap; }
+.wpbs-nights-table tbody th { font-weight: 600; color: var(--wpbs-text); }
 .wpbs-nights-table tr:last-child th,
 .wpbs-nights-table tr:last-child td { border-bottom: 0; }
 
 .wpbs-nights-table input[type="number"] {
-	width: 5.5em;
+	width: 100%;
+	min-width: 3.6em;
+	max-width: 5.5em;
 	height: 44px;
 	box-sizing: border-box;
 	padding: 8px 10px;
@@ -838,7 +849,9 @@
 @media (max-width: 544px) {
 	.wpbs-nights-form { padding: 16px 12px; }
 	.wpbs-nights-table th,
-	.wpbs-nights-table td { padding: 8px 6px; }
-	.wpbs-nights-table input[type="number"] { width: 4.2em; }
+	.wpbs-nights-table td { padding: 8px 4px; }
+	.wpbs-nights-table input[type="number"] { min-width: 2.7em; padding: 8px 5px; }
+	.wpbs-nights-table tbody th { font-size: 0.85em; }
+	.wpbs-nights-table thead th { font-size: 0.75em; overflow-wrap: anywhere; hyphens: auto; }
 	.wpbs-nights-form .wpbs-nights-save { width: 100%; }
 }

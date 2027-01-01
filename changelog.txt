@@ -1,5 +1,14 @@
 *** WP Booking Simple Changelog ***
 
+2027.01.01 - version 1.34.0
+ * New - Age groups for kids: set up as many as you need (up to eight) under Settings > General, each with its own name, price per night (0 = free), default number and whether it needs a bed. The booking form, guests per night, admin editor, emails, dashboard and export follow. Without groups everything stays as it was.
+ * New - Bookings list rebuilt: tabs (upcoming, past, open balance, pending, confirmed, cancelled), search, year and owner filters, sortable columns, pages, bulk actions, and cards on phones.
+ * New - Add a booking yourself: "Add booking" on the list and the calendar, or drag over free days in the calendar. The confirmation email is optional.
+ * New - The WP Booking System import is also available as an ability (preview first, then confirm). Single-day bookings are taken over as one night with a note instead of being skipped.
+ * Improved - The CSV export holds exactly what the list shows, has translated headings and opens correctly in Excel.
+ * Fixed - The calendar page in the admin stopped with an error since 1.31.0.
+ * Fixed - Bookings without an email address (e.g. imported ones) can be edited; statuses appear in the site language; stays imported as paid carry the paid amount.
+
 2026.12.14 - version 1.33.0
  * New - Guests per night: from the arrival day the guest can enter on their booking page how many adults and children actually stayed each night; the price is recalculated from these numbers and you get an email with the change.
  * New - The booking editor in the admin has a "Guests per night" section to correct the numbers for any night; empty fields mean "as booked".

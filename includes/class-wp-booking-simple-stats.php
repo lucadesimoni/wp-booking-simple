@@ -33,6 +33,7 @@ class WP_Booking_Simple_Stats {
 			'nights'      => 0,
 			'adults'      => 0,
 			'kids'        => 0,
+			'children'    => array(),
 			'guests'      => 0,
 			'guest_nights' => 0,
 			'revenue'     => 0.0,
@@ -71,6 +72,11 @@ class WP_Booking_Simple_Stats {
 			$totals['nights']    += $nights;
 			$totals['adults']    += $adults;
 			$totals['kids']      += $kids;
+			if ( WP_Booking_Simple_Helpers::configured_child_groups() ) {
+				foreach ( WP_Booking_Simple_Helpers::split_kids( $kids, isset( $b->child_groups ) ? (string) $b->child_groups : '' ) as $key => $n ) {
+					$totals['children'][ $key ] = ( isset( $totals['children'][ $key ] ) ? $totals['children'][ $key ] : 0 ) + $n;
+				}
+			}
 			$totals['guests']    += $guests;
 			$totals['guest_nights'] += WP_Booking_Simple_Helpers::guest_nights( $b )['total'];
 			$totals['revenue']   += $price;
