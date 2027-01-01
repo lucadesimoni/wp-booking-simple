@@ -4,7 +4,7 @@ Tags: booking, calendar, reservation, booking-system
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 1.34.1
+Stable tag: 1.34.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -151,6 +151,13 @@ your site:
   configure under Settings > Email. The SMTP password is stored encrypted.
 
 == Changelog ==
+
+= 1.34.2 =
+* Improved - Booking calendar in the admin: on phones and tablets the month stands above the arrows and the view buttons, and everything lines up on every screen size.
+* Improved - Larger arrows in the public calendar on phones.
+* Improved - The bookings list turns into cards while the table does not fit, and the dashboard and import page no longer cut off or overlap anything on small screens.
+* Improved - The month dropdown of the public calendar now looks like the month title and sits between the arrows. It stays optional: a switch in the block, or dropdown="yes" / "no" in the shortcode.
+* Fixed - The month list of the public calendar always shows the month on display.
 
 = 1.34.1 =
 * New - Stays run from the afternoon of arrival to the morning of departure, and the calendars show it: arrival and departure days are half coloured.

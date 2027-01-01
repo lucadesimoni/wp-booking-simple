@@ -74,7 +74,7 @@
    ========================================================================= */
 .wpbs-stat-cards {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
 	gap: 12px;
 	margin: 16px 0;
 	max-width: 1100px;
@@ -84,9 +84,9 @@
 
 .wpbs-stat-number {
 	display: block;
-	font-size: 26px;
+	font-size: 19px;
 	font-weight: 600;
-	line-height: 1.2;
+	line-height: 1.3;
 }
 
 .wpbs-stat-label {
@@ -146,6 +146,10 @@
 	text-transform: none;
 	letter-spacing: 0;
 }
+
+/* Joined buttons share one edge; only the outer corners are round. */
+#wpbs-calendar .fc-button-group > .fc-button:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; border-right-color: rgba(255, 255, 255, 0.45); }
+#wpbs-calendar .fc-button-group > .fc-button:not(:first-child) { margin-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
 
 #wpbs-calendar .fc-button:hover,
 #wpbs-calendar .fc-button-active {
@@ -331,7 +335,7 @@
 
 .wpbs-dash-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
 	gap: 18px;
 	margin-top: 18px;
 }
@@ -369,9 +373,11 @@
 	.wpbs-settings .wpbs-tab-panel { padding: 4px 14px 14px; }
 
 	#wpbs-calendar { padding: 10px; min-height: 0; }
-	#wpbs-calendar .fc-header-toolbar { flex-wrap: wrap; justify-content: center; }
-	.wpbs-stat-number { font-size: 22px; }
-	.wpbs-dash-grid { grid-template-columns: 1fr; }
+	/* Month on its own line, arrows left, view right; taller touch targets. */
+	#wpbs-calendar .fc-header-toolbar { flex-wrap: wrap; justify-content: space-between; gap: 10px 8px; }
+	#wpbs-calendar .fc-toolbar-chunk:nth-child(2) { order: -1; flex: 1 0 100%; text-align: center; }
+	#wpbs-calendar .fc-toolbar-title { font-size: 1.35em; }
+	#wpbs-calendar .fc-button { min-height: 40px; }
 	.wpbs-dash-filter { gap: 8px; }
 	.wpbs-dash-filter label { flex: 1 1 130px; }
 	.wpbs-modal-dialog { width: calc(100% - 20px); max-height: calc(100vh - 20px); margin: 10px auto; }
@@ -430,11 +436,14 @@
 .wpbs-groups { max-width: 760px; }
 .wpbs-admin-wrap .form-table .wpbs-groups th, .wpbs-admin-wrap .form-table .wpbs-groups td { width: auto; padding: 8px 10px; vertical-align: middle; }
 .wpbs-groups input[type="text"] { width: 100%; }
-.wpbs-groups .small-text { width: 80px; }
+.wpbs-groups .small-text { width: 70px; }
+@media (min-width: 783px) {
+	.wpbs-groups td:first-child { min-width: 210px; }
+}
 .wpbs-group-remove { color: var(--wpbs-a-bad-fg) !important; }
 
-@media (max-width: 782px) {
-	.wpbs-list-filter input[type="search"] { flex: 1 1 100%; }
+/* Bookings as cards while the table does not fit beside the admin menu. */
+@media (max-width: 1340px) {
 	.wpbs-bookings-table thead { display: none; }
 	.wpbs-bookings-table, .wpbs-bookings-table tbody { display: block; border: 0; background: none; }
 	.wpbs-bookings-table tr { position: relative; display: block; margin-bottom: 12px; padding: 10px 14px; border: 1px solid var(--wpbs-a-border); border-radius: var(--wpbs-a-radius); background: var(--wpbs-a-surface); }
@@ -448,6 +457,41 @@
 	.wpbs-bookings-table .check-column { position: absolute; top: 10px; right: 14px; width: auto; padding: 0; z-index: 1; }
 	.wpbs-bookings-table .wpbs-col-actions { flex-wrap: wrap; justify-content: flex-start; margin-top: 6px; padding-top: 10px !important; border-top: 1px solid var(--wpbs-a-border); }
 	.wpbs-bookings-table .wpbs-col-actions::before { display: none; }
+}
+
+/* Two cards side by side where there is room. */
+@media (min-width: 783px) and (max-width: 1340px) {
+	.wpbs-bookings-table tbody { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+	.wpbs-bookings-table tbody tr { margin: 0; }
+	.wpbs-bookings-table .no-items { grid-column: 1 / -1; }
+}
+
+/* Small laptops: stack the actions so the table fits. */
+@media (min-width: 1341px) and (max-width: 1500px) {
+	.wpbs-bookings-table .wpbs-col-actions a { display: block; margin: 0 0 4px; }
+	.wpbs-bookings-table .wpbs-col-guest { overflow-wrap: anywhere; }
+	.wpbs-bookings-table th, .wpbs-bookings-table td { padding-left: 7px; padding-right: 7px; }
+	.wpbs-bookings-table td:nth-child(6) { min-width: 110px; }
+}
+
+/* Import: one option per line, text beside the box. */
+.wpbs-admin-wrap .form-table .wpbs-check-list label { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 12px; }
+.wpbs-check-list input[type="checkbox"] { flex-shrink: 0; margin: 0; }
+
+/* Dashboard: amounts stay on one line, tables are not cut off. */
+.wpbs-dash-grid > * { min-width: 0; }
+.wpbs-stat-number { white-space: nowrap; }
+@media (max-width: 1100px) {
+	.wpbs-dash-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+	.wpbs-stat-number { font-size: 17px; }
+	.wpbs-stat-card { padding: 12px; }
+	.wpbs-admin-wrap .page-title-action { margin: 0 6px 6px 0; }
+}
+
+@media (max-width: 782px) {
+	.wpbs-list-filter input[type="search"] { flex: 1 1 100%; }
 
 	.wpbs-groups thead { display: none; }
 	.wpbs-groups tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--wpbs-a-border); }
