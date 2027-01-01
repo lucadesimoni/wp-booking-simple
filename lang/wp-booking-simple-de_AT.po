@@ -959,6 +959,9 @@ msgstr "Name, E-Mail, Telefon, Notiz oder #ID"
 msgid "Needs a bed"
 msgstr "Braucht ein Bett"
 
+msgid "New"
+msgstr "Neu"
+
 msgid "New Booking Received"
 msgstr "Neue Buchung erhalten"
 
@@ -970,6 +973,9 @@ msgstr "Neue Buchungen"
 
 msgid "New booking"
 msgstr "Neue Buchung"
+
+msgid "New bookings"
+msgstr "Neue Buchungen"
 
 msgid "New total:"
 msgstr "Neuer Gesamtbetrag:"
@@ -1018,6 +1024,9 @@ msgstr "Keine E-Mail-Adresse"
 
 msgid "No name"
 msgstr "Ohne Namen"
+
+msgid "No new bookings"
+msgstr "Keine neuen Buchungen"
 
 msgid "No payments recorded yet."
 msgstr "Noch keine Zahlungen erfasst."
@@ -1280,6 +1289,9 @@ msgstr "Entfernen"
 msgid "Replace the confirmation, cancellation and reminder email text with the German starter?"
 msgstr "Den Text der E-Mails für Bestätigung, Stornierung und Erinnerung durch die deutsche Vorlage ersetzen?"
 
+msgid "Request"
+msgstr "Anfrage"
+
 msgid "Request failed. Please try again."
 msgstr "Anfrage fehlgeschlagen. Bitte versuchen Sie es erneut."
 
@@ -1417,6 +1429,9 @@ msgstr "Zeigen Sie auf der Buchungsverwaltungsseite des Gastes eine Schweizer QR
 
 msgid "Show a monthly availability calendar."
 msgstr "Zeigt einen Monatskalender mit der Verfügbarkeit."
+
+msgid "Show all %d"
+msgstr "Alle %d anzeigen"
 
 msgid "Show an \"Owner\" dropdown on the booking form."
 msgstr "Ein Dropdown „Eigentümer“ im Buchungsformular anzeigen."

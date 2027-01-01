@@ -363,6 +363,25 @@ class WP_Booking_Simple_Database {
 	}
 
 	/**
+	 * Bookings that are not over: requests, and those added after a given one.
+	 *
+	 * @param int    $seen  Booking id.
+	 * @param string $today Today (Y-m-d).
+	 * @return array
+	 */
+	public function get_open_since( $seen, $today ) {
+		global $wpdb;
+
+		return (array) $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"SELECT id, first_name, last_name, check_in, check_out, status FROM {$this->table_name} WHERE status != 'cancelled' AND check_out >= %s AND ( status = 'pending' OR id > %d ) ORDER BY id DESC", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$today,
+				$seen
+			)
+		);
+	}
+
+	/**
 	 * Get bookings for calendar view.
 	 *
 	 * @param string $start_date Start date (Y-m-d).

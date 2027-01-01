@@ -153,6 +153,8 @@ your site:
 == Changelog ==
 
 = 1.36.2 =
+* New - The admin bar shows how many new bookings and open requests there are, and lists the latest.
+* Fixed - A cancelled booking no longer says "Unpaid" on the booking page.
 * Improved - Booking form: the price follows while the number of guests is typed, not only after leaving the field.
 
 = 1.36.1 =

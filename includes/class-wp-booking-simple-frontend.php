@@ -526,12 +526,14 @@ class WP_Booking_Simple_Frontend {
 					<div><dt><?php esc_html_e( 'Per night:', 'wp-booking-simple' ); ?></dt><dd><?php echo '<span class="wpbs-night-line">' . str_replace( ' · ', '</span><span class="wpbs-night-line">', esc_html( $wpbs_per_night ) ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped, one line per night. ?></dd></div>
 				<?php endif; ?>
 				<div><dt><?php esc_html_e( 'Total Price:', 'wp-booking-simple' ); ?></dt><dd><?php echo esc_html( number_format( $booking->total_price, 2 ) . ' ' . $currency ); ?></dd></div>
+				<?php if ( 'cancelled' !== $booking->status || 'unpaid' !== $pstatus ) : ?>
 				<div><dt><?php esc_html_e( 'Payment:', 'wp-booking-simple' ); ?></dt><dd>
 					<span class="wpbs-pay wpbs-pay-<?php echo esc_attr( $pstatus ); ?>"><?php echo esc_html( isset( $pay_labels[ $pstatus ] ) ? $pay_labels[ $pstatus ] : ucfirst( $pstatus ) ); ?></span>
 					<?php if ( $due > 0 && 'cancelled' !== $booking->status ) : ?>
 						<span class="wpbs-outstanding"><?php echo esc_html( sprintf( /* translators: %s: amount */ __( '%s outstanding', 'wp-booking-simple' ), number_format( $due, 2 ) . ' ' . $currency ) ); ?></span>
 					<?php endif; ?>
 				</dd></div>
+				<?php endif; ?>
 			</dl>
 
 			<?php if ( WP_Booking_Simple_Helpers::guest_can_edit_nights( $booking ) ) : ?>
