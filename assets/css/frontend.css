@@ -574,7 +574,7 @@
 	display: inline-block;
 	width: 16px;
 	height: 16px;
-	border-radius: 4px;
+	border-radius: min(4px, var(--wpbs-radius-sm));
 	box-sizing: border-box;
 }
 
@@ -724,7 +724,8 @@
 
 /* Taken all day: also a struck-through number, so colour is not the only cue. */
 .wpbs-unavailable-date { cursor: not-allowed !important; }
-.wpbs-calendar-shortcode .fc-day-today.wpbs-unavailable-date { background-color: transparent !important; }
+.wpbs-calendar-shortcode .wpbs-am-booked,
+.wpbs-calendar-shortcode .wpbs-pm-booked { background-color: transparent !important; }
 
 .wpbs-calendar-shortcode .wpbs-unavailable-date .fc-daygrid-day-number {
 	color: var(--wpbs-muted) !important;

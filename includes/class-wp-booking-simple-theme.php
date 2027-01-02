@@ -257,8 +257,11 @@ class WP_Booking_Simple_Theme {
 			'--wpbs-button-radius'   => self::astra_button_radius(),
 			'--wpbs-button-size'     => self::astra_font_size( 'font-size-button' ),
 			'--wpbs-button-weight'   => self::astra_text_value( 'font-weight-button' ),
-			// Astra's own fields have fixed 2px corners.
+			// Astra is flat with small corners: 2px on its fields, no shadows.
+			'--wpbs-radius'          => function_exists( 'astra_get_option' ) ? '4px' : '',
+			'--wpbs-radius-sm'       => function_exists( 'astra_get_option' ) ? '2px' : '',
 			'--wpbs-field-radius'    => function_exists( 'astra_get_option' ) ? '2px' : '',
+			'--wpbs-shadow'          => function_exists( 'astra_get_option' ) ? 'none' : '',
 			'--wpbs-heading-font'    => self::astra_heading_font(),
 			'--wpbs-font-size'       => self::astra_font_size( 'font-size-body' ),
 			'--wpbs-title-size'      => self::astra_font_size( 'font-size-h2' ),

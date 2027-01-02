@@ -92,7 +92,19 @@
 					attributes.showNavigation === undefined ? null
 						: toggle(props, 'showNavigation', __('Show month and arrows', 'wp-booking-simple')),
 					attributes.showMonthList === undefined ? null
-						: toggle(props, 'showMonthList', __('Show month dropdown', 'wp-booking-simple'))
+						: toggle(props, 'showMonthList', __('Show month dropdown', 'wp-booking-simple')),
+					attributes.months === undefined ? null
+						: el(components.RangeControl, {
+							__nextHasNoMarginBottom: true,
+							__next40pxDefaultSize: true,
+							label: __('Months shown:', 'wp-booking-simple'),
+							min: 1,
+							max: 3,
+							value: attributes.months,
+							onChange: function (value) {
+								setAttributes({ months: value || 1 });
+							}
+						})
 				)
 			];
 
@@ -150,6 +162,8 @@
 			showTitle: { type: 'boolean', default: true },
 			showNavigation: { type: 'boolean', default: true },
 			showMonthList: { type: 'boolean', default: false },
+			months: { type: 'number', default: 1 },
+			history: { type: 'number', default: -1 },
 			accentColor: { type: 'string', default: '' },
 			bookedColor: { type: 'string', default: '' }
 		},

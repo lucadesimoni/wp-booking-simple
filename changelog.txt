@@ -1,5 +1,9 @@
 *** WP Booking Simple Changelog ***
 
+2027.01.02 - version 1.36.7
+ * New - The calendar block can show up to three months side by side.
+ * Improved - With Astra, the calendar, form and booking page are flat with small corners, like the rest of the site.
+
 2027.01.01 - version 1.36.6
  * Improved - With "Theme colors", form fields and button text follow Astra too (background, border, corners, size and weight).
  * Improved - The date picker uses the site's colors and heading font instead of its own greys.
