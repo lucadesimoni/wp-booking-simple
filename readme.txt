@@ -4,7 +4,7 @@ Tags: booking, calendar, reservation, booking-system
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 1.36.6
+Stable tag: 1.36.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -151,6 +151,10 @@ your site:
   configure under Settings > Email. The SMTP password is stored encrypted.
 
 == Changelog ==
+
+= 1.36.7 =
+* New - The calendar block can show up to three months side by side.
+* Improved - With Astra, the calendar, form and booking page are flat with small corners, like the rest of the site.
 
 = 1.36.6 =
 * Improved - With "Theme colors", form fields and button text follow Astra too (background, border, corners, size and weight).

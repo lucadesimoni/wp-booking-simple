@@ -646,7 +646,8 @@ if ( ! function_exists( 'astra_get_option' ) ) {
 }
 $scheme = WP_Booking_Simple_Theme::scheme_css();
 check( false !== strpos( $scheme, '--wpbs-button-radius:20px 20px 20px 20px' ), 'Astra button radius is used' );
-check( false !== strpos( $scheme, '--wpbs-field-bg:var(--ast-comment-inputs-background' ) && false !== strpos( $scheme, '--wpbs-field-radius:2px;' ) && false !== strpos( $scheme, '--wpbs-button-size:14px;--wpbs-button-weight:700;' ), 'fields and button text follow Astra' );
+check( false !== strpos( $scheme, '--wpbs-field-bg:var(--ast-comment-inputs-background' ) && false !== strpos( $scheme, '--wpbs-radius:4px;--wpbs-radius-sm:2px;--wpbs-field-radius:2px;--wpbs-shadow:none;' ) && false !== strpos( $scheme, '--wpbs-button-size:14px;--wpbs-button-weight:700;' ), 'fields and button text follow Astra' );
+check( ! array_diff( array( 'months', 'history' ), array_keys( $GLOBALS['_wpbsl_test']['blocks']['wp-booking-simple/calendar']['attributes'] ) ), 'the calendar block can show several months' );
 check( false !== strpos( $scheme, '--wpbs-surface:var(--ast-global-color-4' ), 'the calendar background follows Astra' );
 check( false !== strpos( $scheme, '--wpbs-button-bg:var(--ast-global-color-1)' ), 'Astra button colour is used' );
 check( false === strpos( $scheme, 'nope' ), 'invalid Astra colour is ignored' );
